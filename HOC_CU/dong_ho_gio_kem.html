@@ -1,0 +1,1717 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Đồng hồ tương tác giờ hơn và giờ kém – Toán lớp 3</title>
+  <style>
+    /* ==========================================================================
+       1. BIẾN THIẾT KẾ CHUẨN SƯ PHẠM TIỂU HỌC (100% NGOẠI TUYẾN - MÀN HÌNH 16:9)
+       ========================================================================== */
+    :root {
+      --bg-cream: #fbf9f4;
+      --bg-cream-deep: #f2ede0;
+      --surface: #ffffff;
+      --border-soft: #e2dac9;
+      --text-main: #1e293b;
+      --text-muted: #475569;
+
+      --navy: #1e3a8a;
+      --blue: #2563eb;
+      --blue-dark: #1d4ed8;
+      --blue-soft: #eff6ff;
+      --blue-border: #93c5fd;
+
+      --red: #dc2626;
+      --red-soft: #fef2f2;
+      --red-border: #fca5a5;
+
+      --green: #16a34a;
+      --green-dark: #15803d;
+      --green-soft: #f0fdf4;
+      --green-border: #86efac;
+
+      --orange: #ea580c;
+      --orange-dark: #c2410c;
+      --orange-soft: #fff7ed;
+      --orange-border: #fdba74;
+
+      --teal: #0d9488;
+      --teal-dark: #0f766e;
+      --teal-soft: #f0fdfa;
+      --teal-border: #5eead4;
+
+      --purple: #6d28d9;
+      --purple-dark: #5b21b6;
+      --purple-soft: #f5f3ff;
+      --purple-border: #c4b5fd;
+
+      --font-main: "Segoe UI", Roboto, Arial, sans-serif;
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 20px;
+      --shadow-sm: 0 2px 8px rgba(30, 41, 59, 0.06);
+      --shadow-md: 0 6px 18px rgba(30, 41, 59, 0.10);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      font-family: var(--font-main);
+      font-size: 20px;
+      line-height: 1.35;
+      color: var(--text-main);
+      background: var(--bg-cream);
+      overflow: hidden;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* ==========================================================================
+       2. KHUNG BỐ CỤC TỔNG THỂ 100VH x 100VW (VỪA KHÍT TIVI 16:9)
+       ========================================================================== */
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      width: 100vw;
+      height: 100vh;
+      max-width: 1920px;
+      margin: 0 auto;
+      padding: 8px 14px 10px;
+      gap: 10px;
+    }
+
+    /* --- HEADER (~62px) --- */
+    .app-header {
+      height: 62px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--surface);
+      border: 2px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      padding: 6px 14px;
+      box-shadow: var(--shadow-sm);
+      flex-shrink: 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--blue-soft);
+      border: 2px solid var(--blue-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-text h1 {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--navy);
+      line-height: 1.15;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-text p {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .mode-switcher {
+      display: flex;
+      gap: 6px;
+      background: var(--bg-cream-deep);
+      padding: 4px;
+      border-radius: 13px;
+      border: 2px solid var(--border-soft);
+      flex-shrink: 0;
+    }
+
+    .mode-btn {
+      font-family: var(--font-main);
+      font-size: 19px;
+      font-weight: 800;
+      padding: 6px 16px;
+      border: none;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.16s ease;
+      white-space: nowrap;
+    }
+
+    .mode-btn:hover {
+      background: rgba(255, 255, 255, 0.72);
+      color: var(--text-main);
+    }
+
+    .mode-btn.active[data-mode="explore"] {
+      background: var(--blue);
+      color: #ffffff;
+      box-shadow: 0 3px 8px rgba(37, 99, 235, 0.28);
+    }
+
+    .mode-btn.active[data-mode="practice"] {
+      background: var(--teal);
+      color: #ffffff;
+      box-shadow: 0 3px 8px rgba(13, 148, 136, 0.28);
+    }
+
+    .mode-btn.active[data-mode="challenge"] {
+      background: var(--purple);
+      color: #ffffff;
+      box-shadow: 0 3px 8px rgba(109, 40, 217, 0.28);
+    }
+
+    /* ==========================================================================
+       3. THÀNH PHẦN DÙNG CHUNG (PANEL, NÚT BẤM, CÔNG TẮC)
+       ========================================================================== */
+    .mode-view {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .two-col-grid {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 48fr 52fr;
+      gap: 12px;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 2px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      padding: 12px 14px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .btn {
+      font-family: var(--font-main);
+      font-size: 18px;
+      font-weight: 800;
+      padding: 8px 14px;
+      border-radius: 11px;
+      border: 2px solid transparent;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.12s ease, background 0.15s ease, box-shadow 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn:active { transform: scale(0.96); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-blue { background: var(--blue); color: #ffffff; box-shadow: 0 2px 8px rgba(37, 99, 235, 0.24); }
+    .btn-blue:hover:not(:disabled) { background: var(--blue-dark); }
+
+    .btn-teal { background: var(--teal); color: #ffffff; box-shadow: 0 2px 8px rgba(13, 148, 136, 0.24); }
+    .btn-teal:hover:not(:disabled) { background: var(--teal-dark); }
+
+    .btn-purple { background: var(--purple); color: #ffffff; box-shadow: 0 2px 8px rgba(109, 40, 217, 0.24); }
+    .btn-purple:hover:not(:disabled) { background: var(--purple-dark); }
+
+    .btn-orange { background: var(--orange); color: #ffffff; box-shadow: 0 2px 8px rgba(234, 88, 12, 0.24); }
+    .btn-orange:hover:not(:disabled) { background: var(--orange-dark); }
+
+    .btn-green { background: var(--green); color: #ffffff; box-shadow: 0 2px 8px rgba(22, 163, 74, 0.24); }
+    .btn-green:hover:not(:disabled) { background: var(--green-dark); }
+
+    .btn-soft {
+      background: var(--bg-cream);
+      color: var(--text-main);
+      border-color: var(--border-soft);
+    }
+    .btn-soft:hover:not(:disabled) { background: var(--bg-cream-deep); }
+    .btn-soft.active {
+      background: var(--blue-soft);
+      color: var(--blue-dark);
+      border-color: var(--blue);
+    }
+
+    /* ==========================================================================
+       4. CỘT TRÁI: MẶT ĐỒNG HỒ SVG CỠ LỚN & NÚT CHỈNH PHÚT NHANH
+       ========================================================================== */
+    .clock-panel {
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .clock-stage {
+      flex: 1;
+      width: 100%;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .clock-svg {
+      width: 100%;
+      height: 100%;
+      max-width: 470px;
+      max-height: 470px;
+      display: block;
+      touch-action: none;
+    }
+
+    .minute-handle {
+      cursor: grab;
+      transition: filter 0.15s ease, r 0.15s ease;
+    }
+
+    .minute-handle:hover {
+      filter: drop-shadow(0 0 8px rgba(37, 99, 235, 0.75));
+    }
+
+    .minute-handle.dragging {
+      cursor: grabbing;
+      filter: drop-shadow(0 0 12px rgba(37, 99, 235, 0.95));
+    }
+
+    .drag-tip {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    .quick-adjust-bar {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .adj-btn {
+      font-family: var(--font-main);
+      font-size: 17px;
+      font-weight: 800;
+      padding: 8px 4px;
+      border-radius: 10px;
+      border: 2px solid var(--blue-border);
+      background: var(--blue-soft);
+      color: var(--blue-dark);
+      cursor: pointer;
+      transition: all 0.12s ease;
+      text-align: center;
+    }
+
+    .adj-btn:hover { background: #dbeafe; }
+    .adj-btn:active { transform: scale(0.95); }
+
+    .adj-btn.minus {
+      border-color: var(--orange-border);
+      background: var(--orange-soft);
+      color: var(--orange-dark);
+    }
+    .adj-btn.minus:hover { background: #ffedd5; }
+
+    /* ==========================================================================
+       5. CỘT PHẢI: KHÁM PHÁ & THỰC HÀNH
+       ========================================================================== */
+    .right-panel {
+      gap: 9px;
+      justify-content: space-between;
+      overflow-y: auto;
+    }
+
+    .card-box {
+      background: var(--bg-cream);
+      border: 2px solid var(--border-soft);
+      border-radius: 14px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .toggles-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .toggle-pill {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 7px 10px;
+      border-radius: 11px;
+      border: 2px solid var(--border-soft);
+      background: var(--surface);
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text-main);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .toggle-pill.is-on {
+      background: var(--blue-soft);
+      border-color: var(--blue);
+      color: var(--blue-dark);
+    }
+
+    .toggle-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #cbd5e1;
+      flex-shrink: 0;
+    }
+
+    .toggle-pill.is-on .toggle-dot {
+      background: var(--blue);
+    }
+
+    /* Hộp hiển thị đồng hồ điện tử & 2 cách đọc (Bước A) */
+    .digital-display {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      background: var(--navy);
+      color: #ffffff;
+      border-radius: 14px;
+      padding: 8px 18px;
+      font-size: 46px;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      font-variant-numeric: tabular-nums;
+      box-shadow: inset 0 -4px 0 rgba(0, 0, 0, 0.25);
+    }
+
+    .reading-cards {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .read-box {
+      padding: 10px 14px;
+      border-radius: 14px;
+      border: 3px solid transparent;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .read-box.more-box {
+      background: var(--green-soft);
+      border-color: var(--green);
+      color: var(--green-dark);
+    }
+
+    .read-box.less-box {
+      background: var(--orange-soft);
+      border-color: var(--orange);
+      color: var(--orange-dark);
+    }
+
+    .read-tag {
+      font-size: 15px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      opacity: 0.9;
+    }
+
+    .read-main {
+      font-size: 28px;
+      font-weight: 900;
+      line-height: 1.2;
+    }
+
+    .read-sub {
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    /* Gợi ý sư phạm chống nhầm giờ kém */
+    .pedagogy-alert {
+      background: #fffbeb;
+      border: 2.5px solid #f59e0b;
+      border-radius: 14px;
+      padding: 10px 12px;
+      color: #92400e;
+      font-size: 18px;
+      font-weight: 700;
+      line-height: 1.38;
+    }
+
+    /* Hàng nút chọn nhanh mốc giờ kinh điển */
+    .preset-row {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 6px;
+    }
+
+    .preset-btn {
+      font-family: var(--font-main);
+      font-size: 18px;
+      font-weight: 800;
+      padding: 7px 4px;
+      border-radius: 10px;
+      border: 2px solid var(--purple-border);
+      background: var(--purple-soft);
+      color: var(--purple-dark);
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .preset-btn:hover {
+      background: var(--purple);
+      color: #ffffff;
+      border-color: var(--purple);
+    }
+
+    /* --- CHẾ ĐỘ THỰC HÀNH (CỘT PHẢI) --- */
+    .sub-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .sub-tab-btn {
+      font-family: var(--font-main);
+      font-size: 18px;
+      font-weight: 800;
+      padding: 9px 10px;
+      border-radius: 12px;
+      border: 2px solid var(--teal-border);
+      background: var(--surface);
+      color: var(--teal-dark);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .sub-tab-btn.active {
+      background: var(--teal);
+      color: #ffffff;
+      border-color: var(--teal);
+    }
+
+    .filter-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .filter-btn {
+      font-family: var(--font-main);
+      font-size: 16px;
+      font-weight: 800;
+      padding: 6px 8px;
+      border-radius: 9px;
+      border: 2px solid var(--border-soft);
+      background: var(--surface);
+      color: var(--text-main);
+      cursor: pointer;
+    }
+
+    .filter-btn.active {
+      background: var(--blue);
+      color: #ffffff;
+      border-color: var(--blue);
+    }
+
+    .task-banner {
+      background: var(--teal-soft);
+      border: 2.5px solid var(--teal);
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 24px;
+      font-weight: 900;
+      color: #115e59;
+      text-align: center;
+      line-height: 1.3;
+    }
+
+    .feedback-box {
+      padding: 10px 14px;
+      border-radius: 14px;
+      border: 2px solid var(--border-soft);
+      background: var(--bg-cream);
+      font-size: 19px;
+      font-weight: 700;
+      line-height: 1.38;
+      color: var(--text-main);
+    }
+
+    .feedback-box.ok {
+      background: var(--green-soft);
+      border-color: var(--green);
+      color: var(--green-dark);
+    }
+
+    .feedback-box.warn {
+      background: var(--orange-soft);
+      border-color: var(--orange);
+      color: #9a3412;
+    }
+
+    .feedback-box.err {
+      background: var(--red-soft);
+      border-color: var(--red);
+      color: #991b1b;
+    }
+
+    /* ==========================================================================
+       6. CHẾ ĐỘ 3: THỬ THÁCH (SONG SONG 2 ĐỒNG HỒ + TRỤC THỜI GIAN SVG)
+       ========================================================================== */
+    .challenge-top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--purple-soft);
+      border: 2px solid var(--purple-border);
+      border-radius: var(--radius-md);
+      padding: 8px 16px;
+      flex-shrink: 0;
+      flex-wrap: wrap;
+    }
+
+    .scenario-title {
+      font-size: 21px;
+      font-weight: 800;
+      color: #4c1d95;
+    }
+
+    .challenge-clocks-row {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 12px;
+      align-items: stretch;
+    }
+
+    .chal-clock-card {
+      background: var(--surface);
+      border: 2px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      padding: 8px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 0;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .chal-clock-label {
+      font-size: 20px;
+      font-weight: 900;
+      padding: 3px 16px;
+      border-radius: 999px;
+      background: var(--blue-soft);
+      color: var(--navy);
+      border: 2px solid var(--blue-border);
+      flex-shrink: 0;
+    }
+
+    .chal-clock-label.end-lbl {
+      background: var(--orange-soft);
+      color: var(--orange-dark);
+      border-color: var(--orange-border);
+    }
+
+    .chal-clock-svg-wrap {
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .chal-clock-svg-wrap svg {
+      height: 100%;
+      width: auto;
+      max-height: 220px;
+      max-width: 100%;
+    }
+
+    .chal-digital-mini {
+      font-size: 22px;
+      font-weight: 900;
+      color: var(--navy);
+      background: var(--bg-cream);
+      border: 2px solid var(--border-soft);
+      padding: 2px 14px;
+      border-radius: 10px;
+      flex-shrink: 0;
+    }
+
+    .chal-arrow-mid {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      min-width: 185px;
+      flex-shrink: 0;
+      writing-mode: horizontal-tb;
+      color: var(--purple);
+    }
+
+    .chal-elapsed-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 7px 16px;
+      border-radius: 999px;
+      background: var(--purple-soft);
+      border: 2.5px solid var(--purple);
+      color: var(--purple-dark);
+      font-size: 19px;
+      font-weight: 900;
+      white-space: nowrap;
+      writing-mode: horizontal-tb;
+      flex-shrink: 0;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .chal-elapsed-pill.is-solved {
+      background: var(--green-soft);
+      border-color: var(--green);
+      color: var(--green-dark);
+    }
+
+    /* Khu vực nhập đáp án & Trục thời gian phía dưới */
+    .challenge-bottom-panel {
+      background: var(--surface);
+      border: 2px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex-shrink: 0;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .chal-answer-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .chal-input-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 20px;
+      font-weight: 800;
+    }
+
+    .chal-input {
+      width: 110px;
+      padding: 6px 10px;
+      border-radius: 11px;
+      border: 3px solid var(--purple);
+      font-family: var(--font-main);
+      font-size: 26px;
+      font-weight: 900;
+      text-align: center;
+      color: var(--purple-dark);
+      background: #ffffff;
+      outline: none;
+    }
+
+    .mini-numpad {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .mkey {
+      width: 42px;
+      height: 42px;
+      border-radius: 9px;
+      border: 2px solid var(--purple-border);
+      background: var(--purple-soft);
+      color: var(--purple-dark);
+      font-family: var(--font-main);
+      font-size: 21px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .mkey:hover { background: #ede9fe; }
+    .mkey.del { width: auto; padding: 0 10px; font-size: 16px; background: var(--orange-soft); border-color: var(--orange-border); color: var(--orange-dark); }
+
+    .timeline-box {
+      background: var(--bg-cream);
+      border: 2px solid var(--purple-border);
+      border-radius: 12px;
+      padding: 6px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .timeline-box svg {
+      width: 100%;
+      max-width: 980px;
+      height: 82px;
+      display: block;
+    }
+
+    .hidden { display: none !important; }
+
+    /* Responsive cho máy tính bảng / điện thoại */
+    @media (max-width: 1024px) {
+      html, body { overflow: auto; }
+      .app-shell { height: auto; min-height: 100vh; }
+      .app-header { height: auto; flex-wrap: wrap; }
+      .two-col-grid { grid-template-columns: 1fr; }
+      .challenge-clocks-row { grid-template-columns: 1fr; }
+      .chal-arrow-mid { padding: 6px 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ======================================================================
+         HEADER: TIÊU ĐỀ + 3 NÚT CHẾ ĐỘ PHÂN HÓA
+         ====================================================================== -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 44 44" width="34" height="34">
+            <circle cx="22" cy="22" r="18" fill="#ffffff" stroke="#1e3a8a" stroke-width="3.2"/>
+            <line x1="22" y1="22" x2="22" y2="11" stroke="#2563eb" stroke-width="3" stroke-linecap="round"/>
+            <line x1="22" y1="22" x2="31" y2="25" stroke="#dc2626" stroke-width="3.5" stroke-linecap="round"/>
+            <circle cx="22" cy="22" r="2.8" fill="#1e3a8a"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>Đồng hồ tương tác giờ hơn và giờ kém</h1>
+        </div>
+      </div>
+
+      <nav class="mode-switcher" aria-label="Chọn chế độ phân hóa">
+        <button type="button" class="mode-btn active" data-mode="explore">1. Khám phá</button>
+        <button type="button" class="mode-btn" data-mode="practice">2. Thực hành</button>
+        <button type="button" class="mode-btn" data-mode="challenge">3. Thử thách</button>
+      </nav>
+    </header>
+
+    <!-- ======================================================================
+         CHẾ ĐỘ 1 (KHÁM PHÁ) & CHẾ ĐỘ 2 (THỰC HÀNH) – DÙNG CHUNG BỐ CỤC 2 CỘT
+         ====================================================================== -->
+    <section id="viewMainTwoCol" class="mode-view">
+      <div class="two-col-grid">
+        <!-- CỘT TRÁI (48%): MẶT ĐỒNG HỒ SVG LỚN + THANH CHỈNH GIỜ NHANH -->
+        <div class="panel clock-panel">
+          <div class="clock-stage">
+            <svg id="mainClockSvg" class="clock-svg" viewBox="0 0 440 440" aria-label="Mặt đồng hồ kim tương tác"></svg>
+          </div>
+          <div id="clockDragTip" class="drag-tip">
+            Kéo đầu kim phút màu xanh dương xoay tròn 360° hoặc bấm các nút chỉnh phút bên dưới
+          </div>
+          <div class="quick-adjust-bar" id="quickAdjustBar">
+            <button type="button" class="adj-btn minus" data-delta="-15">−15 phút</button>
+            <button type="button" class="adj-btn minus" data-delta="-5">−5 phút</button>
+            <button type="button" class="adj-btn minus" data-delta="-1">−1 phút</button>
+            <button type="button" class="adj-btn" data-delta="1">+1 phút</button>
+            <button type="button" class="adj-btn" data-delta="5">+5 phút</button>
+            <button type="button" class="adj-btn" data-delta="15">+15 phút</button>
+          </div>
+        </div>
+
+        <!-- CỘT PHẢI (52%): BẢNG ĐIỀU KHIỂN SƯ PHẠM -->
+        <div class="panel right-panel">
+          <!-- 1. NỘI DUNG CỘT PHẢI CHO CHẾ ĐỘ KHÁM PHÁ -->
+          <div id="exploreRight" style="display:flex; flex-direction:column; gap:10px; flex:1; justify-content:space-between;">
+            <div class="toggles-grid">
+              <button type="button" id="togMinuteNums" class="toggle-pill is-on">
+                <span>Số phút phụ</span><span class="toggle-dot"></span>
+              </button>
+              <button type="button" id="togSectors" class="toggle-pill is-on">
+                <span>Cung xanh – cam</span><span class="toggle-dot"></span>
+              </button>
+              <button type="button" id="togStepA" class="toggle-pill is-on">
+                <span>Đáp án (Bước A)</span><span class="toggle-dot"></span>
+              </button>
+            </div>
+
+            <!-- Khung đồng hồ điện tử & 2 cách đọc -->
+            <div id="exploreStepABox" style="display:flex; flex-direction:column; gap:9px;">
+              <div id="exploreDigital" class="digital-display">07 : 45</div>
+              <div class="reading-cards">
+                <div class="read-box more-box">
+                  <span class="read-tag">Cách 1 • Giờ hơn (Cung màu xanh lá)</span>
+                  <div id="readMoreMain" class="read-main">7 giờ 45 phút</div>
+                  <div id="readMoreSub" class="read-sub"></div>
+                </div>
+                <div id="readLessBox" class="read-box less-box">
+                  <span class="read-tag">Cách 2 • Giờ kém (Cung màu cam)</span>
+                  <div id="readLessMain" class="read-main">8 giờ kém 15 phút</div>
+                  <div id="readLessSub" class="read-sub">Còn thiếu: 60 − 45 = 15 phút nữa là đến 8 giờ</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Gợi ý sư phạm chống nhầm giờ kém -->
+            <div id="pedagogyAlert" class="pedagogy-alert"></div>
+
+            <!-- Hàng nút chọn nhanh mốc giờ kinh điển lớp 3 -->
+            <div class="card-box" style="gap:6px;">
+              <div style="font-size:16px; font-weight:800; color:var(--purple-dark);">Mốc giờ dễ nhầm kinh điển lớp 3 (Bấm để giảng mẫu ngay):</div>
+              <div class="preset-row" id="presetRow">
+                <button type="button" class="preset-btn" data-h="7" data-m="45">7:45</button>
+                <button type="button" class="preset-btn" data-h="8" data-m="50">8:50</button>
+                <button type="button" class="preset-btn" data-h="11" data-m="55">11:55</button>
+                <button type="button" class="preset-btn" data-h="3" data-m="35">3:35</button>
+                <button type="button" class="preset-btn" data-h="6" data-m="30">6:30</button>
+                <button type="button" class="preset-btn" data-h="12" data-m="40">12:40</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2. NỘI DUNG CỘT PHẢI CHO CHẾ ĐỘ THỰC HÀNH -->
+          <div id="practiceRight" class="hidden" style="display:flex; flex-direction:column; gap:10px; flex:1; justify-content:space-between;">
+            <div class="sub-tabs">
+              <button type="button" class="sub-tab-btn active" data-ptype="read">Dạng A: Đọc giờ trên đồng hồ</button>
+              <button type="button" class="sub-tab-btn" data-ptype="set">Dạng B: Tự xoay kim đồng hồ</button>
+            </div>
+
+            <!-- DẠNG A: ĐỌC GIỜ -->
+            <div id="pracReadArea" style="display:flex; flex-direction:column; gap:10px; flex:1;">
+              <div class="card-box">
+                <div style="font-size:17px; font-weight:800; color:var(--text-muted);">Chọn phạm vi tạo giờ:</div>
+                <div class="filter-row" id="pracFilterRow">
+                  <button type="button" class="filter-btn active" data-f="all">Tất cả</button>
+                  <button type="button" class="filter-btn" data-f="less">Chuyên giờ kém</button>
+                  <button type="button" class="filter-btn" data-f="exact">Chính xác từng phút</button>
+                </div>
+                <button type="button" id="btnGenPracRead" class="btn btn-teal" style="width:100%; padding:11px; font-size:20px;">
+                  Tạo giờ ngẫu nhiên
+                </button>
+              </div>
+
+              <div class="feedback-box">
+                Cả lớp quan sát đồng hồ bên trái và viết <strong>2 cách đọc giờ</strong> (nếu có giờ kém) vào bảng con, sau đó bấm nút bên dưới để đối chiếu!
+              </div>
+
+              <button type="button" id="btnRevealPracRead" class="btn btn-blue" style="width:100%; padding:12px; font-size:20px;">
+                Hiện đáp án &amp; Cung màu kiểm chứng
+              </button>
+
+              <div id="pracReadAnswerBox" class="hidden" style="display:flex; flex-direction:column; gap:8px;">
+                <div id="pracReadDigital" class="digital-display" style="font-size:36px; padding:6px 14px;"></div>
+                <div class="read-box more-box" style="padding:8px 12px;">
+                  <div id="pracReadMore" class="read-main" style="font-size:24px;"></div>
+                </div>
+                <div id="pracReadLessBox" class="read-box less-box" style="padding:8px 12px;">
+                  <div id="pracReadLess" class="read-main" style="font-size:24px;"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- DẠNG B: TỰ XOAY KIM -->
+            <div id="pracSetArea" class="hidden" style="display:flex; flex-direction:column; gap:10px; flex:1;">
+              <div id="pracSetTaskBanner" class="task-banner">
+                Hãy xoay kim đồng hồ chỉ: 9 giờ kém 10 phút
+              </div>
+
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                <button type="button" id="btnCheckPracSet" class="btn btn-green" style="padding:12px; font-size:20px;">
+                  Kiểm tra kết quả
+                </button>
+                <button type="button" id="btnNextPracSet" class="btn btn-teal" style="padding:12px; font-size:20px;">
+                  Nhiệm vụ mới →
+                </button>
+              </div>
+
+              <div id="pracSetFeedback" class="feedback-box">
+                Học sinh kéo đầu kim phút màu xanh dương (hoặc dùng nút cộng trừ phút) để chỉnh đúng giờ yêu cầu rồi bấm Kiểm tra kết quả!
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         CHẾ ĐỘ 3: THỬ THÁCH (SONG SONG 2 ĐỒNG HỒ + TRỤC THỜI GIAN SVG)
+         ====================================================================== -->
+    <section id="viewChallenge" class="mode-view hidden">
+      <div class="challenge-top-bar">
+        <div id="chalScenarioText" class="scenario-title">Tình huống 1/12: Tiết học Toán lớp 3A1</div>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <button type="button" id="togChalDigital" class="toggle-pill is-on" style="padding:6px 12px;">
+            <span>Hiện giờ số</span><span class="toggle-dot"></span>
+          </button>
+          <button type="button" id="btnNextChallenge" class="btn btn-purple">Đổi thử thách khác →</button>
+        </div>
+      </div>
+
+      <!-- SONG SONG 2 MẶT ĐỒNG HỒ LỚN -->
+      <div class="challenge-clocks-row">
+        <div class="chal-clock-card">
+          <span class="chal-clock-label">Thời điểm bắt đầu</span>
+          <div class="chal-clock-svg-wrap">
+            <svg id="chalStartClock" viewBox="0 0 440 440" aria-label="Đồng hồ thời điểm bắt đầu"></svg>
+          </div>
+          <div id="chalStartDigital" class="chal-digital-mini">07 : 45</div>
+        </div>
+
+        <div class="chal-arrow-mid">
+          <div id="chalElapsedPill" class="chal-elapsed-pill">Trôi qua ? phút</div>
+          <svg viewBox="0 0 140 32" width="140" height="32" aria-hidden="true">
+            <line x1="6" y1="16" x2="122" y2="16" stroke="#6d28d9" stroke-width="5" stroke-linecap="round"/>
+            <polyline points="108 5 128 16 108 27" fill="none" stroke="#6d28d9" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+
+        <div class="chal-clock-card">
+          <span class="chal-clock-label end-lbl">Thời điểm kết thúc</span>
+          <div class="chal-clock-svg-wrap">
+            <svg id="chalEndClock" viewBox="0 0 440 440" aria-label="Đồng hồ thời điểm kết thúc"></svg>
+          </div>
+          <div id="chalEndDigital" class="chal-digital-mini">08 : 20</div>
+        </div>
+      </div>
+
+      <!-- KHUNG NHẬP ĐÁP ÁN & TRỤC THỜI GIAN GỢI Ý -->
+      <div class="challenge-bottom-panel">
+        <div class="chal-answer-bar">
+          <div class="chal-input-group">
+            <label for="chalAnsInput">Khoảng thời gian đã trôi qua:</label>
+            <input type="number" id="chalAnsInput" class="chal-input" min="1" max="180" placeholder="?" />
+            <span>phút</span>
+          </div>
+
+          <div class="mini-numpad" id="chalNumpad">
+            <button type="button" class="mkey" data-k="1">1</button>
+            <button type="button" class="mkey" data-k="2">2</button>
+            <button type="button" class="mkey" data-k="3">3</button>
+            <button type="button" class="mkey" data-k="4">4</button>
+            <button type="button" class="mkey" data-k="5">5</button>
+            <button type="button" class="mkey" data-k="6">6</button>
+            <button type="button" class="mkey" data-k="7">7</button>
+            <button type="button" class="mkey" data-k="8">8</button>
+            <button type="button" class="mkey" data-k="9">9</button>
+            <button type="button" class="mkey" data-k="0">0</button>
+            <button type="button" class="mkey del" data-k="del">Xóa</button>
+          </div>
+
+          <div style="display:flex; gap:8px;">
+            <button type="button" id="btnCheckChal" class="btn btn-green">Kiểm tra</button>
+            <button type="button" id="btnToggleTimeline" class="btn btn-soft">Xem trục thời gian gợi ý</button>
+          </div>
+        </div>
+
+        <div id="chalFeedback" class="feedback-box" style="padding:7px 12px; font-size:18px;">
+          Hãy quan sát đồng hồ Bắt đầu và Kết thúc rồi nhập số phút đã trôi qua nhé!
+        </div>
+
+        <div id="chalTimelineBox" class="timeline-box hidden"></div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ======================================================================
+         1. DỮ LIỆU 12 TÌNH HUỐNG THỰC TẾ LỚP 3 (CHẾ ĐỘ THỬ THÁCH)
+         Gồm cả tình huống cùng 1 giờ và tình huống vượt mốc tròn giờ
+         ====================================================================== */
+      const CHALLENGES = [
+        { title: 'Tiết học Toán lớp 3A1', sh: 8, sm: 10, eh: 8, em: 45 },
+        { title: 'Giờ ra chơi buổi sáng ở sân trường', sh: 9, sm: 35, eh: 9, em: 55 },
+        { title: 'Đọc sách tại thư viện trường', sh: 7, sm: 45, eh: 8, em: 20 },
+        { title: 'Tập thể dục buổi sáng', sh: 6, sm: 15, eh: 6, em: 40 },
+        { title: 'Đi bộ từ nhà đến Trường Tiểu học Nguyễn Du', sh: 7, sm: 20, eh: 7, em: 38 },
+        { title: 'Hoạt động vẽ tranh Mỹ thuật', sh: 9, sm: 40, eh: 10, em: 15 },
+        { title: 'Xem phim hoạt hình cuối tuần', sh: 10, sm: 50, eh: 11, em: 30 },
+        { title: 'Giúp mẹ nhặt rau nấu cơm trưa', sh: 11, sm: 45, eh: 12, em: 15 },
+        { title: 'Chơi cờ vua cùng bạn thân', sh: 3, sm: 25, eh: 3, em: 55 },
+        { title: 'Tưới cây vườn trường cuối buổi chiều', sh: 4, sm: 48, eh: 5, em: 10 },
+        { title: 'Ôn bài môn Toán buổi tối', sh: 7, sm: 50, eh: 8, em: 25 },
+        { title: 'Tham quan phòng trưng bày bảo tàng', sh: 8, sm: 35, eh: 9, em: 15 }
+      ];
+
+      const SVG_NS = 'http://www.w3.org/2000/svg';
+
+      /* ======================================================================
+         2. TRẠNG THÁI ỨNG DỤNG
+         ====================================================================== */
+      const state = {
+        mode: 'explore',          // 'explore' | 'practice' | 'challenge'
+        // Tổng số phút trong chu kỳ 12 giờ: 0..719 (0 tương ứng 12:00, 465 tương ứng 7:45)
+        totalMinutes: 7 * 60 + 45,
+
+        // Công tắc chế độ Khám phá
+        showMinuteNums: true,
+        showSectors: true,
+        showStepA: true,
+
+        // Trạng thái chế độ Thực hành
+        pracType: 'read',         // 'read' | 'set'
+        pracFilter: 'all',        // 'all' | 'less' | 'exact'
+        pracReadRevealed: false,
+        pracSetTargetH: 8,        // 8:50 = 9 giờ kém 10 phút
+        pracSetTargetM: 50,
+        pracSetPromptText: '9 giờ kém 10 phút',
+        pracSetIsLessPrompt: true,
+        pracSetSolved: false,
+
+        // Trạng thái chế độ Thử thách
+        chalIdx: 2,               // Mặc định mở câu vượt mốc tròn giờ 7:45 -> 8:20
+        chalShowDigital: true,
+        chalShowTimeline: false,
+        chalSolved: false
+      };
+
+      /* ======================================================================
+         3. THAM CHIẾU DOM
+         ====================================================================== */
+      const els = {
+        modeBtns: document.querySelectorAll('.mode-btn'),
+        viewMainTwoCol: document.getElementById('viewMainTwoCol'),
+        viewChallenge: document.getElementById('viewChallenge'),
+
+        mainClockSvg: document.getElementById('mainClockSvg'),
+        quickAdjustBar: document.getElementById('quickAdjustBar'),
+
+        exploreRight: document.getElementById('exploreRight'),
+        togMinuteNums: document.getElementById('togMinuteNums'),
+        togSectors: document.getElementById('togSectors'),
+        togStepA: document.getElementById('togStepA'),
+        exploreStepABox: document.getElementById('exploreStepABox'),
+        exploreDigital: document.getElementById('exploreDigital'),
+        readMoreMain: document.getElementById('readMoreMain'),
+        readMoreSub: document.getElementById('readMoreSub'),
+        readLessBox: document.getElementById('readLessBox'),
+        readLessMain: document.getElementById('readLessMain'),
+        readLessSub: document.getElementById('readLessSub'),
+        pedagogyAlert: document.getElementById('pedagogyAlert'),
+        presetRow: document.getElementById('presetRow'),
+
+        practiceRight: document.getElementById('practiceRight'),
+        subTabBtns: document.querySelectorAll('.sub-tab-btn'),
+        pracReadArea: document.getElementById('pracReadArea'),
+        pracSetArea: document.getElementById('pracSetArea'),
+        pracFilterRow: document.getElementById('pracFilterRow'),
+        btnGenPracRead: document.getElementById('btnGenPracRead'),
+        btnRevealPracRead: document.getElementById('btnRevealPracRead'),
+        pracReadAnswerBox: document.getElementById('pracReadAnswerBox'),
+        pracReadDigital: document.getElementById('pracReadDigital'),
+        pracReadMore: document.getElementById('pracReadMore'),
+        pracReadLessBox: document.getElementById('pracReadLessBox'),
+        pracReadLess: document.getElementById('pracReadLess'),
+        pracSetTaskBanner: document.getElementById('pracSetTaskBanner'),
+        btnCheckPracSet: document.getElementById('btnCheckPracSet'),
+        btnNextPracSet: document.getElementById('btnNextPracSet'),
+        pracSetFeedback: document.getElementById('pracSetFeedback'),
+
+        chalScenarioText: document.getElementById('chalScenarioText'),
+        togChalDigital: document.getElementById('togChalDigital'),
+        btnNextChallenge: document.getElementById('btnNextChallenge'),
+        chalStartClock: document.getElementById('chalStartClock'),
+        chalEndClock: document.getElementById('chalEndClock'),
+        chalStartDigital: document.getElementById('chalStartDigital'),
+        chalEndDigital: document.getElementById('chalEndDigital'),
+        chalElapsedPill: document.getElementById('chalElapsedPill'),
+        chalAnsInput: document.getElementById('chalAnsInput'),
+        chalNumpad: document.getElementById('chalNumpad'),
+        btnCheckChal: document.getElementById('btnCheckChal'),
+        btnToggleTimeline: document.getElementById('btnToggleTimeline'),
+        chalFeedback: document.getElementById('chalFeedback'),
+        chalTimelineBox: document.getElementById('chalTimelineBox')
+      };
+
+      /* ======================================================================
+         4. HÀM TIỆN ÍCH TOÁN HỌC THỜI GIAN (CHÍNH XÁC TUYỆT ĐỐI 12 GIỜ)
+         ====================================================================== */
+      function normalizeTotal(total) {
+        return ((total % 720) + 720) % 720;
+      }
+
+      function getHM(total) {
+        const norm = normalizeTotal(total);
+        const hRaw = Math.floor(norm / 60);
+        const h = hRaw === 0 ? 12 : hRaw;
+        const m = norm % 60;
+        return { h, m };
+      }
+
+      function nextHour(h) {
+        return h === 12 ? 1 : h + 1;
+      }
+
+      function pad2(n) {
+        return n < 10 ? '0' + n : String(n);
+      }
+
+      function formatDigital(h, m) {
+        return `${pad2(h)} : ${pad2(m)}`;
+      }
+
+      function getMoreReading(h, m) {
+        if (m === 0) return `${h} giờ đúng`;
+        if (m === 30) return `${h} giờ 30 phút (hay ${h} giờ rưỡi)`;
+        return `${h} giờ ${m} phút`;
+      }
+
+      function getLessReading(h, m) {
+        if (m <= 30 || m >= 60) return null;
+        return `${nextHour(h)} giờ kém ${60 - m} phút`;
+      }
+
+      function randInt(min, max) {
+        return Math.floor(Math.random() * (max - min + 1)) + min;
+      }
+
+      function elapsedMinutes(sh, sm, eh, em) {
+        const start = (sh % 12) * 60 + sm;
+        const end = (eh % 12) * 60 + em;
+        let diff = end - start;
+        if (diff <= 0) diff += 720;
+        return diff;
+      }
+
+      /* ======================================================================
+         5. VẼ MẶT ĐỒNG HỒ SVG SẮC NÉT (DÙNG CHUNG CHO CẢ 3 CHẾ ĐỘ)
+         ====================================================================== */
+      function polarToXY(cx, cy, r, deg) {
+        const rad = (deg - 90) * Math.PI / 180;
+        return { x: cx + r * Math.cos(rad), y: cy + r * Math.sin(rad) };
+      }
+
+      function sectorPath(cx, cy, r, startDeg, endDeg) {
+        const span = endDeg - startDeg;
+        if (span <= 0) return '';
+        const p1 = polarToXY(cx, cy, r, startDeg);
+        const p2 = polarToXY(cx, cy, r, endDeg);
+        const largeArc = span > 180 ? 1 : 0;
+        return `M ${cx} ${cy} L ${p1.x.toFixed(2)} ${p1.y.toFixed(2)} A ${r} ${r} 0 ${largeArc} 1 ${p2.x.toFixed(2)} ${p2.y.toFixed(2)} Z`;
+      }
+
+      function renderClockSVG(svgEl, h, m, options = {}) {
+        const {
+          showMinuteNums = true,
+          showSectors = true,
+          interactive = false
+        } = options;
+
+        const cx = 220, cy = 220;
+        const faceR = 172;
+        const minAngle = m * 6;
+        const hourAngle = ((h % 12) + m / 60) * 30;
+
+        let html = '';
+
+        // 1. Vòng số phút phụ mờ ở viền ngoài (5, 10..60)
+        if (showMinuteNums) {
+          for (let i = 1; i <= 12; i++) {
+            const val = i * 5;
+            const p = polarToXY(cx, cy, 203, i * 30);
+            html += `<text x="${p.x.toFixed(1)}" y="${(p.y + 6).toFixed(1)}" text-anchor="middle" font-size="17" font-weight="800" fill="#64748b">${val === 60 ? '60' : val}</text>`;
+          }
+        }
+
+        // 2. Viền ngoài xanh lam đậm (#1e3a8a) & Mặt số trắng tinh
+        html += `<circle cx="${cx}" cy="${cy}" r="${faceR + 10}" fill="#1e3a8a"/>`;
+        html += `<circle cx="${cx}" cy="${cy}" r="${faceR}" fill="#ffffff" stroke="#93c5fd" stroke-width="2.5"/>`;
+
+        // 3. Cung màu trực quan C-P-A (Xanh lá = giờ hơn, Cam = giờ kém)
+        if (showSectors && m > 0 && m < 60) {
+          // Cung xanh lá từ số 12 theo chiều kim đồng hồ tới kim phút
+          html += `<path d="${sectorPath(cx, cy, faceR - 4, 0, minAngle)}" fill="rgba(34, 197, 94, 0.28)" stroke="#16a34a" stroke-width="2.5"/>`;
+          // Nếu phút > 30: tô ĐỒNG THỜI cung màu cam từ kim phút tới số 12
+          if (m > 30) {
+            html += `<path d="${sectorPath(cx, cy, faceR - 4, minAngle, 360)}" fill="rgba(249, 115, 22, 0.30)" stroke="#ea580c" stroke-width="2.5"/>`;
+          }
+        }
+
+        // 4. 60 vạch chia phút sắc nét
+        for (let i = 0; i < 60; i++) {
+          const isFive = i % 5 === 0;
+          const pOut = polarToXY(cx, cy, faceR - 4, i * 6);
+          const pIn = polarToXY(cx, cy, faceR - (isFive ? 18 : 11), i * 6);
+          html += `<line x1="${pOut.x.toFixed(1)}" y1="${pOut.y.toFixed(1)}" x2="${pIn.x.toFixed(1)}" y2="${pIn.y.toFixed(1)}"
+            stroke="${isFive ? '#1e3a8a' : '#94a3b8'}" stroke-width="${isFive ? 3.5 : 1.6}" stroke-linecap="round"/>`;
+        }
+
+        // 5. 12 số giờ lớn đậm (1 đến 12)
+        for (let i = 1; i <= 12; i++) {
+          const p = polarToXY(cx, cy, faceR - 38, i * 30);
+          html += `<text x="${p.x.toFixed(1)}" y="${(p.y + 10).toFixed(1)}" text-anchor="middle" font-size="30" font-weight="900" fill="#1e293b">${i}</text>`;
+        }
+
+        // 6. Kim giờ màu đỏ đậm (#dc2626) – ngắn và dày hơn, dịch chuyển liên tục
+        const hourTip = polarToXY(cx, cy, 96, hourAngle);
+        const hourTail = polarToXY(cx, cy, 20, hourAngle + 180);
+        html += `<line x1="${hourTail.x.toFixed(1)}" y1="${hourTail.y.toFixed(1)}" x2="${hourTip.x.toFixed(1)}" y2="${hourTip.y.toFixed(1)}"
+          stroke="#dc2626" stroke-width="10" stroke-linecap="round"/>`;
+
+        // 7. Kim phút màu xanh dương đậm (#2563eb) – dài tới vạch phút
+        const minTip = polarToXY(cx, cy, 146, minAngle);
+        const minTail = polarToXY(cx, cy, 24, minAngle + 180);
+        html += `<line x1="${minTail.x.toFixed(1)}" y1="${minTail.y.toFixed(1)}" x2="${minTip.x.toFixed(1)}" y2="${minTip.y.toFixed(1)}"
+          stroke="#2563eb" stroke-width="6.5" stroke-linecap="round"/>`;
+
+        // Tay cầm (handle) ở đầu kim phút cho tương tác kéo xoay 360°
+        if (interactive) {
+          html += `<circle id="minuteHandle" class="minute-handle" cx="${minTip.x.toFixed(1)}" cy="${minTip.y.toFixed(1)}" r="15"
+            fill="rgba(37, 99, 235, 0.22)" stroke="#2563eb" stroke-width="3"/>`;
+          html += `<circle cx="${minTip.x.toFixed(1)}" cy="${minTip.y.toFixed(1)}" r="6" fill="#2563eb" pointer-events="none"/>`;
+        }
+
+        // 8. Tâm đồng hồ
+        html += `<circle cx="${cx}" cy="${cy}" r="10" fill="#1e3a8a" stroke="#ffffff" stroke-width="3"/>`;
+
+        svgEl.innerHTML = html;
+      }
+
+      /* ======================================================================
+         6. KÉO XOAY KIM PHÚT MƯỢT MÀ 360° BẰNG POINTER EVENTS
+         ====================================================================== */
+      let dragging = false;
+
+      function updateMinuteFromPointer(e) {
+        const rect = els.mainClockSvg.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        const dx = e.clientX - cx;
+        const dy = e.clientY - cy;
+
+        // Tính góc từ vị trí 12 giờ theo chiều kim đồng hồ (0..360)
+        let deg = Math.atan2(dy, dx) * 180 / Math.PI + 90;
+        if (deg < 0) deg += 360;
+
+        const newM = Math.round(deg / 6) % 60;
+        const prevM = state.totalMinutes % 60;
+
+        // Tính bước nhảy phút ngắn nhất (-30..+30) để tự động tăng/giảm giờ khi quay qua số 12
+        let diff = newM - prevM;
+        if (diff > 30) diff -= 60;
+        if (diff < -30) diff += 60;
+
+        if (diff !== 0) {
+          state.totalMinutes = normalizeTotal(state.totalMinutes + diff);
+          if (state.mode === 'practice' && state.pracType === 'set') {
+            state.pracSetSolved = false;
+          }
+          renderAll();
+        }
+      }
+
+      els.mainClockSvg.addEventListener('pointerdown', (e) => {
+        if (state.mode === 'challenge') return;
+        // Ở Thực hành Dạng A (Đọc giờ), khóa kéo kim nếu chưa muốn làm lệch đề
+        if (state.mode === 'practice' && state.pracType === 'read') return;
+        dragging = true;
+        els.mainClockSvg.setPointerCapture(e.pointerId);
+        updateMinuteFromPointer(e);
+      });
+
+      els.mainClockSvg.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        e.preventDefault();
+        updateMinuteFromPointer(e);
+      });
+
+      els.mainClockSvg.addEventListener('pointerup', (e) => {
+        if (!dragging) return;
+        dragging = false;
+        try { els.mainClockSvg.releasePointerCapture(e.pointerId); } catch (_) {}
+      });
+
+      els.mainClockSvg.addEventListener('pointercancel', () => { dragging = false; });
+
+      /* ======================================================================
+         7. VẼ TRỤC THỜI GIAN SVG TÁCH MỐC TRÒN GIỜ (CHẾ ĐỘ THỬ THÁCH)
+         ====================================================================== */
+      function renderTimelineSVG(sh, sm, eh, em) {
+        const diff = elapsedMinutes(sh, sm, eh, em);
+        const startText = `${sh} giờ ${sm > 0 ? sm + ' phút' : '00'}`;
+        const endText = `${eh} giờ ${em > 0 ? em + ' phút' : '00'}`;
+
+        // Kiểm tra có vượt qua mốc tròn giờ hay không
+        const crossesHour = (sh !== eh) && (sm > 0) && (em > 0);
+        if (crossesHour) {
+          const midH = nextHour(sh);
+          const part1 = 60 - sm;
+          const part2 = em;
+          return `<svg viewBox="0 0 920 82" aria-label="Trục thời gian tách mốc tròn giờ">
+            <line x1="80" y1="50" x2="660" y2="50" stroke="#6d28d9" stroke-width="4" stroke-linecap="round"/>
+            <path d="M 80 46 Q 225 4 370 46" fill="none" stroke="#ea580c" stroke-width="3.5" stroke-dasharray="6 4"/>
+            <path d="M 370 46 Q 515 4 660 46" fill="none" stroke="#16a34a" stroke-width="3.5" stroke-dasharray="6 4"/>
+            <rect x="172" y="4" width="106" height="26" rx="13" fill="#ffedd5" stroke="#ea580c" stroke-width="2"/>
+            <text x="225" y="22" text-anchor="middle" font-size="16" font-weight="900" fill="#c2410c">+${part1} phút</text>
+            <rect x="462" y="4" width="106" height="26" rx="13" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+            <text x="515" y="22" text-anchor="middle" font-size="16" font-weight="900" fill="#15803d">+${part2} phút</text>
+            <circle cx="80" cy="50" r="8" fill="#1e3a8a"/>
+            <text x="80" y="75" text-anchor="middle" font-size="16" font-weight="800" fill="#1e293b">${startText}</text>
+            <circle cx="370" cy="50" r="9" fill="#6d28d9"/>
+            <text x="370" y="75" text-anchor="middle" font-size="17" font-weight="900" fill="#5b21b6">${midH} giờ 00</text>
+            <circle cx="660" cy="50" r="8" fill="#ea580c"/>
+            <text x="660" y="75" text-anchor="middle" font-size="16" font-weight="800" fill="#1e293b">${endText}</text>
+            <rect x="700" y="18" width="212" height="46" rx="12" fill="#f0fdf4" stroke="#16a34a" stroke-width="2.5"/>
+            <text x="806" y="47" text-anchor="middle" font-size="18" font-weight="900" fill="#15803d">${part1} + ${part2} = ${diff} phút</text>
+          </svg>`;
+        }
+
+        // Trường hợp trong cùng 1 giờ
+        return `<svg viewBox="0 0 920 82" aria-label="Trục thời gian cùng một giờ">
+          <line x1="120" y1="50" x2="620" y2="50" stroke="#6d28d9" stroke-width="4" stroke-linecap="round"/>
+          <path d="M 120 46 Q 370 2 620 46" fill="none" stroke="#16a34a" stroke-width="3.5" stroke-dasharray="6 4"/>
+          <rect x="310" y="4" width="120" height="28" rx="14" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+          <text x="370" y="23" text-anchor="middle" font-size="17" font-weight="900" fill="#15803d">+${diff} phút</text>
+          <circle cx="120" cy="50" r="8" fill="#1e3a8a"/>
+          <text x="120" y="75" text-anchor="middle" font-size="17" font-weight="800" fill="#1e293b">${startText}</text>
+          <circle cx="620" cy="50" r="8" fill="#ea580c"/>
+          <text x="620" y="75" text-anchor="middle" font-size="17" font-weight="800" fill="#1e293b">${endText}</text>
+          <rect x="670" y="18" width="236" height="46" rx="12" fill="#f0fdf4" stroke="#16a34a" stroke-width="2.5"/>
+          <text x="788" y="47" text-anchor="middle" font-size="18" font-weight="900" fill="#15803d">${em} − ${sm} = ${diff} phút</text>
+        </svg>`;
+      }
+
+      /* ======================================================================
+         8. HIỂN THỊ GIAO DIỆN TOÀN BỘ (RENDER ALL)
+         ====================================================================== */
+      function renderAll() {
+        els.modeBtns.forEach(b => b.classList.toggle('active', b.dataset.mode === state.mode));
+        const isChal = state.mode === 'challenge';
+        els.viewMainTwoCol.classList.toggle('hidden', isChal);
+        els.viewChallenge.classList.toggle('hidden', !isChal);
+
+        if (isChal) {
+          renderChallengeMode();
+          return;
+        }
+
+        const { h, m } = getHM(state.totalMinutes);
+        const isExplore = state.mode === 'explore';
+        const isPracRead = state.mode === 'practice' && state.pracType === 'read';
+        const isPracSet = state.mode === 'practice' && state.pracType === 'set';
+
+        els.exploreRight.classList.toggle('hidden', !isExplore);
+        els.practiceRight.classList.toggle('hidden', isExplore);
+        els.quickAdjustBar.classList.toggle('hidden', isPracRead);
+
+        // Quyết định bật/tắt số phút phụ & cung màu trên mặt đồng hồ chính
+        const showMin = isExplore ? state.showMinuteNums : (isPracRead && state.pracReadRevealed);
+        const showSec = isExplore ? state.showSectors : ((isPracRead && state.pracReadRevealed) || (isPracSet && state.pracSetSolved));
+        renderClockSVG(els.mainClockSvg, h, m, {
+          showMinuteNums: showMin,
+          showSectors: showSec,
+          interactive: !isPracRead
+        });
+
+        if (isExplore) {
+          renderExplorePanel(h, m);
+        } else {
+          renderPracticePanel(h, m);
+        }
+      }
+
+      function renderExplorePanel(h, m) {
+        els.togMinuteNums.classList.toggle('is-on', state.showMinuteNums);
+        els.togSectors.classList.toggle('is-on', state.showSectors);
+        els.togStepA.classList.toggle('is-on', state.showStepA);
+        els.exploreStepABox.classList.toggle('hidden', !state.showStepA);
+
+        els.exploreDigital.textContent = formatDigital(h, m);
+        els.readMoreMain.textContent = getMoreReading(h, m);
+        els.readMoreSub.textContent = m === 0
+          ? 'Kim phút chỉ đúng số 12'
+          : `Kim phút đã đi qua ${m} phút kể từ số 12`;
+
+        const lessText = getLessReading(h, m);
+        if (lessText) {
+          els.readLessBox.classList.remove('hidden');
+          els.readLessMain.textContent = lessText;
+          els.readLessSub.textContent = `Còn thiếu: 60 − ${m} = ${60 - m} phút nữa là đến ${nextHour(h)} giờ`;
+          els.pedagogyAlert.classList.remove('hidden');
+          els.pedagogyAlert.innerHTML =
+            `<strong>Quan sát kim giờ màu đỏ:</strong> Kim mới đi qua số <strong>${h}</strong>, <strong>CHƯA</strong> tới số <strong>${nextHour(h)}</strong> → Vẫn là <strong>${h} giờ</strong> (còn thiếu ${60 - m} phút nữa mới đến ${nextHour(h)} giờ)!`;
+        } else {
+          els.readLessBox.classList.add('hidden');
+          els.pedagogyAlert.classList.add('hidden');
+        }
+      }
+
+      function renderPracticePanel(h, m) {
+        els.subTabBtns.forEach(b => b.classList.toggle('active', b.dataset.ptype === state.pracType));
+        els.pracReadArea.classList.toggle('hidden', state.pracType !== 'read');
+        els.pracSetArea.classList.toggle('hidden', state.pracType !== 'set');
+
+        if (state.pracType === 'read') {
+          els.pracReadAnswerBox.classList.toggle('hidden', !state.pracReadRevealed);
+          if (state.pracReadRevealed) {
+            els.pracReadDigital.textContent = formatDigital(h, m);
+            els.pracReadMore.textContent = `Cách 1 (Giờ hơn): ${getMoreReading(h, m)}`;
+            const less = getLessReading(h, m);
+            els.pracReadLessBox.classList.toggle('hidden', !less);
+            if (less) els.pracReadLess.textContent = `Cách 2 (Giờ kém): ${less}`;
+          }
+        } else {
+          els.pracSetTaskBanner.textContent = `Hãy xoay kim đồng hồ chỉ: ${state.pracSetPromptText}`;
+        }
+      }
+
+      function renderChallengeMode() {
+        const ch = CHALLENGES[state.chalIdx];
+        const expected = elapsedMinutes(ch.sh, ch.sm, ch.eh, ch.em);
+        els.chalScenarioText.textContent = `Tình huống ${state.chalIdx + 1}/${CHALLENGES.length}: ${ch.title}`;
+        els.togChalDigital.classList.toggle('is-on', state.chalShowDigital);
+        els.chalStartDigital.classList.toggle('hidden', !state.chalShowDigital);
+        els.chalEndDigital.classList.toggle('hidden', !state.chalShowDigital);
+        els.chalStartDigital.textContent = formatDigital(ch.sh, ch.sm);
+        els.chalEndDigital.textContent = formatDigital(ch.eh, ch.em);
+
+        const showElapsed = state.chalSolved || state.chalShowTimeline;
+        els.chalElapsedPill.textContent = showElapsed ? `Trôi qua ${expected} phút` : 'Trôi qua ? phút';
+        els.chalElapsedPill.classList.toggle('is-solved', showElapsed);
+
+        renderClockSVG(els.chalStartClock, ch.sh, ch.sm, { showMinuteNums: false, showSectors: false, interactive: false });
+        renderClockSVG(els.chalEndClock, ch.eh, ch.em, { showMinuteNums: false, showSectors: false, interactive: false });
+
+        els.chalTimelineBox.classList.toggle('hidden', !state.chalShowTimeline);
+        els.btnToggleTimeline.textContent = state.chalShowTimeline ? 'Ẩn trục thời gian' : 'Xem trục thời gian gợi ý';
+        if (state.chalShowTimeline) {
+          els.chalTimelineBox.innerHTML = renderTimelineSVG(ch.sh, ch.sm, ch.eh, ch.em);
+        }
+      }
+
+      /* ======================================================================
+         9. SINH BÀI TẬP THỰC HÀNH & KIỂM TRA THÔNG MINH
+         ====================================================================== */
+      function generatePracticeRead() {
+        const h = randInt(1, 12);
+        let m = 0;
+        if (state.pracFilter === 'less') {
+          m = randInt(7, 11) * 5; // 35, 40, 45, 50, 55
+        } else if (state.pracFilter === 'exact') {
+          m = randInt(1, 59);
+        } else {
+          m = Math.random() < 0.6 ? randInt(0, 11) * 5 : randInt(1, 59);
+        }
+        state.totalMinutes = normalizeTotal((h % 12) * 60 + m);
+        state.pracReadRevealed = false;
+        renderAll();
+      }
+
+      function generatePracticeSet() {
+        const h = randInt(1, 12);
+        const isLess = Math.random() < 0.65;
+        let m = 0;
+        if (isLess) {
+          m = randInt(7, 11) * 5; // 35..55
+          state.pracSetPromptText = getLessReading(h, m);
+        } else {
+          m = randInt(1, 11) * 5;
+          state.pracSetPromptText = getMoreReading(h, m);
+        }
+        state.pracSetTargetH = h;
+        state.pracSetTargetM = m;
+        state.pracSetIsLessPrompt = isLess;
+        state.pracSetSolved = false;
+        // Đặt đồng hồ về 12:00 để học sinh tự xoay
+        state.totalMinutes = 0;
+        els.pracSetFeedback.className = 'feedback-box';
+        els.pracSetFeedback.textContent = 'Hãy kéo đầu kim phút màu xanh dương (hoặc bấm nút chỉnh phút) rồi bấm Kiểm tra kết quả!';
+        renderAll();
+      }
+
+      function checkPracticeSet() {
+        const { h, m } = getHM(state.totalMinutes);
+        const th = state.pracSetTargetH;
+        const tm = state.pracSetTargetM;
+
+        if (h === th && m === tm) {
+          state.pracSetSolved = true;
+          els.pracSetFeedback.className = 'feedback-box ok';
+          els.pracSetFeedback.textContent = `Xuất sắc! Con đã xoay kim chính xác tuyệt đối: ${formatDigital(h, m)} (${state.pracSetPromptText})!`;
+          renderAll();
+          return;
+        }
+
+        // PHÁT HIỆN LỖI KINH ĐIỂN: xoay sang giờ tiếp theo (ví dụ 9:50 thay vì 8:50 cho "9 giờ kém 10 phút")
+        if (state.pracSetIsLessPrompt && m === tm && h === nextHour(th)) {
+          els.pracSetFeedback.className = 'feedback-box warn';
+          els.pracSetFeedback.textContent =
+            `Con hãy nhìn kỹ nhé! ${state.pracSetPromptText} nghĩa là CHƯA đến ${nextHour(th)} giờ (kim giờ phải ở giữa số ${th} và số ${nextHour(th)}). Con đang xoay quá sang ${h} giờ ${m} phút rồi, hãy xoay lùi lại 1 vòng nhé!`;
+          return;
+        }
+
+        els.pracSetFeedback.className = 'feedback-box err';
+        els.pracSetFeedback.textContent =
+          `Chưa đúng rồi! Đồng hồ con đang chỉ ${formatDigital(h, m)} (${getMoreReading(h, m)}). Hãy điều chỉnh lại kim cho đúng ${state.pracSetPromptText} nhé!`;
+      }
+
+      function checkChallengeAnswer() {
+        const ch = CHALLENGES[state.chalIdx];
+        const expected = elapsedMinutes(ch.sh, ch.sm, ch.eh, ch.em);
+        const raw = els.chalAnsInput.value.trim();
+        if (raw === '') {
+          els.chalFeedback.className = 'feedback-box warn';
+          els.chalFeedback.textContent = 'Con hãy nhập số phút đã trôi qua trước khi bấm Kiểm tra nhé!';
+          return;
+        }
+        const val = parseInt(raw, 10);
+        if (val === expected) {
+          state.chalSolved = true;
+          state.chalShowTimeline = true;
+          els.chalFeedback.className = 'feedback-box ok';
+          els.chalFeedback.textContent = `Chính xác tuyệt đối! Khoảng thời gian của hoạt động "${ch.title}" là ${expected} phút!`;
+          renderChallengeMode();
+        } else {
+          els.chalFeedback.className = 'feedback-box warn';
+          els.chalFeedback.textContent = `Chưa chính xác! Con hãy bấm "Xem trục thời gian gợi ý" để tách qua mốc tròn giờ và tính lại nhé!`;
+        }
+      }
+
+      /* ======================================================================
+         10. GẮN SỰ KIỆN & KHỞI CHẠY
+         ====================================================================== */
+      function bindEvents() {
+        els.modeBtns.forEach(btn => btn.addEventListener('click', () => {
+          state.mode = btn.dataset.mode;
+          if (state.mode === 'practice') {
+            if (state.pracType === 'read') generatePracticeRead();
+            else generatePracticeSet();
+          } else {
+            renderAll();
+          }
+        }));
+
+        // Nút chỉnh phút nhanh dưới đồng hồ
+        els.quickAdjustBar.addEventListener('click', (e) => {
+          const btn = e.target.closest('.adj-btn');
+          if (!btn) return;
+          const delta = parseInt(btn.dataset.delta, 10);
+          state.totalMinutes = normalizeTotal(state.totalMinutes + delta);
+          if (state.mode === 'practice' && state.pracType === 'set') state.pracSetSolved = false;
+          renderAll();
+        });
+
+        // Công tắc Khám phá
+        els.togMinuteNums.addEventListener('click', () => { state.showMinuteNums = !state.showMinuteNums; renderAll(); });
+        els.togSectors.addEventListener('click', () => { state.showSectors = !state.showSectors; renderAll(); });
+        els.togStepA.addEventListener('click', () => { state.showStepA = !state.showStepA; renderAll(); });
+
+        // Mốc giờ kinh điển
+        els.presetRow.addEventListener('click', (e) => {
+          const btn = e.target.closest('.preset-btn');
+          if (!btn) return;
+          const h = parseInt(btn.dataset.h, 10);
+          const m = parseInt(btn.dataset.m, 10);
+          state.totalMinutes = normalizeTotal((h % 12) * 60 + m);
+          renderAll();
+        });
+
+        // Thực hành: chuyển Dạng A / Dạng B
+        els.subTabBtns.forEach(btn => btn.addEventListener('click', () => {
+          state.pracType = btn.dataset.ptype;
+          if (state.pracType === 'read') generatePracticeRead();
+          else generatePracticeSet();
+        }));
+
+        els.pracFilterRow.addEventListener('click', (e) => {
+          const btn = e.target.closest('.filter-btn');
+          if (!btn) return;
+          els.pracFilterRow.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          state.pracFilter = btn.dataset.f;
+          generatePracticeRead();
+        });
+
+        els.btnGenPracRead.addEventListener('click', generatePracticeRead);
+        els.btnRevealPracRead.addEventListener('click', () => {
+          state.pracReadRevealed = true;
+          renderAll();
+        });
+
+        els.btnCheckPracSet.addEventListener('click', checkPracticeSet);
+        els.btnNextPracSet.addEventListener('click', generatePracticeSet);
+
+        // Thử thách
+        els.togChalDigital.addEventListener('click', () => {
+          state.chalShowDigital = !state.chalShowDigital;
+          renderChallengeMode();
+        });
+        els.btnNextChallenge.addEventListener('click', () => {
+          state.chalIdx = (state.chalIdx + 1) % CHALLENGES.length;
+          state.chalShowTimeline = false;
+          state.chalSolved = false;
+          els.chalAnsInput.value = '';
+          els.chalFeedback.className = 'feedback-box';
+          els.chalFeedback.textContent = 'Hãy quan sát đồng hồ Bắt đầu và Kết thúc rồi nhập số phút đã trôi qua nhé!';
+          renderChallengeMode();
+        });
+        els.btnCheckChal.addEventListener('click', checkChallengeAnswer);
+        els.btnToggleTimeline.addEventListener('click', () => {
+          state.chalShowTimeline = !state.chalShowTimeline;
+          renderChallengeMode();
+        });
+        els.chalNumpad.addEventListener('click', (e) => {
+          const btn = e.target.closest('.mkey');
+          if (!btn) return;
+          const k = btn.dataset.k;
+          if (k === 'del') els.chalAnsInput.value = els.chalAnsInput.value.slice(0, -1);
+          else if (els.chalAnsInput.value.length < 3) els.chalAnsInput.value += k;
+        });
+        els.chalAnsInput.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') checkChallengeAnswer();
+        });
+      }
+
+      bindEvents();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>

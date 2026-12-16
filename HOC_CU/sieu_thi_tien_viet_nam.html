@@ -1,0 +1,1630 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Góc siêu thị mini thực hành Tiền Việt Nam – Toán lớp 3</title>
+  <style>
+    /* ==========================================================================
+       1. BIẾN THIẾT KẾ CHUẨN SƯ PHẠM TIỂU HỌC (100% NGOẠI TUYẾN - MÀN HÌNH 16:9)
+       ========================================================================== */
+    :root {
+      --bg-cream: #faf7f0;
+      --bg-cream-deep: #f2ece0;
+      --surface: #ffffff;
+      --border-warm: #e2d8c5;
+      --text-main: #292524;
+      --text-muted: #57534e;
+
+      --blue: #2563eb;
+      --blue-dark: #1d4ed8;
+      --blue-soft: #eff6ff;
+      --blue-border: #93c5fd;
+
+      --teal: #0d9488;
+      --teal-dark: #0f766e;
+      --teal-soft: #f0fdfa;
+      --teal-border: #5eead4;
+
+      --purple: #7c3aed;
+      --purple-dark: #6d28d9;
+      --purple-soft: #f5f3ff;
+      --purple-border: #c4b5fd;
+
+      --orange: #ea580c;
+      --orange-dark: #c2410c;
+      --orange-soft: #fff7ed;
+      --orange-border: #fdba74;
+
+      --amber: #d97706;
+      --amber-soft: #fef3c7;
+      --amber-border: #fcd34d;
+
+      --green: #16a34a;
+      --green-dark: #15803d;
+      --green-soft: #f0fdf4;
+      --green-border: #86efac;
+
+      --red: #dc2626;
+      --red-soft: #fef2f2;
+      --red-border: #fca5a5;
+
+      --font-main: "Segoe UI", Roboto, Arial, sans-serif;
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 18px;
+      --shadow-sm: 0 2px 8px rgba(41, 37, 36, 0.06);
+      --shadow-md: 0 6px 18px rgba(41, 37, 36, 0.10);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      font-family: var(--font-main);
+      font-size: 18px;
+      line-height: 1.35;
+      color: var(--text-main);
+      background: var(--bg-cream);
+      overflow: hidden;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* ==========================================================================
+       2. BỐ CỤC TỔNG THỂ 3 PHẦN CHUẨN 16:9 (100VW x 100VH KHÔNG CUỘN TRANG)
+       ========================================================================== */
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      width: 100vw;
+      height: 100vh;
+      max-width: 1920px;
+      margin: 0 auto;
+      padding: 8px 14px 10px;
+      gap: 8px;
+    }
+
+    /* --- PHẦN 1: THANH TIÊU ĐỀ (~58px) --- */
+    .app-header {
+      height: 58px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--surface);
+      border: 2px solid var(--border-warm);
+      border-radius: var(--radius-md);
+      padding: 5px 14px;
+      box-shadow: var(--shadow-sm);
+      flex-shrink: 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 11px;
+      background: var(--amber-soft);
+      border: 2px solid var(--amber-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-text h1 {
+      font-size: 21px;
+      font-weight: 900;
+      color: var(--text-main);
+      line-height: 1.15;
+      white-space: nowrap;
+    }
+
+    .brand-text p {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-top: 1px;
+    }
+
+    .mode-switcher {
+      display: flex;
+      gap: 6px;
+      background: var(--bg-cream-deep);
+      padding: 4px;
+      border-radius: 12px;
+      border: 2px solid var(--border-warm);
+      flex-shrink: 0;
+    }
+
+    .mode-btn {
+      font-family: var(--font-main);
+      font-size: 18px;
+      font-weight: 800;
+      padding: 6px 16px;
+      border: none;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.16s ease;
+      white-space: nowrap;
+    }
+
+    .mode-btn:hover { background: rgba(255, 255, 255, 0.75); color: var(--text-main); }
+    .mode-btn.active[data-mode="explore"] { background: var(--blue); color: #ffffff; box-shadow: 0 2px 8px rgba(37, 99, 235, 0.28); }
+    .mode-btn.active[data-mode="practice"] { background: var(--teal); color: #ffffff; box-shadow: 0 2px 8px rgba(13, 148, 136, 0.28); }
+    .mode-btn.active[data-mode="challenge"] { background: var(--purple); color: #ffffff; box-shadow: 0 2px 8px rgba(124, 58, 237, 0.28); }
+
+    /* --- PHẦN 2: KHU VỰC LÀM VIỆC CHÍNH 2 CỘT (48% TRÁI | 52% PHẢI) --- */
+    .workspace {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 48fr 52fr;
+      gap: 10px;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 2px solid var(--border-warm);
+      border-radius: var(--radius-lg);
+      padding: 10px 12px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      overflow: hidden;
+      gap: 8px;
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+      flex-wrap: wrap;
+    }
+
+    .panel-title {
+      font-size: 19px;
+      font-weight: 900;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Nút bấm chuẩn */
+    .btn {
+      font-family: var(--font-main);
+      font-size: 16px;
+      font-weight: 800;
+      padding: 6px 12px;
+      border-radius: 10px;
+      border: 2px solid transparent;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.1s ease, background 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn:active { transform: scale(0.96); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-blue { background: var(--blue); color: #ffffff; }
+    .btn-blue:hover:not(:disabled) { background: var(--blue-dark); }
+    .btn-teal { background: var(--teal); color: #ffffff; }
+    .btn-teal:hover:not(:disabled) { background: var(--teal-dark); }
+    .btn-purple { background: var(--purple); color: #ffffff; }
+    .btn-purple:hover:not(:disabled) { background: var(--purple-dark); }
+    .btn-green { background: var(--green); color: #ffffff; }
+    .btn-green:hover:not(:disabled) { background: var(--green-dark); }
+    .btn-orange { background: var(--orange); color: #ffffff; }
+    .btn-orange:hover:not(:disabled) { background: var(--orange-dark); }
+    .btn-soft { background: var(--bg-cream); color: var(--text-main); border-color: var(--border-warm); }
+    .btn-soft:hover:not(:disabled) { background: var(--bg-cream-deep); }
+    .btn-soft.active { background: var(--purple-soft); color: var(--purple-dark); border-color: var(--purple); }
+
+    /* --- CỘT TRÁI: KỆ HÀNG 3 x 2 --- */
+    .shelf-grid {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .product-card {
+      background: linear-gradient(180deg, #ffffff 0%, #fcf9f2 100%);
+      border: 2.5px solid var(--border-warm);
+      border-radius: 16px;
+      padding: 8px 8px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      position: relative;
+      transition: transform 0.14s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+      min-height: 0;
+    }
+
+    .product-card:hover:not(.locked) {
+      border-color: var(--blue);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .product-card.in-cart {
+      border-color: var(--green);
+      background: var(--green-soft);
+    }
+
+    .product-card.locked {
+      cursor: default;
+      opacity: 0.85;
+    }
+
+    .prod-qty-badge {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      min-width: 28px;
+      height: 28px;
+      padding: 0 7px;
+      border-radius: 999px;
+      background: var(--green);
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 6px rgba(22, 163, 74, 0.3);
+    }
+
+    .prod-svg-wrap {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+    }
+
+    .prod-svg-wrap svg {
+      max-height: 82px;
+      max-width: 96px;
+      width: auto;
+      height: 100%;
+    }
+
+    .prod-name {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-top: 2px;
+      text-align: center;
+    }
+
+    .prod-price-tag {
+      margin-top: 4px;
+      background: var(--amber-soft);
+      border: 2px solid var(--amber-border);
+      color: var(--orange-dark);
+      font-size: 19px;
+      font-weight: 900;
+      padding: 2px 12px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    /* Thanh nhiệm vụ Thử thách A (nằm trên kệ hàng) */
+    .challenge-subtabs {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .challenge-banner {
+      background: var(--purple-soft);
+      border: 2px solid var(--purple-border);
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: 17px;
+      font-weight: 800;
+      color: #4c1d95;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    /* Bảng danh sách các cách ghép tiền (Thử thách B ở Cột trái) */
+    .ways-list {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-right: 4px;
+    }
+
+    .way-card {
+      background: var(--green-soft);
+      border: 2px solid var(--green-border);
+      border-radius: 14px;
+      padding: 8px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .way-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 17px;
+      font-weight: 900;
+      color: var(--green-dark);
+    }
+
+    .way-bills-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .complete-badge {
+      background: var(--green);
+      color: #ffffff;
+      font-size: 16px;
+      font-weight: 900;
+      padding: 4px 12px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    /* --- CỘT PHẢI: GIỎ HÀNG + KHAY THANH TOÁN & PHẢN HỒI --- */
+    .right-col {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-height: 0;
+    }
+
+    .cart-panel {
+      flex: 0 0 auto;
+      padding: 8px 12px;
+      gap: 6px;
+    }
+
+    .cart-items-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      min-height: 70px;
+    }
+
+    .cart-slot {
+      background: var(--bg-cream);
+      border: 2px dashed var(--border-warm);
+      border-radius: 12px;
+      padding: 5px 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      position: relative;
+      min-height: 68px;
+    }
+
+    .cart-slot.filled {
+      background: #ffffff;
+      border: 2px solid var(--blue-border);
+      justify-content: flex-start;
+    }
+
+    .cart-slot-info {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .cart-slot-name {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .cart-slot-price {
+      font-size: 16px;
+      font-weight: 900;
+      color: var(--orange-dark);
+    }
+
+    .cart-del-btn {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: none;
+      background: var(--red-soft);
+      color: var(--red);
+      font-size: 16px;
+      font-weight: 900;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+    }
+    .cart-del-btn:hover { background: var(--red); color: #ffffff; }
+
+    .cart-sum-bar {
+      background: var(--blue-soft);
+      border: 2px solid var(--blue-border);
+      border-radius: 10px;
+      padding: 5px 12px;
+      font-size: 19px;
+      font-weight: 900;
+      color: var(--blue-dark);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* KHAY THANH TOÁN & PHẢN HỒI */
+    .tray-panel {
+      flex: 1;
+      min-height: 0;
+      padding: 8px 12px;
+      gap: 7px;
+      justify-content: space-between;
+    }
+
+    .drop-zone {
+      flex: 1;
+      min-height: 82px;
+      background: #fcfaf5;
+      border: 2.5px dashed var(--border-warm);
+      border-radius: 14px;
+      padding: 6px 8px;
+      display: flex;
+      flex-wrap: wrap;
+      align-content: flex-start;
+      align-items: center;
+      gap: 6px;
+      overflow-y: auto;
+      transition: border-color 0.16s ease, background 0.16s ease;
+    }
+
+    .drop-zone.drag-over {
+      border-color: var(--blue);
+      background: var(--blue-soft);
+      box-shadow: inset 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+
+    .tray-empty-hint {
+      width: 100%;
+      height: 100%;
+      min-height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-size: 16px;
+      font-weight: 700;
+      color: #a8a29e;
+      pointer-events: none;
+    }
+
+    .tray-bill {
+      cursor: pointer;
+      transition: transform 0.12s ease;
+      display: inline-flex;
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.12);
+    }
+
+    .tray-bill:hover { transform: scale(1.06); }
+
+    /* Hộp phản hồi cô bán hàng */
+    .cashier-box {
+      padding: 8px 12px;
+      border-radius: 13px;
+      border: 2px solid var(--border-warm);
+      background: var(--bg-cream);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .cashier-box.is-short { background: var(--orange-soft); border-color: var(--orange); color: #9a3412; }
+    .cashier-box.is-exact { background: var(--green-soft); border-color: var(--green); color: var(--green-dark); }
+    .cashier-box.is-change { background: var(--teal-soft); border-color: var(--teal); color: #115e59; }
+    .cashier-box.is-err { background: var(--red-soft); border-color: var(--red); color: #991b1b; }
+
+    .cashier-main {
+      font-size: 18px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .change-detail-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding-top: 4px;
+      border-top: 1.5px dashed rgba(13, 148, 136, 0.35);
+    }
+
+    .change-eq {
+      font-size: 19px;
+      font-weight: 900;
+      color: var(--teal-dark);
+    }
+
+    .change-bills-mini {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      align-items: center;
+    }
+
+    /* Công tắc Bước A */
+    .toggle-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 2px solid var(--teal-border);
+      background: #ffffff;
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--teal-dark);
+      cursor: pointer;
+    }
+    .toggle-pill.is-on { background: var(--teal); color: #ffffff; border-color: var(--teal); }
+
+    /* Khung nhập Thực hành */
+    .practice-inputs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .p-field {
+      background: var(--bg-cream);
+      border: 2px solid var(--border-warm);
+      border-radius: 12px;
+      padding: 6px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .p-field label { font-size: 14px; font-weight: 800; color: var(--text-muted); }
+
+    .p-input-wrap {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .p-input-wrap input {
+      width: 100%;
+      padding: 4px 8px;
+      border-radius: 8px;
+      border: 2px solid var(--teal-border);
+      font-family: var(--font-main);
+      font-size: 20px;
+      font-weight: 900;
+      color: var(--teal-dark);
+      background: #ffffff;
+      outline: none;
+    }
+
+    .p-input-wrap input:focus { border-color: var(--teal); }
+
+    /* --- PHẦN 3: VÍ TIỀN PHÍA DƯỚI (~112px) --- */
+    .wallet-bar {
+      height: 112px;
+      background: var(--surface);
+      border: 2px solid var(--border-warm);
+      border-radius: var(--radius-md);
+      padding: 6px 12px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    .wallet-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text-muted);
+    }
+
+    .wallet-bills {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 8px;
+      flex: 1;
+      align-items: center;
+    }
+
+    .wallet-bill-btn {
+      background: transparent;
+      border: none;
+      padding: 0;
+      cursor: grab;
+      touch-action: none;
+      transition: transform 0.14s ease, filter 0.14s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 100%;
+    }
+
+    .wallet-bill-btn:hover {
+      transform: translateY(-4px) scale(1.03);
+      filter: drop-shadow(0 5px 10px rgba(0, 0, 0, 0.16));
+    }
+
+    .wallet-bill-btn:active { cursor: grabbing; }
+    .wallet-bill-btn svg { width: 100%; max-height: 74px; height: auto; display: block; }
+
+    /* Bóng kéo thả tờ tiền */
+    .drag-ghost {
+      position: fixed;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%, -50%) scale(1.08);
+      filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.25));
+      width: 148px;
+    }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 1024px) {
+      html, body { overflow: auto; }
+      .app-shell { height: auto; min-height: 100vh; }
+      .app-header { height: auto; flex-wrap: wrap; }
+      .workspace { grid-template-columns: 1fr; }
+      .wallet-bar { height: auto; }
+      .wallet-bills { grid-template-columns: repeat(4, 1fr); gap: 6px; padding-top: 6px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ======================================================================
+         PHẦN 1: THANH TIÊU ĐỀ & 3 NÚT CHẾ ĐỘ PHÂN HÓA
+         ====================================================================== -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 40 40" width="32" height="32">
+            <path d="M6 16 L34 16 L31 33 Q30 35 28 35 L12 35 Q10 35 9 33 Z" fill="#fef3c7" stroke="#d97706" stroke-width="2.6" stroke-linejoin="round"/>
+            <path d="M13 16 L18 7 M27 16 L22 7" stroke="#b45309" stroke-width="2.6" stroke-linecap="round"/>
+            <line x1="14" y1="21" x2="15" y2="30" stroke="#ea580c" stroke-width="2.2" stroke-linecap="round"/>
+            <line x1="20" y1="21" x2="20" y2="30" stroke="#ea580c" stroke-width="2.2" stroke-linecap="round"/>
+            <line x1="26" y1="21" x2="25" y2="30" stroke="#ea580c" stroke-width="2.2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>Góc siêu thị mini – Tiền Việt Nam</h1>
+        </div>
+      </div>
+
+      <nav class="mode-switcher" aria-label="Chọn chế độ phân hóa">
+        <button type="button" class="mode-btn active" data-mode="explore">1. Khám phá</button>
+        <button type="button" class="mode-btn" data-mode="practice">2. Thực hành</button>
+        <button type="button" class="mode-btn" data-mode="challenge">3. Thử thách</button>
+      </nav>
+    </header>
+
+    <!-- ======================================================================
+         PHẦN 2: KHU VỰC LÀM VIỆC CHÍNH 2 CỘT
+         ====================================================================== -->
+    <main class="workspace">
+      <!-- CỘT TRÁI (48%): KỆ HÀNG HOẶC BẢNG CÁCH GHÉP TIỀN (THỬ THÁCH B) -->
+      <section class="panel" id="leftPanel">
+        <div class="panel-head">
+          <div class="panel-title" id="leftPanelTitle">Kệ hàng Dụng cụ học tập</div>
+          <div id="challengeSubTabs" class="challenge-subtabs hidden">
+            <button type="button" class="btn btn-soft active" data-csub="budget">A. Mua theo ngân sách</button>
+            <button type="button" class="btn btn-soft" data-csub="ways">B. Ghép tiền nhiều cách</button>
+          </div>
+        </div>
+
+        <!-- Banner nhiệm vụ cho Thử thách A hoặc Thử thách B -->
+        <div id="challengeBanner" class="challenge-banner hidden">
+          <span id="challengeBannerText"></span>
+          <button type="button" id="btnNextChallenge" class="btn btn-purple" style="padding:5px 10px; font-size:15px;">Đổi thử thách</button>
+        </div>
+
+        <!-- Lưới 6 món hàng (Khám phá, Thực hành, Thử thách A) -->
+        <div id="shelfGrid" class="shelf-grid"></div>
+
+        <!-- Danh sách các cách ghép tiền đã tìm được (chỉ hiện ở Thử thách B) -->
+        <div id="waysContainer" class="hidden" style="flex:1; min-height:0; display:flex; flex-direction:column; gap:8px;">
+          <div style="display:flex; align-items:center; justify-content:space-between;">
+            <span id="waysCountLabel" style="font-size:17px; font-weight:800; color:var(--purple-dark);">Các cách ghép đã tìm được: 0 cách</span>
+            <span id="waysCompleteBadge" class="complete-badge hidden">★ Hoàn thành thử thách!</span>
+          </div>
+          <div id="waysList" class="ways-list"></div>
+        </div>
+      </section>
+
+      <!-- CỘT PHẢI (52%): GIỎ HÀNG + KHAY THANH TOÁN & PHẢN HỒI -->
+      <section class="right-col">
+        <!-- KHỐI TRÊN: GIỎ HÀNG CỦA EM -->
+        <div class="panel cart-panel" id="cartPanel">
+          <div class="panel-head">
+            <div class="panel-title" id="cartTitle">Giỏ hàng của em (tối đa 3 món)</div>
+            <div style="display:flex; gap:6px;">
+              <button type="button" id="btnNewPractice" class="btn btn-teal hidden">Tình huống mới</button>
+              <button type="button" id="btnClearCart" class="btn btn-soft">Làm trống giỏ</button>
+            </div>
+          </div>
+
+          <div id="cartItemsRow" class="cart-items-row"></div>
+
+          <!-- Thanh tổng tiền giỏ (hiện ở Khám phá & Thử thách A; ẨN ở Thực hành) -->
+          <div id="cartSumBar" class="cart-sum-bar">
+            <span id="cartEqText">Chưa có món hàng nào trong giỏ</span>
+            <span id="cartTotalText">0 đồng</span>
+          </div>
+        </div>
+
+        <!-- KHỐI DƯỚI: KHAY THANH TOÁN & PHẢN HỒI CÔ BÁN HÀNG -->
+        <div class="panel tray-panel">
+          <div class="panel-head">
+            <div class="panel-title" id="trayTitle">Khay thanh toán</div>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span id="trayTotalBadge" style="font-size:18px; font-weight:900; color:var(--blue-dark);">Đã đưa: 0 đ</span>
+              <button type="button" id="btnClearTray" class="btn btn-soft">Dọn khay tiền</button>
+            </div>
+          </div>
+
+          <!-- Vùng nhận kéo-thả tờ tiền -->
+          <div id="paymentTray" class="drop-zone" aria-label="Khay thanh toán thả tờ tiền"></div>
+
+          <!-- Ô nhập cho Chế độ Thực hành -->
+          <div id="practiceInputs" class="practice-inputs hidden">
+            <div class="p-field">
+              <label for="inpPracTotal">1. Tổng tiền hàng (đồng):</label>
+              <div class="p-input-wrap">
+                <input type="number" id="inpPracTotal" step="1000" min="0" max="200000" placeholder="VD: 22000" />
+                <span style="font-weight:800;">đ</span>
+              </div>
+            </div>
+            <div class="p-field">
+              <label for="inpPracChange">3. Tiền cô trả lại (đồng):</label>
+              <div class="p-input-wrap">
+                <input type="number" id="inpPracChange" step="1000" min="0" max="200000" placeholder="Nhập 0 nếu đủ" />
+                <span style="font-weight:800;">đ</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Hàng nút hành động cho Thực hành / Thử thách A / Thử thách B -->
+          <div id="actionRow" class="hidden" style="display:flex; gap:8px; flex-shrink:0;">
+            <button type="button" id="btnPracHint" class="btn btn-soft hidden">Gợi ý tiền đưa</button>
+            <button type="button" id="btnMainCheck" class="btn btn-green" style="flex:1; font-size:18px; padding:8px;">Kiểm tra kết quả</button>
+          </div>
+
+          <!-- Hộp phản hồi cô bán hàng -->
+          <div id="cashierBox" class="cashier-box">
+            <div class="cashier-main" id="cashierMain"></div>
+            <div id="changeDetailRow" class="change-detail-row hidden">
+              <div id="changeEqText" class="change-eq"></div>
+              <div id="changeBillsMini" class="change-bills-mini"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ======================================================================
+         PHẦN 3: VÍ TIỀN PHÍA DƯỚI (7 MỆNH GIÁ TIỀN VIỆT NAM BẰNG SVG)
+         ====================================================================== -->
+    <footer class="wallet-bar" id="walletBar">
+      <div class="wallet-top">
+        <span>Ví tiền Việt Nam (7 mệnh giá): Kéo thả tờ tiền lên Khay thanh toán hoặc bấm chạm trực tiếp</span>
+        <span id="walletCountInfo" style="color:var(--blue-dark);">Trên khay: 0 / 10 tờ</span>
+      </div>
+      <div id="walletBills" class="wallet-bills"></div>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ======================================================================
+         1. DỮ LIỆU SẢN PHẨM, 7 MỆNH GIÁ TIỀN VIỆT NAM & NGÂN HÀNG THỬ THÁCH
+         ====================================================================== */
+      const PRODUCTS = [
+        { id: 'eraser', name: 'Cục tẩy', price: 3000 },
+        { id: 'pencil', name: 'Bút chì', price: 5000 },
+        { id: 'ruler', name: 'Thước kẻ', price: 7000 },
+        { id: 'notebook', name: 'Quyển vở', price: 15000 },
+        { id: 'crayon', name: 'Hộp bút màu', price: 28000 },
+        { id: 'bag', name: 'Cặp sách', price: 65000 }
+      ];
+
+      const BILLS = [
+        { val: 1000,   label: '1 000',   stroke: '#8c6d62', bg: '#efe5e0', accent: '#c9b3aa' },
+        { val: 2000,   label: '2 000',   stroke: '#5b6770', bg: '#e5eaee', accent: '#b8c4cc' },
+        { val: 5000,   label: '5 000',   stroke: '#1d4ed8', bg: '#dbeafe', accent: '#93c5fd' },
+        { val: 10000,  label: '10 000',  stroke: '#b45309', bg: '#fef3c7', accent: '#fcd34d' },
+        { val: 20000,  label: '20 000',  stroke: '#0284c7', bg: '#e0f2fe', accent: '#7dd3fc' },
+        { val: 50000,  label: '50 000',  stroke: '#be185d', bg: '#fce7f3', accent: '#f9a8d4' },
+        { val: 100000, label: '100 000', stroke: '#15803d', bg: '#dcfce7', accent: '#86efac' }
+      ];
+
+      const BUDGET_CHALLENGES = [
+        { budget: 50000,  text: 'Ngân sách 50 000 đồng: Chọn mua đúng 3 món khác nhau sao cho vừa hết hoặc dư ít nhất!' },
+        { budget: 30000,  text: 'Ngân sách 30 000 đồng: Chọn mua đúng 3 món khác nhau sao cho dư ít nhất!' },
+        { budget: 80000,  text: 'Ngân sách 80 000 đồng: Chọn mua đúng 3 món khác nhau sao cho dư ít nhất!' },
+        { budget: 100000, text: 'Ngân sách 100 000 đồng: Chọn mua đúng 3 món khác nhau sao cho vừa hết!' },
+        { budget: 40000,  text: 'Ngân sách 40 000 đồng: Chọn mua đúng 3 món khác nhau sao cho dư ít nhất!' }
+      ];
+
+      const WAYS_TARGETS = [15000, 25000, 35000, 45000, 70000, 85000];
+
+      /* ======================================================================
+         2. TIỆN ÍCH ĐỊNH DẠNG TIỀN & ĐỒ HỌA SVG NỘI BỘ (100% NGOẠI TUYẾN)
+         ====================================================================== */
+      function fmtMoney(n, unit = 'đồng') {
+        const str = String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+        return unit ? `${str} ${unit}` : str;
+      }
+
+      function productSVG(id, size = 76) {
+        if (id === 'eraser') {
+          return `<svg viewBox="0 0 80 64" width="${size}" height="${Math.round(size * 0.8)}">
+            <rect x="10" y="18" width="60" height="32" rx="7" fill="#fbcfe8" stroke="#be185d" stroke-width="2.8"/>
+            <rect x="44" y="18" width="26" height="32" rx="5" fill="#93c5fd" stroke="#1d4ed8" stroke-width="2.8"/>
+            <line x1="44" y1="18" x2="44" y2="50" stroke="#ffffff" stroke-width="2.5"/>
+          </svg>`;
+        }
+        if (id === 'pencil') {
+          return `<svg viewBox="0 0 80 64" width="${size}" height="${Math.round(size * 0.8)}">
+            <g transform="rotate(-22 40 32)">
+              <rect x="14" y="25" width="44" height="14" rx="2" fill="#facc15" stroke="#b45309" stroke-width="2.4"/>
+              <rect x="6" y="25" width="10" height="14" rx="3" fill="#f472b6" stroke="#be185d" stroke-width="2.2"/>
+              <polygon points="58,25 74,32 58,39" fill="#fde68a" stroke="#b45309" stroke-width="2.2" stroke-linejoin="round"/>
+              <polygon points="68,29.5 74,32 68,34.5" fill="#334155"/>
+            </g>
+          </svg>`;
+        }
+        if (id === 'ruler') {
+          return `<svg viewBox="0 0 80 64" width="${size}" height="${Math.round(size * 0.8)}">
+            <g transform="rotate(-16 40 32)">
+              <rect x="6" y="20" width="68" height="24" rx="4" fill="#bae6fd" stroke="#0284c7" stroke-width="2.6"/>
+              <line x1="16" y1="20" x2="16" y2="30" stroke="#0369a1" stroke-width="2"/>
+              <line x1="26" y1="20" x2="26" y2="27" stroke="#0369a1" stroke-width="2"/>
+              <line x1="36" y1="20" x2="36" y2="30" stroke="#0369a1" stroke-width="2"/>
+              <line x1="46" y1="20" x2="46" y2="27" stroke="#0369a1" stroke-width="2"/>
+              <line x1="56" y1="20" x2="56" y2="30" stroke="#0369a1" stroke-width="2"/>
+              <line x1="66" y1="20" x2="66" y2="27" stroke="#0369a1" stroke-width="2"/>
+            </g>
+          </svg>`;
+        }
+        if (id === 'notebook') {
+          return `<svg viewBox="0 0 80 64" width="${size}" height="${Math.round(size * 0.8)}">
+            <rect x="18" y="6" width="44" height="52" rx="5" fill="#3b82f6" stroke="#1e3a8a" stroke-width="2.6"/>
+            <rect x="18" y="6" width="10" height="52" rx="3" fill="#1d4ed8" stroke="#1e3a8a" stroke-width="2.4"/>
+            <rect x="33" y="16" width="22" height="14" rx="3" fill="#ffffff" stroke="#93c5fd" stroke-width="1.8"/>
+            <line x1="36" y1="21" x2="52" y2="21" stroke="#64748b" stroke-width="2"/>
+            <line x1="36" y1="26" x2="49" y2="26" stroke="#94a3b8" stroke-width="2"/>
+          </svg>`;
+        }
+        if (id === 'crayon') {
+          return `<svg viewBox="0 0 80 64" width="${size}" height="${Math.round(size * 0.8)}">
+            <rect x="16" y="22" width="48" height="36" rx="5" fill="#fef3c7" stroke="#d97706" stroke-width="2.6"/>
+            <rect x="22" y="8" width="7" height="16" rx="2" fill="#ef4444" stroke="#991b1b" stroke-width="1.5"/>
+            <rect x="31" y="6" width="7" height="18" rx="2" fill="#f59e0b" stroke="#b45309" stroke-width="1.5"/>
+            <rect x="40" y="8" width="7" height="16" rx="2" fill="#22c55e" stroke="#15803d" stroke-width="1.5"/>
+            <rect x="49" y="6" width="7" height="18" rx="2" fill="#3b82f6" stroke="#1d4ed8" stroke-width="1.5"/>
+            <rect x="22" y="32" width="36" height="16" rx="4" fill="#fb923c" opacity="0.5"/>
+          </svg>`;
+        }
+        // bag (Cặp sách)
+        return `<svg viewBox="0 0 80 64" width="${size}" height="${Math.round(size * 0.8)}">
+          <path d="M30 14 Q40 4 50 14" fill="none" stroke="#7c3aed" stroke-width="3.5" stroke-linecap="round"/>
+          <rect x="16" y="14" width="48" height="44" rx="10" fill="#8b5cf6" stroke="#5b21b6" stroke-width="2.8"/>
+          <path d="M16 28 Q40 36 64 28" fill="none" stroke="#ede9fe" stroke-width="2.6"/>
+          <rect x="24" y="38" width="32" height="14" rx="4" fill="#c4b5fd" stroke="#5b21b6" stroke-width="2"/>
+          <circle cx="40" cy="31" r="3.5" fill="#facc15" stroke="#b45309" stroke-width="1.5"/>
+        </svg>`;
+      }
+
+      function billSVG(val, width = 136) {
+        const b = BILLS.find(x => x.val === val) || BILLS[0];
+        const h = Math.round(width * 0.48);
+        return `<svg viewBox="0 0 160 76" width="${width}" height="${h}" aria-label="Tờ tiền ${b.label} đồng">
+          <rect x="2" y="2" width="156" height="72" rx="9" fill="${b.bg}" stroke="${b.stroke}" stroke-width="3.2"/>
+          <rect x="9" y="9" width="142" height="58" rx="5" fill="none" stroke="${b.accent}" stroke-width="2" stroke-dasharray="6 3"/>
+          <circle cx="30" cy="38" r="16" fill="${b.accent}" opacity="0.45"/>
+          <text x="86" y="45" text-anchor="middle" font-size="${val >= 100000 ? 25 : 27}" font-weight="900" fill="${b.stroke}">${b.label}</text>
+          <text x="144" y="22" text-anchor="end" font-size="11" font-weight="800" fill="${b.stroke}">VNĐ</text>
+          <text x="144" y="62" text-anchor="end" font-size="11" font-weight="800" fill="${b.stroke}">đồng</text>
+        </svg>`;
+      }
+
+      // Thuật toán tham lam chia tiền trả lại hợp lý (50k, 20k, 10k, 5k, 2k, 1k)
+      function breakChangeBills(amount) {
+        const denoms = [50000, 20000, 10000, 5000, 2000, 1000];
+        const res = [];
+        let rem = amount;
+        for (const d of denoms) {
+          while (rem >= d) {
+            res.push(d);
+            rem -= d;
+          }
+        }
+        return res;
+      }
+
+      // Tìm phương án tối ưu 3 món khác nhau có tổng <= budget lớn nhất
+      function getOptimalBudgetCombo(budget) {
+        let bestSum = -1;
+        let bestItems = [];
+        const n = PRODUCTS.length;
+        for (let i = 0; i < n; i++) {
+          for (let j = i + 1; j < n; j++) {
+            for (let k = j + 1; k < n; k++) {
+              const s = PRODUCTS[i].price + PRODUCTS[j].price + PRODUCTS[k].price;
+              if (s <= budget && s > bestSum) {
+                bestSum = s;
+                bestItems = [PRODUCTS[i], PRODUCTS[j], PRODUCTS[k]];
+              }
+            }
+          }
+        }
+        return { sum: bestSum, items: bestItems };
+      }
+
+      /* ======================================================================
+         3. TRẠNG THÁI ỨNG DỤNG
+         ====================================================================== */
+      const state = {
+        mode: 'explore',          // 'explore' | 'practice' | 'challenge'
+        chalSub: 'budget',        // 'budget' | 'ways'
+        cart: [PRODUCTS[2], PRODUCTS[3]], // Mặc định: Thước kẻ 7 000 + Quyển vở 15 000
+        tray: [],                 // mảng giá trị mệnh giá (tối đa 10 tờ)
+        showChangeStepA: true,    // Công tắc Bước A ở Khám phá
+
+        // Thực hành
+        pracChecked: false,
+        pracHintShown: false,
+        pracFeedback: '',
+        pracTone: '',
+
+        // Thử thách A (Ngân sách)
+        budgetIdx: 0,
+        budgetFeedback: '',
+        budgetTone: '',
+
+        // Thử thách B (Ghép tiền nhiều cách)
+        waysIdx: 2,               // Mặc định: 35 000 đ
+        savedWays: [],            // [{ key, bills }]
+        waysFeedback: '',
+        waysTone: ''
+      };
+
+      /* ======================================================================
+         4. THAM CHIẾU DOM
+         ====================================================================== */
+      const els = {
+        modeBtns: document.querySelectorAll('.mode-btn'),
+        leftPanelTitle: document.getElementById('leftPanelTitle'),
+        challengeSubTabs: document.getElementById('challengeSubTabs'),
+        challengeBanner: document.getElementById('challengeBanner'),
+        challengeBannerText: document.getElementById('challengeBannerText'),
+        btnNextChallenge: document.getElementById('btnNextChallenge'),
+        shelfGrid: document.getElementById('shelfGrid'),
+        waysContainer: document.getElementById('waysContainer'),
+        waysCountLabel: document.getElementById('waysCountLabel'),
+        waysCompleteBadge: document.getElementById('waysCompleteBadge'),
+        waysList: document.getElementById('waysList'),
+
+        cartPanel: document.getElementById('cartPanel'),
+        cartTitle: document.getElementById('cartTitle'),
+        btnNewPractice: document.getElementById('btnNewPractice'),
+        btnClearCart: document.getElementById('btnClearCart'),
+        cartItemsRow: document.getElementById('cartItemsRow'),
+        cartSumBar: document.getElementById('cartSumBar'),
+        cartEqText: document.getElementById('cartEqText'),
+        cartTotalText: document.getElementById('cartTotalText'),
+
+        trayTitle: document.getElementById('trayTitle'),
+        trayTotalBadge: document.getElementById('trayTotalBadge'),
+        btnClearTray: document.getElementById('btnClearTray'),
+        paymentTray: document.getElementById('paymentTray'),
+        practiceInputs: document.getElementById('practiceInputs'),
+        inpPracTotal: document.getElementById('inpPracTotal'),
+        inpPracChange: document.getElementById('inpPracChange'),
+        actionRow: document.getElementById('actionRow'),
+        btnPracHint: document.getElementById('btnPracHint'),
+        btnMainCheck: document.getElementById('btnMainCheck'),
+        cashierBox: document.getElementById('cashierBox'),
+        cashierMain: document.getElementById('cashierMain'),
+        changeDetailRow: document.getElementById('changeDetailRow'),
+        changeEqText: document.getElementById('changeEqText'),
+        changeBillsMini: document.getElementById('changeBillsMini'),
+
+        walletBar: document.getElementById('walletBar'),
+        walletCountInfo: document.getElementById('walletCountInfo'),
+        walletBills: document.getElementById('walletBills')
+      };
+
+      /* ======================================================================
+         5. HÀM LOGIC CỐT LÕI (THÊM/XÓA HÀNG, THÊM/XÓA TIỀN, SINH TÌNH HUỐNG)
+         ====================================================================== */
+      function cartSum() { return state.cart.reduce((s, p) => s + p.price, 0); }
+      function traySum() { return state.tray.reduce((s, v) => s + v, 0); }
+
+      function addProductToCart(prod) {
+        if (state.mode === 'practice') return;
+        if (state.mode === 'challenge' && state.chalSub === 'ways') return;
+
+        if (state.cart.length >= 3) {
+          if (state.mode === 'challenge') {
+            state.budgetTone = 'is-short';
+            state.budgetFeedback = 'Giỏ đã đủ 3 món! Hãy bấm nút × để bỏ bớt món cũ nếu muốn đổi món khác.';
+            renderAll();
+          }
+          return;
+        }
+        // Ở Thử thách A: yêu cầu 3 món khác nhau
+        if (state.mode === 'challenge' && state.chalSub === 'budget') {
+          if (state.cart.some(p => p.id === prod.id)) {
+            state.budgetTone = 'is-short';
+            state.budgetFeedback = `Nhiệm vụ yêu cầu chọn 3 món KHÁC NHAU! Con đã chọn ${prod.name} rồi.`;
+            renderAll();
+            return;
+          }
+          state.budgetFeedback = '';
+          state.budgetTone = '';
+        }
+        state.cart.push(prod);
+        renderAll();
+      }
+
+      function addBillToTray(val) {
+        if (state.mode === 'challenge' && state.chalSub === 'budget') return;
+        if (state.tray.length >= 10) return;
+        state.tray.push(val);
+        if (state.mode === 'practice') state.pracChecked = false;
+        if (state.mode === 'challenge' && state.chalSub === 'ways') {
+          state.waysFeedback = '';
+          state.waysTone = '';
+        }
+        renderAll();
+      }
+
+      function generatePracticeScenario() {
+        const count = Math.random() < 0.5 ? 2 : 3;
+        let picked = [];
+        for (let tries = 0; tries < 50; tries++) {
+          const cand = [];
+          for (let i = 0; i < count; i++) {
+            cand.push(PRODUCTS[Math.floor(Math.random() * PRODUCTS.length)]);
+          }
+          const sum = cand.reduce((s, p) => s + p.price, 0);
+          if (sum <= 100000) { picked = cand; break; }
+        }
+        state.cart = picked;
+        state.tray = [];
+        state.pracChecked = false;
+        state.pracHintShown = false;
+        state.pracFeedback = '';
+        state.pracTone = '';
+        els.inpPracTotal.value = '';
+        els.inpPracChange.value = '';
+        renderAll();
+      }
+
+      /* ======================================================================
+         6. KIỂM TRA KẾT QUẢ THEO TỪNG CHẾ ĐỘ
+         ====================================================================== */
+      function handleMainCheck() {
+        if (state.mode === 'practice') {
+          const trueTotal = cartSum();
+          const paid = traySum();
+          const uTotal = parseInt(els.inpPracTotal.value, 10);
+          const uChange = parseInt(els.inpPracChange.value, 10);
+
+          if (isNaN(uTotal)) {
+            state.pracTone = 'is-short';
+            state.pracFeedback = 'Con hãy nhập "1. Tổng tiền hàng" trước khi bấm Kiểm tra nhé!';
+            renderAll();
+            return;
+          }
+          if (paid < trueTotal) {
+            state.pracTone = 'is-short';
+            state.pracFeedback = `Tiền trên khay (${fmtMoney(paid, 'đ')}) chưa đủ để trả cho tổng tiền hàng (${fmtMoney(trueTotal, 'đ')})! Hãy kéo thêm tiền từ ví nhé.`;
+            renderAll();
+            return;
+          }
+          if (isNaN(uChange)) {
+            state.pracTone = 'is-short';
+            state.pracFeedback = 'Con hãy nhập "3. Tiền cô trả lại" (nhập 0 nếu trả vừa đủ) rồi bấm Kiểm tra nhé!';
+            renderAll();
+            return;
+          }
+
+          const trueChange = paid - trueTotal;
+          state.pracChecked = true;
+          if (uTotal === trueTotal && uChange === trueChange) {
+            state.pracTone = 'is-exact';
+            state.pracFeedback = `Xuất sắc! Tổng tiền hàng là ${fmtMoney(trueTotal)}, em đưa ${fmtMoney(paid)} và tiền trả lại đúng là ${fmtMoney(trueChange)}!`;
+          } else {
+            state.pracTone = 'is-err';
+            const p1 = uTotal === trueTotal ? 'Tổng tiền hàng ĐÚNG' : `Tổng tiền hàng phải là ${fmtMoney(trueTotal)}`;
+            const p2 = uChange === trueChange ? 'Tiền trả lại ĐÚNG' : `Tiền trả lại phải là ${fmtMoney(trueChange)}`;
+            state.pracFeedback = `Chưa chính xác hoàn toàn: ${p1}; ${p2}. Xem phép tính đối chiếu bên dưới nhé!`;
+          }
+          renderAll();
+          return;
+        }
+
+        if (state.mode === 'challenge' && state.chalSub === 'budget') {
+          const ch = BUDGET_CHALLENGES[state.budgetIdx];
+          if (state.cart.length !== 3) {
+            state.budgetTone = 'is-short';
+            state.budgetFeedback = `Con mới chọn ${state.cart.length} món. Nhiệm vụ yêu cầu chọn đúng 3 món hàng khác nhau!`;
+            renderAll();
+            return;
+          }
+          const sum = cartSum();
+          const opt = getOptimalBudgetCombo(ch.budget);
+          if (sum > ch.budget) {
+            state.budgetTone = 'is-err';
+            state.budgetFeedback = `Vượt ngân sách rồi! Tổng 3 món là ${fmtMoney(sum)}, nhiều hơn ${fmtMoney(ch.budget)} là ${fmtMoney(sum - ch.budget)}. Hãy đổi món rẻ hơn nhé!`;
+          } else if (sum === opt.sum) {
+            state.budgetTone = 'is-exact';
+            const rem = ch.budget - sum;
+            state.budgetFeedback = rem === 0
+              ? `XUẤT SẮC! Tổng 3 món đúng bằng ${fmtMoney(sum)} – vừa khít ngân sách ${fmtMoney(ch.budget)}!`
+              : `XUẤT SẮC! Tổng 3 món là ${fmtMoney(sum)} (chỉ còn dư ${fmtMoney(rem)} – là phương án dư ít nhất)!`;
+          } else {
+            state.budgetTone = 'is-short';
+            const optNames = opt.items.map(x => x.name).join(' + ');
+            state.budgetFeedback = `Chưa tối ưu! Tổng 3 món hiện là ${fmtMoney(sum)} (còn dư ${fmtMoney(ch.budget - sum)}). Có cách chọn dư ít hơn nữa (Gợi ý tối ưu: ${optNames} = ${fmtMoney(opt.sum)})!`;
+          }
+          renderAll();
+          return;
+        }
+
+        if (state.mode === 'challenge' && state.chalSub === 'ways') {
+          const target = WAYS_TARGETS[state.waysIdx];
+          const sum = traySum();
+          if (sum !== target) {
+            state.waysTone = 'is-short';
+            state.waysFeedback = sum < target
+              ? `Tổng trên khay mới là ${fmtMoney(sum)}, còn thiếu ${fmtMoney(target - sum)} nữa mới bằng ${fmtMoney(target)}!`
+              : `Tổng trên khay là ${fmtMoney(sum)}, đang thừa ${fmtMoney(sum - target)} so với ${fmtMoney(target)}! Bấm vào tờ tiền trên khay để lấy bớt nhé.`;
+            renderAll();
+            return;
+          }
+          const sorted = [...state.tray].sort((a, b) => b - a);
+          const key = sorted.join('+');
+          if (state.savedWays.some(w => w.key === key)) {
+            state.waysTone = 'is-short';
+            state.waysFeedback = 'Cách ghép tờ tiền này đã có trong danh sách bên trái rồi! Hãy thử kết hợp các mệnh giá khác nhau nhé.';
+            renderAll();
+            return;
+          }
+          state.savedWays.push({ key, bills: sorted });
+          state.tray = [];
+          state.waysTone = 'is-exact';
+          state.waysFeedback = state.savedWays.length >= 2
+            ? `Tuyệt vời! Con đã tìm được Cách ${state.savedWays.length} và hoàn thành thử thách! Con có thể tìm thêm cách nữa hoặc đổi số tiền mới.`
+            : `Đã lưu Cách 1 thành công! Hãy tiếp tục ghép thêm ít nhất 1 cách khác để hoàn thành thử thách nhé.`;
+          renderAll();
+        }
+      }
+
+      /* ======================================================================
+         7. KẾT XUẤT GIAO DIỆN TOÀN BỘ (RENDER ALL)
+         ====================================================================== */
+      function renderAll() {
+        els.modeBtns.forEach(b => b.classList.toggle('active', b.dataset.mode === state.mode));
+
+        const isExplore = state.mode === 'explore';
+        const isPractice = state.mode === 'practice';
+        const isChal = state.mode === 'challenge';
+        const isBudget = isChal && state.chalSub === 'budget';
+        const isWays = isChal && state.chalSub === 'ways';
+
+        // Cột trái
+        els.challengeSubTabs.classList.toggle('hidden', !isChal);
+        els.challengeSubTabs.querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.csub === state.chalSub));
+        els.challengeBanner.classList.toggle('hidden', !isChal);
+        els.shelfGrid.classList.toggle('hidden', isWays);
+        els.waysContainer.classList.toggle('hidden', !isWays);
+
+        if (isWays) {
+          const target = WAYS_TARGETS[state.waysIdx];
+          els.leftPanelTitle.textContent = 'Bảng ghép tiền nhiều cách';
+          els.challengeBannerText.textContent = `Mục tiêu: Tìm ít nhất 2 cách ghép tờ tiền khác nhau để trả đúng ${fmtMoney(target)}!`;
+          els.waysCountLabel.textContent = `Các cách ghép đã tìm được: ${state.savedWays.length} cách`;
+          els.waysCompleteBadge.classList.toggle('hidden', state.savedWays.length < 2);
+          if (state.savedWays.length === 0) {
+            els.waysList.innerHTML = `<div style="padding:20px; text-align:center; color:var(--text-muted); font-weight:700;">Chưa có cách ghép nào. Hãy kéo/bấm các tờ tiền từ ví bên dưới lên Khay thanh toán rồi bấm "Lưu cách ghép này"!</div>`;
+          } else {
+            els.waysList.innerHTML = state.savedWays.map((w, idx) => `
+              <div class="way-card">
+                <div class="way-card-head">
+                  <span>Cách ${idx + 1} (${w.bills.length} tờ)</span>
+                  <span>= ${fmtMoney(target, 'đ')}</span>
+                </div>
+                <div class="way-bills-row">${w.bills.map(v => billSVG(v, 82)).join('')}</div>
+              </div>
+            `).join('');
+          }
+        } else {
+          els.leftPanelTitle.textContent = 'Kệ hàng Dụng cụ học tập';
+          if (isBudget) {
+            els.challengeBannerText.textContent = BUDGET_CHALLENGES[state.budgetIdx].text;
+          }
+          els.shelfGrid.innerHTML = PRODUCTS.map(p => {
+            const cnt = state.cart.filter(x => x.id === p.id).length;
+            const locked = isPractice ? 'locked' : '';
+            return `
+              <div class="product-card ${cnt > 0 ? 'in-cart' : ''} ${locked}" data-pid="${p.id}">
+                ${cnt > 0 ? `<span class="prod-qty-badge">${cnt}</span>` : ''}
+                <div class="prod-svg-wrap">${productSVG(p.id, 72)}</div>
+                <div class="prod-name">${p.name}</div>
+                <div class="prod-price-tag">${fmtMoney(p.price, 'đ')}</div>
+              </div>
+            `;
+          }).join('');
+          els.shelfGrid.querySelectorAll('.product-card').forEach(el => {
+            el.addEventListener('click', () => {
+              const p = PRODUCTS.find(x => x.id === el.dataset.pid);
+              if (p) addProductToCart(p);
+            });
+          });
+        }
+
+        // Cột phải – Khối Giỏ hàng
+        els.cartPanel.classList.toggle('hidden', isWays);
+        els.btnNewPractice.classList.toggle('hidden', !isPractice);
+        els.btnClearCart.classList.toggle('hidden', isPractice);
+        els.cartTitle.textContent = isPractice
+          ? 'Giỏ hàng tình huống (đã khóa)'
+          : (isBudget ? 'Giỏ hàng (chọn đúng 3 món khác nhau)' : 'Giỏ hàng của em (tối đa 3 món)');
+
+        let slotsHTML = '';
+        for (let i = 0; i < 3; i++) {
+          const item = state.cart[i];
+          if (item) {
+            slotsHTML += `
+              <div class="cart-slot filled">
+                ${productSVG(item.id, 38)}
+                <div class="cart-slot-info">
+                  <span class="cart-slot-name">${item.name}</span>
+                  <span class="cart-slot-price">${fmtMoney(item.price, 'đ')}</span>
+                </div>
+                ${!isPractice ? `<button type="button" class="cart-del-btn" data-cidx="${i}" title="Bỏ khỏi giỏ">×</button>` : ''}
+              </div>
+            `;
+          } else {
+            slotsHTML += `<div class="cart-slot"><span style="font-size:14px; font-weight:700; color:#a8a29e;">Món ${i + 1}</span></div>`;
+          }
+        }
+        els.cartItemsRow.innerHTML = slotsHTML;
+        els.cartItemsRow.querySelectorAll('.cart-del-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.cart.splice(parseInt(btn.dataset.cidx, 10), 1);
+            state.budgetFeedback = '';
+            renderAll();
+          });
+        });
+
+        // Thanh tổng tiền giỏ: ẨN ở Thực hành (chỉ hiện khi đã bấm kiểm tra)
+        const showCartSum = isExplore || isBudget || (isPractice && state.pracChecked);
+        els.cartSumBar.classList.toggle('hidden', !showCartSum);
+        if (showCartSum) {
+          const sum = cartSum();
+          if (state.cart.length === 0) {
+            els.cartEqText.textContent = 'Chưa có món hàng nào trong giỏ';
+            els.cartTotalText.textContent = '0 đồng';
+          } else {
+            const eq = state.cart.map(p => fmtMoney(p.price, '')).join(' + ');
+            els.cartEqText.textContent = state.cart.length > 1 ? `${eq} =` : 'Tổng tiền hàng:';
+            els.cartTotalText.textContent = fmtMoney(sum);
+          }
+        }
+
+        // Cột phải – Khay thanh toán
+        const hideTrayForBudget = isBudget;
+        els.paymentTray.classList.toggle('hidden', hideTrayForBudget);
+        els.btnClearTray.classList.toggle('hidden', hideTrayForBudget);
+        els.walletBar.classList.toggle('hidden', hideTrayForBudget);
+
+        const paid = traySum();
+        const showTraySum = isExplore || isWays || (isPractice && (state.pracChecked || state.pracHintShown));
+        els.trayTotalBadge.classList.toggle('hidden', hideTrayForBudget || !showTraySum);
+        els.trayTotalBadge.textContent = `Đã đưa: ${fmtMoney(paid, 'đ')}`;
+        els.walletCountInfo.textContent = `Trên khay: ${state.tray.length} / 10 tờ`;
+
+        if (state.tray.length === 0) {
+          els.paymentTray.innerHTML = `<div class="tray-empty-hint">Kéo thả tờ tiền từ ví bên dưới vào đây (hoặc bấm trực tiếp vào tờ tiền)</div>`;
+        } else {
+          els.paymentTray.innerHTML = state.tray.map((v, idx) =>
+            `<div class="tray-bill" data-tidx="${idx}" title="Bấm để lấy lại tờ tiền">${billSVG(v, 104)}</div>`
+          ).join('');
+          els.paymentTray.querySelectorAll('.tray-bill').forEach(el => {
+            el.addEventListener('click', () => {
+              state.tray.splice(parseInt(el.dataset.tidx, 10), 1);
+              if (isPractice) state.pracChecked = false;
+              renderAll();
+            });
+          });
+        }
+
+        // Khung nhập Thực hành & Nút kiểm tra chính
+        els.practiceInputs.classList.toggle('hidden', !isPractice);
+        els.actionRow.classList.toggle('hidden', isExplore);
+        els.btnPracHint.classList.toggle('hidden', !isPractice);
+        if (isPractice) els.btnMainCheck.textContent = 'Kiểm tra kết quả';
+        else if (isBudget) els.btnMainCheck.textContent = 'Kiểm tra lựa chọn 3 món';
+        else if (isWays) els.btnMainCheck.textContent = 'Lưu cách ghép này';
+
+        // Phản hồi cô bán hàng
+        renderCashierBox();
+      }
+
+      function renderCashierBox() {
+        const total = cartSum();
+        const paid = traySum();
+        els.changeDetailRow.classList.add('hidden');
+
+        if (state.mode === 'explore') {
+          if (state.cart.length === 0) {
+            els.cashierBox.className = 'cashier-box';
+            els.cashierMain.innerHTML = '<span>Cô bán hàng: Hãy bấm chọn từ 1 đến 3 món hàng trên kệ bên trái nhé!</span>';
+          } else if (paid < total) {
+            els.cashierBox.className = 'cashier-box is-short';
+            els.cashierMain.innerHTML = `<span>Còn thiếu <strong>${fmtMoney(total - paid)}</strong>! Hãy bỏ thêm tiền từ ví vào khay nhé.</span>`;
+          } else if (paid === total) {
+            els.cashierBox.className = 'cashier-box is-exact';
+            els.cashierMain.innerHTML = `<span>★ Trả vừa đủ ${fmtMoney(total)}! Không cần tiền trả lại.</span>`;
+          } else {
+            const change = paid - total;
+            els.cashierBox.className = 'cashier-box is-change';
+            els.cashierMain.innerHTML = `
+              <span>Trả thừa – Cô bán hàng cần trả lại:</span>
+              <button type="button" id="togStepA" class="toggle-pill ${state.showChangeStepA ? 'is-on' : ''}">
+                ${state.showChangeStepA ? 'Ẩn phép tính trả lại (Bước A)' : 'Hiện phép tính trả lại (Bước A)'}
+              </button>
+            `;
+            document.getElementById('togStepA').addEventListener('click', () => {
+              state.showChangeStepA = !state.showChangeStepA;
+              renderCashierBox();
+            });
+            if (state.showChangeStepA) {
+              els.changeDetailRow.classList.remove('hidden');
+              els.changeEqText.textContent = `${fmtMoney(paid, '')} − ${fmtMoney(total, '')} = ${fmtMoney(change)}`;
+              const bills = breakChangeBills(change);
+              els.changeBillsMini.innerHTML = bills.map(v => billSVG(v, 72)).join('');
+            }
+          }
+          return;
+        }
+
+        if (state.mode === 'practice') {
+          els.cashierBox.className = 'cashier-box' + (state.pracTone ? ' ' + state.pracTone : '');
+          els.cashierMain.innerHTML = `<span>${state.pracFeedback || 'Tính tổng tiền hàng → bỏ tiền vào khay → nhập tiền trả lại → bấm Kiểm tra kết quả!'}</span>`;
+          if (state.pracChecked && paid >= total) {
+            const change = paid - total;
+            els.changeDetailRow.classList.remove('hidden');
+            els.changeEqText.textContent = change > 0
+              ? `Đối chiếu: ${fmtMoney(paid, '')} − ${fmtMoney(total, '')} = ${fmtMoney(change)}`
+              : `Đối chiếu: Trả vừa đủ ${fmtMoney(total)} (Tiền trả lại = 0 đồng)`;
+            els.changeBillsMini.innerHTML = change > 0 ? breakChangeBills(change).map(v => billSVG(v, 68)).join('') : '';
+          }
+          return;
+        }
+
+        if (state.mode === 'challenge' && state.chalSub === 'budget') {
+          els.cashierBox.className = 'cashier-box' + (state.budgetTone ? ' ' + state.budgetTone : '');
+          els.cashierMain.innerHTML = `<span>${state.budgetFeedback || 'Hãy chọn đúng 3 món hàng khác nhau từ kệ bên trái rồi bấm "Kiểm tra lựa chọn 3 món"!'}</span>`;
+          return;
+        }
+
+        // Thử thách B
+        els.cashierBox.className = 'cashier-box' + (state.waysTone ? ' ' + state.waysTone : '');
+        els.cashierMain.innerHTML = `<span>${state.waysFeedback || 'Kéo hoặc bấm các tờ tiền từ ví lên khay sao cho đúng số tiền mục tiêu rồi bấm "Lưu cách ghép này"!'}</span>`;
+      }
+
+      /* ======================================================================
+         8. KÉO THẢ & BẤM CHẠM TỜ TIỀN TỪ VÍ (POINTER EVENTS MƯỢT MÀ)
+         ====================================================================== */
+      function initWallet() {
+        els.walletBills.innerHTML = BILLS.map(b =>
+          `<button type="button" class="wallet-bill-btn" data-val="${b.val}" title="Kéo lên khay hoặc bấm để thêm tờ ${b.label} đồng">${billSVG(b.val, 146)}</button>`
+        ).join('');
+
+        let drag = null;
+
+        els.walletBills.querySelectorAll('.wallet-bill-btn').forEach(btn => {
+          btn.addEventListener('pointerdown', (e) => {
+            if (state.mode === 'challenge' && state.chalSub === 'budget') return;
+            e.preventDefault();
+            const val = parseInt(btn.dataset.val, 10);
+            drag = { pointerId: e.pointerId, val, startX: e.clientX, startY: e.clientY, moved: false, ghost: null };
+            window.addEventListener('pointermove', onMove, { passive: false });
+            window.addEventListener('pointerup', onUp);
+            window.addEventListener('pointercancel', onCancel);
+          });
+        });
+
+        function onMove(e) {
+          if (!drag || e.pointerId !== drag.pointerId) return;
+          e.preventDefault();
+          if (!drag.moved && Math.hypot(e.clientX - drag.startX, e.clientY - drag.startY) > 6) {
+            drag.moved = true;
+            const g = document.createElement('div');
+            g.className = 'drag-ghost';
+            g.innerHTML = billSVG(drag.val, 148);
+            document.body.appendChild(g);
+            drag.ghost = g;
+          }
+          if (drag.moved && drag.ghost) {
+            drag.ghost.style.left = `${e.clientX}px`;
+            drag.ghost.style.top = `${e.clientY}px`;
+            const r = els.paymentTray.getBoundingClientRect();
+            const inside = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+            els.paymentTray.classList.toggle('drag-over', inside);
+          }
+        }
+
+        function cleanup() {
+          window.removeEventListener('pointermove', onMove);
+          window.removeEventListener('pointerup', onUp);
+          window.removeEventListener('pointercancel', onCancel);
+          els.paymentTray.classList.remove('drag-over');
+          if (drag && drag.ghost) drag.ghost.remove();
+          drag = null;
+        }
+
+        function onUp(e) {
+          if (!drag || e.pointerId !== drag.pointerId) return;
+          const session = drag;
+          const r = els.paymentTray.getBoundingClientRect();
+          const droppedInside = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+          cleanup();
+
+          if (!session.moved || droppedInside) {
+            addBillToTray(session.val);
+          }
+        }
+
+        function onCancel() { cleanup(); }
+      }
+
+      /* ======================================================================
+         9. GẮN SỰ KIỆN & KHỞI CHẠY
+         ====================================================================== */
+      function bindEvents() {
+        els.modeBtns.forEach(btn => btn.addEventListener('click', () => {
+          state.mode = btn.dataset.mode;
+          if (state.mode === 'explore') {
+            if (state.cart.length === 0) state.cart = [PRODUCTS[2], PRODUCTS[3]];
+            renderAll();
+          } else if (state.mode === 'practice') {
+            generatePracticeScenario();
+          } else {
+            state.cart = [];
+            state.tray = [];
+            state.budgetFeedback = '';
+            state.waysFeedback = '';
+            renderAll();
+          }
+        }));
+
+        els.challengeSubTabs.querySelectorAll('button').forEach(btn => btn.addEventListener('click', () => {
+          state.chalSub = btn.dataset.csub;
+          state.cart = [];
+          state.tray = [];
+          state.budgetFeedback = '';
+          state.waysFeedback = '';
+          renderAll();
+        }));
+
+        els.btnNextChallenge.addEventListener('click', () => {
+          if (state.chalSub === 'budget') {
+            state.budgetIdx = (state.budgetIdx + 1) % BUDGET_CHALLENGES.length;
+            state.cart = [];
+            state.budgetFeedback = '';
+            state.budgetTone = '';
+          } else {
+            state.waysIdx = (state.waysIdx + 1) % WAYS_TARGETS.length;
+            state.savedWays = [];
+            state.tray = [];
+            state.waysFeedback = '';
+            state.waysTone = '';
+          }
+          renderAll();
+        });
+
+        els.btnClearCart.addEventListener('click', () => {
+          state.cart = [];
+          state.budgetFeedback = '';
+          renderAll();
+        });
+
+        els.btnClearTray.addEventListener('click', () => {
+          state.tray = [];
+          if (state.mode === 'practice') state.pracChecked = false;
+          renderAll();
+        });
+
+        els.btnNewPractice.addEventListener('click', generatePracticeScenario);
+        els.btnPracHint.addEventListener('click', () => {
+          state.pracHintShown = true;
+          renderAll();
+        });
+        els.btnMainCheck.addEventListener('click', handleMainCheck);
+      }
+
+      initWallet();
+      bindEvents();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>

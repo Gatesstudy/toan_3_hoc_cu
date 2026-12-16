@@ -1,0 +1,1735 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mô hình xoay 3D Khối lập phương & Khối hộp chữ nhật </title>
+  <style>
+    /* ==========================================================================
+       1. BIẾN THIẾT KẾ CHUẨN SƯ PHẠM TIỂU HỌC (100% NGOẠI TUYẾN - MÀN HÌNH 16:9)
+       ========================================================================== */
+    :root {
+      --bg-cream: #faf8f3;
+      --bg-cream-deep: #f2ece0;
+      --surface: #ffffff;
+      --border-soft: #dfd8c8;
+      --text-main: #1e293b;
+      --text-muted: #475569;
+
+      --blue: #1d4ed8;
+      --blue-bright: #2563eb;
+      --blue-soft: #eff6ff;
+      --blue-border: #93c5fd;
+
+      --teal: #0f766e;
+      --teal-bright: #0d9488;
+      --teal-soft: #f0fdfa;
+      --teal-border: #5eead4;
+
+      --purple: #6d28d9;
+      --purple-dark: #5b21b6;
+      --purple-soft: #f5f3ff;
+      --purple-border: #c4b5fd;
+
+      --orange: #c2410c;
+      --orange-bright: #ea580c;
+      --orange-soft: #fff7ed;
+      --orange-border: #fdba74;
+
+      --green: #15803d;
+      --green-bright: #16a34a;
+      --green-soft: #f0fdf4;
+      --green-border: #86efac;
+
+      --red: #dc2626;
+      --red-soft: #fef2f2;
+      --red-border: #fca5a5;
+
+      --font-main: "Segoe UI", Roboto, Arial, sans-serif;
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 18px;
+      --shadow-sm: 0 2px 8px rgba(30, 41, 59, 0.06);
+      --shadow-md: 0 6px 18px rgba(30, 41, 59, 0.09);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      font-family: var(--font-main);
+      font-size: 18px;
+      line-height: 1.35;
+      color: var(--text-main);
+      background: var(--bg-cream);
+      overflow: hidden;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* ==========================================================================
+       2. KHUNG BỐ CỤC 100VW x 100VH (VỪA KHÍT TIVI 16:9 KHÔNG CUỘN TRANG)
+       ========================================================================== */
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      width: 100vw;
+      height: 100vh;
+      max-width: 1920px;
+      margin: 0 auto;
+      padding: 8px 14px 10px;
+      gap: 8px;
+    }
+
+    /* --- HEADER (~58px) --- */
+    .app-header {
+      height: 58px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--surface);
+      border: 2px solid var(--purple-border);
+      border-radius: var(--radius-md);
+      padding: 5px 14px;
+      box-shadow: var(--shadow-sm);
+      flex-shrink: 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 11px;
+      background: var(--purple-soft);
+      border: 2px solid var(--purple-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 20px;
+      font-weight: 900;
+      color: var(--purple-dark);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .mode-switcher {
+      display: flex;
+      gap: 6px;
+      background: var(--bg-cream-deep);
+      padding: 4px;
+      border-radius: 12px;
+      border: 2px solid var(--border-soft);
+      flex-shrink: 0;
+    }
+
+    .mode-btn {
+      font-family: var(--font-main);
+      font-size: 18px;
+      font-weight: 800;
+      padding: 6px 16px;
+      border: none;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.16s ease;
+      white-space: nowrap;
+    }
+
+    .mode-btn:hover { background: rgba(255, 255, 255, 0.78); color: var(--text-main); }
+    .mode-btn.active[data-mode="explore"] { background: var(--blue); color: #ffffff; box-shadow: 0 2px 8px rgba(29, 78, 216, 0.28); }
+    .mode-btn.active[data-mode="practice"] { background: var(--teal); color: #ffffff; box-shadow: 0 2px 8px rgba(15, 118, 110, 0.28); }
+    .mode-btn.active[data-mode="challenge"] { background: var(--purple); color: #ffffff; box-shadow: 0 2px 8px rgba(109, 40, 217, 0.28); }
+
+    /* ==========================================================================
+       3. THÀNH PHẦN DÙNG CHUNG
+       ========================================================================== */
+    .mode-view {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 56fr 44fr;
+      gap: 10px;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 2px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      padding: 10px 14px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      overflow: hidden;
+      gap: 8px;
+    }
+
+    .btn {
+      font-family: var(--font-main);
+      font-size: 16px;
+      font-weight: 800;
+      padding: 7px 13px;
+      border-radius: 10px;
+      border: 2px solid transparent;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.1s ease, background 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn:active { transform: scale(0.96); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-blue { background: var(--blue); color: #ffffff; }
+    .btn-blue:hover:not(:disabled) { background: #1e40af; }
+    .btn-teal { background: var(--teal); color: #ffffff; }
+    .btn-teal:hover:not(:disabled) { background: #115e59; }
+    .btn-purple { background: var(--purple); color: #ffffff; }
+    .btn-purple:hover:not(:disabled) { background: var(--purple-dark); }
+    .btn-orange { background: var(--orange-bright); color: #ffffff; }
+    .btn-orange:hover:not(:disabled) { background: var(--orange); }
+    .btn-green { background: var(--green-bright); color: #ffffff; }
+    .btn-green:hover:not(:disabled) { background: var(--green); }
+    .btn-soft { background: var(--bg-cream); color: var(--text-main); border-color: var(--border-soft); }
+    .btn-soft:hover:not(:disabled) { background: var(--bg-cream-deep); }
+    .btn-soft.active { background: var(--blue-soft); color: var(--blue); border-color: var(--blue); }
+
+    .card-box {
+      background: var(--bg-cream);
+      border: 2px solid var(--border-soft);
+      border-radius: 14px;
+      padding: 9px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 17px;
+      font-weight: 900;
+      color: var(--purple-dark);
+    }
+
+    .feedback-bar {
+      padding: 8px 12px;
+      border-radius: 12px;
+      border: 2px solid var(--blue-border);
+      background: var(--blue-soft);
+      color: #1e3a8a;
+      font-size: 18px;
+      font-weight: 800;
+      line-height: 1.35;
+      flex-shrink: 0;
+    }
+    .feedback-bar.ok { background: var(--green-soft); border-color: var(--green-bright); color: var(--green); }
+    .feedback-bar.warn { background: var(--orange-soft); border-color: var(--orange-bright); color: #9a3412; }
+    .feedback-bar.err { background: var(--red-soft); border-color: var(--red); color: #991b1b; }
+
+    /* ==========================================================================
+       4. SÂN KHẤU 3D SVG TƯƠNG TÁC (CỘT TRÁI)
+       ========================================================================== */
+    .stage-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      flex-shrink: 0;
+    }
+
+    .shape-tabs {
+      display: inline-flex;
+      background: var(--purple-soft);
+      border: 2px solid var(--purple-border);
+      border-radius: 11px;
+      padding: 3px;
+      gap: 4px;
+    }
+
+    .shape-tab {
+      font-family: var(--font-main);
+      font-size: 17px;
+      font-weight: 800;
+      padding: 5px 14px;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--purple-dark);
+      cursor: pointer;
+    }
+    .shape-tab.active { background: var(--purple); color: #ffffff; }
+
+    .svg-3d-box {
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      background: radial-gradient(circle at 50% 45%, #ffffff 0%, #f4f1e8 100%);
+      border: 2px solid #dfd8c8;
+      border-radius: 15px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .svg-3d-box svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+      cursor: grab;
+    }
+    .svg-3d-box svg:active { cursor: grabbing; }
+
+    .hit-part { cursor: pointer; transition: opacity 0.14s ease; }
+    .hit-part:hover { filter: brightness(1.06); }
+
+    .view-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+      flex-shrink: 0;
+    }
+
+    .view-group {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .stage-tip {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    /* ==========================================================================
+       5. CỘT PHẢI: ĐẾM ĐỈNH-CẠNH-MẶT, QUY TẮC & BÀI TẬP PHÂN HÓA
+       ========================================================================== */
+    .right-col {
+      justify-content: space-between;
+      overflow-y: auto;
+    }
+
+    .counter-cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .cnt-card {
+      background: var(--surface);
+      border: 2.5px solid var(--border-soft);
+      border-radius: 13px;
+      padding: 8px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .cnt-card:hover { transform: translateY(-2px); }
+    .cnt-card.active-v { border-color: var(--red); background: var(--red-soft); box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.16); }
+    .cnt-card.active-e { border-color: var(--orange-bright); background: var(--orange-soft); box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.16); }
+    .cnt-card.active-f { border-color: var(--teal-bright); background: var(--teal-soft); box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.16); }
+
+    .cnt-label { font-size: 15px; font-weight: 800; color: var(--text-muted); }
+    .cnt-num { font-size: 28px; font-weight: 900; line-height: 1.1; }
+    .cnt-sub { font-size: 13px; font-weight: 700; color: var(--text-muted); }
+
+    /* KHUNG QUY TẮC CẦN NHỚ – TÁCH BIỆT MÀU TIÊU ĐỀ & NỘI DUNG */
+    .rule-card {
+      background: #fffef8;
+      border: 2px solid var(--orange-border);
+      border-left: 6px solid var(--orange-bright);
+      border-radius: 14px;
+      padding: 9px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .rule-badge {
+      align-self: flex-start;
+      background: #ffedd5;
+      color: #9a3412;
+      font-size: 13px;
+      font-weight: 900;
+      padding: 2px 10px;
+      border-radius: 999px;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+
+    .rule-body {
+      font-size: 17px;
+      font-weight: 700;
+      color: #1e3a8a;
+      line-height: 1.4;
+    }
+
+    .rule-kw { color: #0f766e; font-weight: 900; }
+
+    /* Toggle Bước A */
+    .toggle-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 11px;
+      border: 2px solid var(--purple-border);
+      background: var(--purple-soft);
+      color: var(--purple-dark);
+      font-family: var(--font-main);
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .toggle-pill.is-on { background: var(--purple); border-color: var(--purple); color: #ffffff; }
+
+    /* Thực hành: Phân loại & Trắc nghiệm */
+    .choice-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .choice-btn {
+      font-family: var(--font-main);
+      font-size: 19px;
+      font-weight: 900;
+      padding: 14px 12px;
+      border-radius: 14px;
+      border: 3px solid var(--blue-border);
+      background: var(--surface);
+      color: var(--blue);
+      cursor: pointer;
+      transition: all 0.14s ease;
+      text-align: center;
+    }
+    .choice-btn:hover:not(:disabled) { background: var(--blue-soft); transform: translateY(-2px); }
+    .choice-btn.correct { background: var(--green-soft); border-color: var(--green-bright); color: var(--green); }
+    .choice-btn.wrong { background: var(--orange-soft); border-color: var(--orange-bright); color: var(--orange); }
+
+    .score-pill {
+      padding: 3px 13px;
+      border-radius: 999px;
+      background: var(--green-soft);
+      border: 2px solid var(--green-bright);
+      color: var(--green);
+      font-size: 17px;
+      font-weight: 900;
+    }
+
+    /* Thử thách: Chọn câu nhanh & Bàn phím số cảm ứng */
+    .q-pills-wrap {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .q-pill {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      border: 2px solid var(--purple-border);
+      background: var(--surface);
+      color: var(--purple-dark);
+      font-family: var(--font-main);
+      font-size: 15px;
+      font-weight: 900;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .q-pill.active { background: var(--purple); color: #ffffff; border-color: var(--purple); }
+    .q-pill.solved { background: var(--green-soft); color: var(--green); border-color: var(--green-bright); }
+    .q-pill.active.solved { background: var(--green-bright); color: #ffffff; border-color: var(--green); }
+
+    .ans-display {
+      min-width: 112px;
+      height: 48px;
+      padding: 0 14px;
+      border-radius: 12px;
+      border: 3px solid var(--purple);
+      background: #ffffff;
+      color: var(--purple-dark);
+      font-size: 28px;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .numpad-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 6px;
+    }
+
+    .nkey {
+      height: 44px;
+      font-family: var(--font-main);
+      font-size: 22px;
+      font-weight: 900;
+      border-radius: 10px;
+      border: 2px solid var(--purple-border);
+      background: var(--purple-soft);
+      color: var(--purple-dark);
+      cursor: pointer;
+    }
+    .nkey:hover { background: #ede9fe; }
+    .nkey:active { transform: scale(0.95); }
+    .nkey.del { font-size: 16px; background: var(--orange-soft); border-color: var(--orange-border); color: var(--orange); }
+    .nkey.ok { font-size: 16px; background: var(--green-bright); border-color: var(--green); color: #ffffff; }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 1024px) {
+      html, body { overflow: auto; }
+      .app-shell { height: auto; min-height: 100vh; }
+      .app-header { height: auto; flex-wrap: wrap; }
+      .mode-view { grid-template-columns: 1fr; }
+      .svg-3d-box { min-height: 340px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ======================================================================
+         HEADER: TIÊU ĐỀ & 3 NÚT CHẾ ĐỘ PHÂN HÓA
+         ====================================================================== -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 40 40" width="32" height="32">
+            <polygon points="20,4 35,12 20,20 5,12" fill="#dbeafe" stroke="#6d28d9" stroke-width="2.4" stroke-linejoin="round"/>
+            <polygon points="5,12 20,20 20,36 5,28" fill="#bfdbfe" stroke="#6d28d9" stroke-width="2.4" stroke-linejoin="round"/>
+            <polygon points="35,12 20,20 20,36 35,28" fill="#93c5fd" stroke="#6d28d9" stroke-width="2.4" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="brand-title">Mô hình xoay 3D Khối lập phương &amp; Khối hộp chữ nhật</div>
+      </div>
+
+      <nav class="mode-switcher" aria-label="Chọn chế độ phân hóa">
+        <button type="button" class="mode-btn active" data-mode="explore">Khám phá</button>
+        <button type="button" class="mode-btn" data-mode="practice">Thực hành</button>
+        <button type="button" class="mode-btn" data-mode="challenge">Thử thách</button>
+      </nav>
+    </header>
+
+    <!-- ======================================================================
+         CHẾ ĐỘ 1: KHÁM PHÁ (XOAY 3D, XUYÊN THẤU, TRẢI PHẲNG 6 MẶT & ĐẾM TRỰC TIẾP)
+         ====================================================================== -->
+    <section id="viewExplore" class="mode-view">
+      <!-- CỘT TRÁI: SÂN KHẤU 3D TƯƠNG TÁC -->
+      <div class="panel">
+        <div class="stage-topbar">
+          <div class="shape-tabs" role="tablist">
+            <button type="button" class="shape-tab active" data-shape="cube">Khối lập phương</button>
+            <button type="button" class="shape-tab" data-shape="prism">Khối hộp chữ nhật</button>
+          </div>
+
+          <div class="view-group">
+            <button type="button" id="btnXray" class="btn btn-soft">Xuyên thấu: Bật</button>
+            <button type="button" id="btnUnfold" class="btn btn-orange">Trải phẳng 6 mặt</button>
+          </div>
+        </div>
+
+        <div class="svg-3d-box">
+          <svg id="exploreSvg" viewBox="0 0 580 410" preserveAspectRatio="xMidYMid meet" aria-label="Mô hình khối 3D tương tác"></svg>
+        </div>
+
+        <div class="view-bar">
+          <div class="view-group">
+            <button type="button" class="btn btn-soft angle-preset" data-yaw="-0.58" data-pitch="0.42" style="font-size:15px; padding:5px 10px;">Góc chuẩn 3D</button>
+            <button type="button" class="btn btn-soft angle-preset" data-yaw="0" data-pitch="0" style="font-size:15px; padding:5px 10px;">Mặt trước</button>
+            <button type="button" class="btn btn-soft angle-preset" data-yaw="-0.78" data-pitch="0.88" style="font-size:15px; padding:5px 10px;">Nhìn từ trên</button>
+            <button type="button" id="btnAutoSpin" class="btn btn-soft" style="font-size:15px; padding:5px 10px;">Tự xoay: Tắt</button>
+          </div>
+          <span class="stage-tip" id="exploreStageTip">Kéo trực tiếp để xoay 360°</span>
+        </div>
+      </div>
+
+      <!-- CỘT PHẢI: BỘ ĐẾM TRỰC TIẾP ĐỈNH - CẠNH - MẶT & QUY TẮC -->
+      <div class="panel right-col">
+        <div class="card-box">
+          <div class="card-head">
+            <span>Bấm chọn đối tượng cần đếm trên hình 3D:</span>
+            <button type="button" id="btnClearCount" class="btn btn-soft" style="font-size:14px; padding:4px 9px;">Đếm lại</button>
+          </div>
+
+          <div class="counter-cards">
+            <div id="cntCardV" class="cnt-card active-v" data-pick="vertex">
+              <span class="cnt-label">Đỉnh (chấm đỏ)</span>
+              <span id="valCntV" class="cnt-num" style="color:var(--red);">0 / 8</span>
+              <span class="cnt-sub">Chạm vào từng đỉnh</span>
+            </div>
+            <div id="cntCardE" class="cnt-card" data-pick="edge">
+              <span class="cnt-label">Cạnh (nét cam)</span>
+              <span id="valCntE" class="cnt-num" style="color:var(--orange-bright);">0 / 12</span>
+              <span class="cnt-sub">Chạm vào từng cạnh</span>
+            </div>
+            <div id="cntCardF" class="cnt-card" data-pick="face">
+              <span class="cnt-label">Mặt (tô ngọc)</span>
+              <span id="valCntF" class="cnt-num" style="color:var(--teal);">0 / 6</span>
+              <span class="cnt-sub">Chạm vào từng mặt</span>
+            </div>
+          </div>
+          <div style="display:grid; grid-template-columns:1.5fr 1.15fr 0.7fr; gap:6px;">
+            <button type="button" id="btnAutoCount" class="btn btn-blue" style="font-size:15px; padding:7px 8px;">Tự động đếm từng phần</button>
+            <button type="button" id="btnSelectAllPick" class="btn btn-teal" style="font-size:15px; padding:7px 8px;">Hiện đủ tất cả</button>
+            <button type="button" id="btnTurnOffPick" class="btn btn-orange" style="font-size:15px; padding:7px 8px;">Tắt</button>
+          </div>
+        </div>
+
+        <button type="button" id="btnToggleRule" class="toggle-pill is-on">
+          <span>Quy tắc cần nhớ &amp; So sánh hai khối</span>
+          <span id="ruleStateTxt">Đang hiện</span>
+        </button>
+
+        <div id="exploreRuleCard" class="rule-card">
+          <span class="rule-badge">QUY TẮC CẦN NHỚ</span>
+          <div class="rule-body">
+            • Cả <span class="rule-kw">Khối lập phương</span> và <span class="rule-kw">Khối hộp chữ nhật</span> đều có <span class="rule-kw">8 đỉnh</span>, <span class="rule-kw">12 cạnh</span>, <span class="rule-kw">6 mặt</span>.<br/>
+            • <span class="rule-kw">Khối lập phương:</span> Cả 6 mặt đều là <span class="rule-kw">hình vuông bằng nhau</span> (12 cạnh bằng nhau).<br/>
+            • <span class="rule-kw">Khối hộp chữ nhật:</span> Các mặt đều là <span class="rule-kw">hình chữ nhật</span> (có chiều dài, chiều rộng, chiều cao).
+          </div>
+        </div>
+
+        <div id="exploreFeedback" class="feedback-bar">
+          Hãy xoay khối 3D để quan sát và bấm chạm trực tiếp lên các đỉnh, cạnh, mặt để đếm đủ nhé!
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         CHẾ ĐỘ 2: THỰC HÀNH (PHÂN LOẠI ĐỒ VẬT & TRẮC NGHIỆM ĐẶC ĐIỂM)
+         ====================================================================== -->
+    <section id="viewPractice" class="mode-view hidden">
+      <div class="panel">
+        <div class="stage-topbar">
+          <div class="shape-tabs" id="pracSubTabs">
+            <button type="button" class="shape-tab active" data-psub="classify">Dạng A: Phân loại đồ vật</button>
+            <button type="button" class="shape-tab" data-psub="quiz">Dạng B: Đỉnh – Cạnh – Mặt</button>
+          </div>
+          <span id="pracScorePill" class="score-pill">Đúng: 0 câu</span>
+        </div>
+
+        <div class="svg-3d-box">
+          <svg id="pracSvg" viewBox="0 0 580 410" preserveAspectRatio="xMidYMid meet" aria-label="Hình minh họa Thực hành"></svg>
+        </div>
+
+        <div class="stage-tip" id="pracStageTip">Quan sát hình dạng các mặt của đồ vật để phân loại thật chính xác!</div>
+      </div>
+
+      <div class="panel right-col">
+        <div class="card-box" style="gap:10px;">
+          <div class="card-head">
+            <span id="pracCounterTxt">Câu 1 / 8</span>
+            <button type="button" id="btnNextPrac" class="btn btn-teal">Câu tiếp theo →</button>
+          </div>
+          <div id="pracQuestionTxt" style="font-size:23px; font-weight:900; color:var(--text-main); line-height:1.35;"></div>
+          <div id="pracChoicesBox" class="choice-grid-2"></div>
+        </div>
+
+        <div id="pracFeedback" class="feedback-bar">Hãy quan sát thật kỹ hình bên trái rồi chọn đáp án đúng nhé!</div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         CHẾ ĐỘ 3: THỬ THÁCH (ĐẾM KHỐI LẬP PHƯƠNG NHỎ 3D & TOÁN TƯ DUY)
+         ====================================================================== -->
+    <section id="viewChallenge" class="mode-view hidden">
+      <div class="panel">
+        <div class="stage-topbar">
+          <div class="shape-tabs" id="chalSubTabs">
+            <button type="button" class="shape-tab active" data-csub="blocks">Dạng A: Đếm khối lập phương nhỏ</button>
+            <button type="button" class="shape-tab" data-csub="math">Dạng B: Toán tư duy </button>
+          </div>
+          <button type="button" id="btnExplodeLayers" class="btn btn-orange" style="font-size:15px; padding:5px 11px;">Tách tầng kiểm chứng</button>
+        </div>
+
+        <div class="svg-3d-box">
+          <svg id="chalSvg" viewBox="0 0 580 410" preserveAspectRatio="xMidYMid meet" aria-label="Mô hình 3D Thử thách"></svg>
+        </div>
+
+        <div class="stage-tip" id="chalStageTip">Kéo xoay hình ghép 3D 360° để nhìn thấy cả những khối khuất phía sau!</div>
+      </div>
+
+      <div class="panel right-col">
+        <div class="card-box" style="background:var(--purple-soft); border-color:var(--purple-border); gap:9px;">
+          <div class="card-head">
+            <span id="chalTitleTxt">Hình ghép 1 / 6</span>
+            <div style="display:flex; gap:6px;">
+              <button type="button" id="btnChalHint" class="btn btn-orange" style="font-size:15px; padding:5px 10px;">💡 Gợi ý</button>
+              <button type="button" id="btnChalNext" class="btn btn-purple" style="font-size:15px; padding:5px 10px;">Câu tiếp →</button>
+            </div>
+          </div>
+
+          <div id="chalPills" class="q-pills-wrap"></div>
+
+          <div id="chalPromptTxt" style="font-size:20px; font-weight:800; color:#4c1d95; line-height:1.38; background:#ffffff; padding:9px 12px; border-radius:12px; border:2px solid var(--purple-border);"></div>
+
+          <!-- Khu vực trả lời số (bàn phím cảm ứng) -->
+          <div id="chalNumArea" style="display:flex; flex-direction:column; gap:8px;">
+            <div style="display:flex; align-items:center; justify-content:center; gap:10px; font-size:20px; font-weight:800;">
+              <span id="chalUnitLabel">Đáp số:</span>
+              <div id="chalAnsDisplay" class="ans-display">?</div>
+              <span id="chalUnitSuffix">khối</span>
+            </div>
+            <div id="chalNumpad" class="numpad-grid">
+              <button type="button" class="nkey" data-k="1">1</button>
+              <button type="button" class="nkey" data-k="2">2</button>
+              <button type="button" class="nkey" data-k="3">3</button>
+              <button type="button" class="nkey" data-k="4">4</button>
+              <button type="button" class="nkey" data-k="5">5</button>
+              <button type="button" class="nkey" data-k="6">6</button>
+              <button type="button" class="nkey" data-k="7">7</button>
+              <button type="button" class="nkey" data-k="8">8</button>
+              <button type="button" class="nkey" data-k="9">9</button>
+              <button type="button" class="nkey" data-k="0">0</button>
+              <button type="button" class="nkey del" data-k="del">Xóa</button>
+              <button type="button" class="nkey ok" data-k="ok">Kiểm tra</button>
+            </div>
+          </div>
+
+          <!-- Khu vực trả lời chọn nhanh (cho câu hỏi định tính ở Dạng B) -->
+          <div id="chalChoiceArea" class="choice-grid-2 hidden"></div>
+        </div>
+
+        <div id="chalFeedback" class="feedback-bar">Hãy xoay mô hình 3D hoặc suy luận cẩn thận rồi bấm Kiểm tra nhé!</div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ======================================================================
+         1. HÌNH HỌC KHÔNG GIAN 3D CHUẨN (8 ĐỈNH, 12 CẠNH, 6 MẶT)
+         ====================================================================== */
+      // 6 mặt (CCW nhìn từ ngoài vào để tính pháp tuyến hướng ra ngoài)
+      const BOX_FACES = [
+        { idx: 0, name: 'Mặt trước', verts: [0, 1, 2, 3], norm: [0, 0, 1],  baseFill: '#dbeafe' },
+        { idx: 1, name: 'Mặt sau',   verts: [5, 4, 7, 6], norm: [0, 0, -1], baseFill: '#e0e7ff' },
+        { idx: 2, name: 'Mặt phải',  verts: [1, 5, 6, 2], norm: [1, 0, 0],  baseFill: '#bfdbfe' },
+        { idx: 3, name: 'Mặt trái',  verts: [4, 0, 3, 7], norm: [-1, 0, 0], baseFill: '#c7d2fe' },
+        { idx: 4, name: 'Mặt trên',  verts: [3, 2, 6, 7], norm: [0, 1, 0],  baseFill: '#eff6ff' },
+        { idx: 5, name: 'Mặt dưới',  verts: [4, 5, 1, 0], norm: [0, -1, 0], baseFill: '#cbd5e1' }
+      ];
+
+      // 12 cạnh cùng 2 mặt kề nhau
+      const BOX_EDGES = [
+        { idx: 0,  a: 0, b: 1, faces: [0, 5] },
+        { idx: 1,  a: 1, b: 2, faces: [0, 2] },
+        { idx: 2,  a: 2, b: 3, faces: [0, 4] },
+        { idx: 3,  a: 3, b: 0, faces: [0, 3] },
+        { idx: 4,  a: 4, b: 5, faces: [1, 5] },
+        { idx: 5,  a: 5, b: 6, faces: [1, 2] },
+        { idx: 6,  a: 6, b: 7, faces: [1, 4] },
+        { idx: 7,  a: 7, b: 4, faces: [1, 3] },
+        { idx: 8,  a: 0, b: 4, faces: [3, 5] },
+        { idx: 9,  a: 1, b: 5, faces: [2, 5] },
+        { idx: 10, a: 2, b: 6, faces: [2, 4] },
+        { idx: 11, a: 3, b: 7, faces: [3, 4] }
+      ];
+
+      function makeBoxVertices(hx, hy, hz) {
+        return [
+          [-hx, -hy,  hz], [ hx, -hy,  hz], [ hx,  hy,  hz], [-hx,  hy,  hz],
+          [-hx, -hy, -hz], [ hx, -hy, -hz], [ hx,  hy, -hz], [-hx,  hy, -hz]
+        ];
+      }
+
+      function project3D(x, y, z, yaw, pitch, cx = 290, cy = 205) {
+        const cyw = Math.cos(yaw), syw = Math.sin(yaw);
+        const x1 = x * cyw + z * syw;
+        const z1 = -x * syw + z * cyw;
+        const cpx = Math.cos(pitch), spx = Math.sin(pitch);
+        const y2 = y * cpx - z1 * spx;
+        const z2 = y * spx + z1 * cpx;
+        const fov = 780;
+        const f = fov / (fov - z2);
+        return { x: cx + x1 * f, y: cy - y2 * f, z: z2 };
+      }
+
+      function isFrontNormal(n, yaw, pitch) {
+        const cyw = Math.cos(yaw), syw = Math.sin(yaw);
+        const z1 = -n[0] * syw + n[2] * cyw;
+        const cpx = Math.cos(pitch), spx = Math.sin(pitch);
+        const z2 = n[1] * spx + z1 * cpx;
+        return z2 > 0;
+      }
+
+      /* ======================================================================
+         2. NGÂN HÀNG BÀI TẬP THỰC HÀNH & THỬ THÁCH CHUẨN TOÁN LỚP 3
+         ====================================================================== */
+      const REAL_OBJECTS = [
+        { id: 'dice',   name: 'Con xúc xắc',       ans: 'cube',  desc: 'Tất cả 6 mặt của con xúc xắc đều là hình vuông bằng nhau.' },
+        { id: 'milk',   name: 'Hộp sữa tươi',      ans: 'prism', desc: 'Hộp sữa có các mặt bên là hình chữ nhật dài, không phải 6 hình vuông.' },
+        { id: 'rubik',  name: 'Khối Ru-bích',       ans: 'cube',  desc: 'Khối Ru-bích có 6 mặt đều là hình vuông bằng nhau.' },
+        { id: 'brick',  name: 'Viên gạch xây nhà', ans: 'prism', desc: 'Viên gạch có 6 mặt là hình chữ nhật (chiều dài lớn hơn chiều rộng và chiều cao).' },
+        { id: 'gift',   name: 'Hộp quà hình vuông',ans: 'cube',  desc: 'Hộp quà có 3 kích thước bằng nhau nên cả 6 mặt đều là hình vuông.' },
+        { id: 'cookie', name: 'Hộp bánh quy',      ans: 'prism', desc: 'Hộp bánh quy có dạng khối hộp chữ nhật với các mặt hình chữ nhật.' },
+        { id: 'chalk',  name: 'Hộp phấn vuông',    ans: 'cube',  desc: 'Hộp phấn có 6 mặt hình vuông bằng nhau nên là khối lập phương.' },
+        { id: 'tank',   name: 'Bể cá kính',        ans: 'prism', desc: 'Bể cá có chiều dài lớn hơn chiều rộng và chiều cao nên là khối hộp chữ nhật.' }
+      ];
+
+      const PRAC_QUIZZES = [
+        { q: 'Một khối lập phương có bao nhiêu ĐỈNH?', shape: 'cube', hl: 'vertex', opts: ['6 đỉnh', '8 đỉnh', '10 đỉnh', '12 đỉnh'], ans: 1, exp: 'Khối lập phương có 4 đỉnh ở mặt trên và 4 đỉnh ở mặt dưới, tất cả là 8 đỉnh.' },
+        { q: 'Một khối hộp chữ nhật có bao nhiêu CẠNH?', shape: 'prism', hl: 'edge', opts: ['6 cạnh', '8 cạnh', '12 cạnh', '16 cạnh'], ans: 2, exp: 'Khối hộp chữ nhật có 4 cạnh trên, 4 cạnh dưới và 4 cạnh đứng, tất cả là 12 cạnh.' },
+        { q: 'Các mặt của khối lập phương đều là hình gì?', shape: 'cube', hl: 'face', opts: ['Hình tam giác', 'Hình tròn', 'Hình vuông', 'Hình thoi'], ans: 2, exp: 'Cả 6 mặt của khối lập phương đều là các hình vuông bằng nhau.' },
+        { q: 'Một khối hộp chữ nhật có bao nhiêu MẶT?', shape: 'prism', hl: 'face', opts: ['4 mặt', '6 mặt', '8 mặt', '12 mặt'], ans: 1, exp: 'Khối hộp chữ nhật có 6 mặt: trên, dưới, trái, phải, trước, sau.' },
+        { q: 'Số đỉnh của khối lập phương và khối hộp chữ nhật như thế nào?', shape: 'cube', hl: 'vertex', opts: ['Bằng nhau (đều là 8)', 'Lập phương nhiều hơn', 'Hộp chữ nhật nhiều hơn', 'Đều bằng 6'], ans: 0, exp: 'Cả hai khối đều có đúng 8 đỉnh, 12 cạnh và 6 mặt.' },
+        { q: 'Phát biểu nào sau đây là ĐÚNG về 12 cạnh của khối lập phương?', shape: 'cube', hl: 'edge', opts: ['Chỉ có 4 cạnh bằng nhau', 'Cả 12 cạnh đều bằng nhau', 'Có 6 cạnh dài, 6 cạnh ngắn', 'Không có cạnh nào bằng nhau'], ans: 1, exp: 'Vì 6 mặt đều là hình vuông bằng nhau nên cả 12 cạnh của khối lập phương đều bằng nhau.' }
+      ];
+
+      // Thử thách Dạng A: 6 hình ghép từ các khối lập phương nhỏ (tọa độ lưới gx, gy (tầng), gz)
+      const BLOCK_PUZZLES = [
+        { name: 'Hình ghép 1 (2 tầng đơn giản)', blocks: [[0,0,0],[1,0,0],[2,0,0],[0,1,0]], hint: 'Đếm tầng dưới (3 khối) rồi cộng thêm tầng trên (1 khối).' },
+        { name: 'Hình ghép 2 (Chữ L có tháp)', blocks: [[0,0,0],[1,0,0],[2,0,0],[0,0,1],[0,1,0]], hint: 'Tầng dưới có 4 khối hình chữ L, tầng trên có 1 khối.' },
+        { name: 'Hình ghép 3 (Khối hộp 3 × 2)', blocks: [[0,0,0],[1,0,0],[2,0,0],[0,0,1],[1,0,1],[2,0,1]], hint: 'Có 2 hàng, mỗi hàng 3 khối: 3 × 2 = 6 khối.' },
+        { name: 'Hình ghép 4 (Chú ý khối khuất!)', blocks: [[0,0,0],[1,0,0],[0,0,1],[1,0,1],[0,1,0],[1,1,0]], hint: 'Tầng 1 có 4 khối (2 × 2), tầng 2 có 2 khối đặt phía sau.' },
+        { name: 'Hình ghép 5 (Khối lập phương lớn 2×2×2)', blocks: [[0,0,0],[1,0,0],[0,0,1],[1,0,1],[0,1,0],[1,1,0],[0,1,1],[1,1,1]], hint: 'Mỗi tầng có 4 khối, có 2 tầng bằng nhau: 4 × 2 = 8 khối.' },
+        { name: 'Hình ghép 6 (Bậc thang 2 tầng)', blocks: [[0,0,0],[1,0,0],[2,0,0],[0,0,1],[1,0,1],[2,0,1],[0,1,0],[1,1,0],[2,1,0]], hint: 'Tầng dưới có 6 khối (3 × 2), tầng trên có 3 khối ở hàng sau.' }
+      ];
+
+      // Thử thách Dạng B: 10 bài toán tư duy Đỉnh - Cạnh - Mặt chuẩn Toán lớp 3
+      const MATH_CHALLENGES = [
+        { kind: 'num', shape: 'cube', hl: 'edge', unit: 'cm', text: 'Bạn An uốn dây thép làm khung một khối lập phương có cạnh dài 5 cm. Hỏi cần đoạn dây thép dài bao nhiêu xăng-ti-mét?', ans: 60, hint: 'Khối lập phương có 12 cạnh bằng nhau. Lấy độ dài 1 cạnh nhân với 12!', exp: 'Khối lập phương có 12 cạnh bằng nhau nên độ dài dây thép là: 5 × 12 = 60 (cm).' },
+        { kind: 'num', shape: 'cube', hl: 'vertex', unit: 'viên', text: 'Bạn Mai dùng các viên đất nặn gắn vào tất cả các đỉnh của 2 khối lập phương rời nhau. Hỏi bạn Mai cần tất cả bao nhiêu viên đất nặn?', ans: 16, hint: 'Mỗi khối lập phương có 8 đỉnh. Vậy 2 khối có 8 × 2 đỉnh!', exp: 'Mỗi khối có 8 đỉnh nên 2 khối cần: 8 × 2 = 16 (viên đất nặn).' },
+        { kind: 'choice', shape: 'prism', hl: 'face', text: 'Nếu ghép sát 2 khối lập phương giống hệt nhau cạnh nhau thì ta thu được khối gì?', opts: ['Khối hộp chữ nhật', 'Khối lập phương lớn'], ans: 0, hint: 'Chiều dài sẽ gấp đôi nhưng chiều rộng và chiều cao giữ nguyên!', exp: 'Khi ghép sát 2 khối lập phương, có 4 mặt trở thành hình chữ nhật nên thu được Khối hộp chữ nhật.' },
+        { kind: 'num', shape: 'prism', hl: 'face', unit: 'tờ', text: 'Nam muốn dán kín giấy màu lên tất cả các mặt của 3 hộp quà dạng khối hộp chữ nhật (mỗi mặt 1 tờ giấy). Cần bao nhiêu tờ giấy màu?', ans: 18, hint: 'Mỗi khối hộp chữ nhật có 6 mặt. Nhân số mặt với 3 hộp!', exp: 'Mỗi hộp có 6 mặt nên 3 hộp cần: 6 × 3 = 18 (tờ giấy màu).' },
+        { kind: 'num', shape: 'cube', hl: 'edge', unit: 'cm', text: 'Một chiếc khung khối lập phương làm từ đoạn dây thép dài 36 cm. Hỏi mỗi cạnh của khối lập phương đó dài bao nhiêu xăng-ti-mét?', ans: 3, hint: '12 cạnh của khối lập phương bằng nhau. Lấy tổng độ dài chia cho 12!', exp: 'Độ dài mỗi cạnh là: 36 : 12 = 3 (cm).' },
+        { kind: 'num', shape: 'prism', hl: 'edge', unit: 'que tính', text: 'Bạn Lan cần bao nhiêu que tính để lắp ghép đủ tất cả các cạnh của 2 khối hộp chữ nhật rời nhau (mỗi cạnh dùng 1 que tính)?', ans: 24, hint: 'Mỗi khối hộp chữ nhật có 12 cạnh. Vậy 2 khối cần 12 × 2 que tính!', exp: 'Số que tính cần dùng là: 12 × 2 = 24 (que tính).' },
+        { kind: 'num', shape: 'cube', hl: 'face', unit: 'mặt', text: 'Một chiếc hộp hình lập phương KHÔNG CÓ NẮP trên cùng. Hỏi chiếc hộp đó có mấy mặt?', ans: 5, hint: 'Khối lập phương đủ có 6 mặt, bỏ đi 1 mặt nắp phía trên!', exp: 'Chiếc hộp không nắp có: 6 − 1 = 5 (mặt).' },
+        { kind: 'num', shape: 'prism', hl: 'edge', unit: 'cm', text: 'Khối hộp chữ nhật có 4 cạnh dài 6 cm, 4 cạnh rộng 4 cm và 4 cạnh cao 3 cm. Tổng độ dài cả 12 cạnh là bao nhiêu cm?', ans: 52, hint: 'Tính (6 × 4) + (4 × 4) + (3 × 4), hoặc (6 + 4 + 3) × 4!', exp: 'Tổng độ dài 12 cạnh là: (6 + 4 + 3) × 4 = 13 × 4 = 52 (cm).' },
+        { kind: 'num', shape: 'cube', hl: 'vertex', unit: 'đỉnh', text: 'Trên bàn có 1 khối lập phương và 2 khối hộp chữ nhật đặt rời nhau. Tổng số đỉnh của cả 3 khối đó là bao nhiêu?', ans: 24, hint: 'Mỗi khối lập phương hay khối hộp chữ nhật đều có 8 đỉnh. Có tất cả 3 khối!', exp: 'Cả 3 khối đều có 8 đỉnh nên tổng số đỉnh là: 8 × 3 = 24 (đỉnh).' },
+        { kind: 'choice', shape: 'cube', hl: 'face', text: 'Để ghép thành một khối lập phương lớn hơn từ các khối lập phương nhỏ bằng nhau, cần ít nhất bao nhiêu khối nhỏ?', opts: ['4 khối nhỏ', '8 khối nhỏ'], ans: 1, hint: 'Mỗi cạnh cần ít nhất 2 khối nhỏ (2 × 2 ở tầng dưới và 2 × 2 ở tầng trên)!', exp: 'Cần ít nhất 2 × 2 × 2 = 8 khối lập phương nhỏ để ghép thành khối lập phương lớn.' }
+      ];
+
+      /* ======================================================================
+         3. TRẠNG THÁI ỨNG DỤNG
+         ====================================================================== */
+      const state = {
+        mode: 'explore',     // 'explore' | 'practice' | 'challenge'
+
+        // Chế độ 1: Khám phá
+        shape: 'cube',       // 'cube' | 'prism'
+        yaw: -0.58,
+        pitch: 0.42,
+        xray: true,
+        unfolded: false,
+        autoSpin: false,
+        pickMode: 'vertex',  // 'vertex' | 'edge' | 'face'
+        selVerts: new Set(),
+        selEdges: new Set(),
+        selFaces: new Set(),
+        showRule: true,
+        autoTimers: [],
+        spinRaf: null,
+
+        // Chế độ 2: Thực hành
+        pracSub: 'classify', // 'classify' | 'quiz'
+        pracClsIdx: 0,
+        pracQuizIdx: 0,
+        pracScore: 0,
+        pracAnswered: false,
+        pracYaw: -0.52,
+        pracPitch: 0.38,
+
+        // Chế độ 3: Thử thách
+        chalSub: 'blocks',   // 'blocks' | 'math'
+        chalBlockIdx: 0,
+        chalMathIdx: 0,
+        chalExploded: false,
+        chalYaw: -0.62,
+        chalPitch: 0.44,
+        chalInput: '',
+        chalSolvedBlocks: new Set(),
+        chalSolvedMath: new Set()
+      };
+
+      /* ======================================================================
+         4. THAM CHIẾU DOM
+         ====================================================================== */
+      const els = {
+        modeBtns: document.querySelectorAll('.mode-btn'),
+        viewExplore: document.getElementById('viewExplore'),
+        viewPractice: document.getElementById('viewPractice'),
+        viewChallenge: document.getElementById('viewChallenge'),
+
+        shapeTabs: document.querySelectorAll('.shape-tab[data-shape]'),
+        btnXray: document.getElementById('btnXray'),
+        btnUnfold: document.getElementById('btnUnfold'),
+        exploreSvg: document.getElementById('exploreSvg'),
+        anglePresets: document.querySelectorAll('.angle-preset'),
+        btnAutoSpin: document.getElementById('btnAutoSpin'),
+        exploreStageTip: document.getElementById('exploreStageTip'),
+        btnClearCount: document.getElementById('btnClearCount'),
+        cntCardV: document.getElementById('cntCardV'),
+        cntCardE: document.getElementById('cntCardE'),
+        cntCardF: document.getElementById('cntCardF'),
+        valCntV: document.getElementById('valCntV'),
+        valCntE: document.getElementById('valCntE'),
+        valCntF: document.getElementById('valCntF'),
+        btnAutoCount: document.getElementById('btnAutoCount'),
+        btnSelectAllPick: document.getElementById('btnSelectAllPick'),
+        btnTurnOffPick: document.getElementById('btnTurnOffPick'),
+        btnToggleRule: document.getElementById('btnToggleRule'),
+        ruleStateTxt: document.getElementById('ruleStateTxt'),
+        exploreRuleCard: document.getElementById('exploreRuleCard'),
+        exploreFeedback: document.getElementById('exploreFeedback'),
+
+        pracSubTabs: document.getElementById('pracSubTabs'),
+        pracScorePill: document.getElementById('pracScorePill'),
+        pracSvg: document.getElementById('pracSvg'),
+        pracStageTip: document.getElementById('pracStageTip'),
+        pracCounterTxt: document.getElementById('pracCounterTxt'),
+        btnNextPrac: document.getElementById('btnNextPrac'),
+        pracQuestionTxt: document.getElementById('pracQuestionTxt'),
+        pracChoicesBox: document.getElementById('pracChoicesBox'),
+        pracFeedback: document.getElementById('pracFeedback'),
+
+        chalSubTabs: document.getElementById('chalSubTabs'),
+        btnExplodeLayers: document.getElementById('btnExplodeLayers'),
+        chalSvg: document.getElementById('chalSvg'),
+        chalStageTip: document.getElementById('chalStageTip'),
+        chalTitleTxt: document.getElementById('chalTitleTxt'),
+        btnChalHint: document.getElementById('btnChalHint'),
+        btnChalNext: document.getElementById('btnChalNext'),
+        chalPills: document.getElementById('chalPills'),
+        chalPromptTxt: document.getElementById('chalPromptTxt'),
+        chalNumArea: document.getElementById('chalNumArea'),
+        chalUnitLabel: document.getElementById('chalUnitLabel'),
+        chalAnsDisplay: document.getElementById('chalAnsDisplay'),
+        chalUnitSuffix: document.getElementById('chalUnitSuffix'),
+        chalNumpad: document.getElementById('chalNumpad'),
+        chalChoiceArea: document.getElementById('chalChoiceArea'),
+        chalFeedback: document.getElementById('chalFeedback')
+      };
+
+      /* ======================================================================
+         5. VẼ KHỐI 3D & HÌNH KHAI TRIỂN 6 MẶT (SVG NỘI BỘ)
+         ====================================================================== */
+      function buildBox3DSVG(shape, yaw, pitch, opts = {}) {
+        const {
+          xray = true,
+          selVerts = new Set(),
+          selEdges = new Set(),
+          selFaces = new Set(),
+          pickMode = 'none', // 'vertex' | 'edge' | 'face' | 'none'
+          hlAll = null       // 'vertex' | 'edge' | 'face' | null
+        } = opts;
+
+        const dims = shape === 'cube' ? [95, 95, 95] : [132, 76, 86];
+        const rawV = makeBoxVertices(dims[0], dims[1], dims[2]);
+        const proj = rawV.map(v => project3D(v[0], v[1], v[2], yaw, pitch, 290, 205));
+
+        const frontMap = BOX_FACES.map(f => isFrontNormal(f.norm, yaw, pitch));
+        const sortedFaces = BOX_FACES.map(f => {
+          const avgZ = f.verts.reduce((s, vi) => s + proj[vi].z, 0) / 4;
+          return { ...f, avgZ, isFront: frontMap[f.idx] };
+        }).sort((a, b) => a.avgZ - b.avgZ);
+
+        let html = '';
+
+        // 1. Vẽ 6 mặt theo thứ tự từ xa đến gần (Painter's algorithm)
+        sortedFaces.forEach(f => {
+          if (!xray && !f.isFront) return;
+          const pts = f.verts.map(vi => `${proj[vi].x.toFixed(1)},${proj[vi].y.toFixed(1)}`).join(' ');
+          const isSel = selFaces.has(f.idx) || hlAll === 'face';
+          const fillCol = isSel ? '#5eead4' : f.baseFill;
+          const opacity = xray ? (isSel ? 0.62 : 0.34) : (isSel ? 0.95 : 0.90);
+          const clickable = pickMode === 'face';
+          html += `<polygon class="${clickable ? 'hit-part' : ''}" data-face="${f.idx}" points="${pts}"
+            fill="${fillCol}" fill-opacity="${opacity}" stroke="none"/>`;
+
+          // Hiện số thứ tự mặt đã chọn trên tâm mặt
+          if (isSel && selFaces.has(f.idx)) {
+            const cx = f.verts.reduce((s, vi) => s + proj[vi].x, 0) / 4;
+            const cy = f.verts.reduce((s, vi) => s + proj[vi].y, 0) / 4;
+            const order = Array.from(selFaces).indexOf(f.idx) + 1;
+            html += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="15" fill="#0f766e" stroke="#ffffff" stroke-width="2.5" pointer-events="none"/>`;
+            html += `<text x="${cx.toFixed(1)}" y="${(cy + 6).toFixed(1)}" text-anchor="middle" font-size="16" font-weight="900" fill="#ffffff" pointer-events="none">${order}</text>`;
+          }
+        });
+
+        // 2. Vẽ 12 cạnh (cạnh khuất nét đứt nếu X-quang, cạnh nổi nét liền)
+        const sortedEdges = BOX_EDGES.map(e => {
+          const vis = frontMap[e.faces[0]] || frontMap[e.faces[1]];
+          const avgZ = (proj[e.a].z + proj[e.b].z) / 2;
+          return { ...e, vis, avgZ };
+        }).sort((a, b) => a.avgZ - b.avgZ);
+
+        sortedEdges.forEach(e => {
+          if (!xray && !e.vis) return;
+          const pa = proj[e.a], pb = proj[e.b];
+          const isSel = selEdges.has(e.idx) || hlAll === 'edge';
+          const strokeCol = isSel ? '#ea580c' : (e.vis ? '#5b21b6' : '#a78bfa');
+          const strokeW = isSel ? 6.5 : (e.vis ? 3.8 : 2.4);
+          const dash = (!e.vis && !isSel) ? '7 6' : 'none';
+          const clickable = pickMode === 'edge';
+          html += `<line x1="${pa.x.toFixed(1)}" y1="${pa.y.toFixed(1)}" x2="${pb.x.toFixed(1)}" y2="${pb.y.toFixed(1)}"
+            stroke="${strokeCol}" stroke-width="${strokeW}" stroke-dasharray="${dash}" stroke-linecap="round" pointer-events="none"/>`;
+          if (clickable) {
+            html += `<line class="hit-part" data-edge="${e.idx}" x1="${pa.x.toFixed(1)}" y1="${pa.y.toFixed(1)}" x2="${pb.x.toFixed(1)}" y2="${pb.y.toFixed(1)}"
+              stroke="transparent" stroke-width="20"/>`;
+          }
+          if (selEdges.has(e.idx)) {
+            const mx = (pa.x + pb.x) / 2, my = (pa.y + pb.y) / 2;
+            const order = Array.from(selEdges).indexOf(e.idx) + 1;
+            html += `<circle cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="12" fill="#ea580c" stroke="#ffffff" stroke-width="2" pointer-events="none"/>`;
+            html += `<text x="${mx.toFixed(1)}" y="${(my + 4.5).toFixed(1)}" text-anchor="middle" font-size="13" font-weight="900" fill="#ffffff" pointer-events="none">${order}</text>`;
+          }
+        });
+
+        // 3. Vẽ 8 đỉnh
+        const sortedVerts = proj.map((p, idx) => ({ ...p, idx })).sort((a, b) => a.z - b.z);
+        sortedVerts.forEach(v => {
+          // Kiểm tra đỉnh có thuộc mặt nào đang hướng trước không
+          const isFrontVert = BOX_FACES.some(f => frontMap[f.idx] && f.verts.includes(v.idx));
+          if (!xray && !isFrontVert) return;
+          const isSel = selVerts.has(v.idx) || hlAll === 'vertex';
+          const clickable = pickMode === 'vertex';
+          const r = isSel ? 13 : (clickable ? 9.5 : 5.5);
+          const fill = isSel ? '#dc2626' : (isFrontVert ? '#6d28d9' : '#a78bfa');
+          html += `<circle class="${clickable ? 'hit-part' : ''}" data-vert="${v.idx}" cx="${v.x.toFixed(1)}" cy="${v.y.toFixed(1)}" r="${clickable ? 20 : r}" fill="transparent"/>`;
+          html += `<circle cx="${v.x.toFixed(1)}" cy="${v.y.toFixed(1)}" r="${r}" fill="${fill}" stroke="#ffffff" stroke-width="2.5" pointer-events="none"/>`;
+          if (selVerts.has(v.idx)) {
+            const order = Array.from(selVerts).indexOf(v.idx) + 1;
+            html += `<text x="${v.x.toFixed(1)}" y="${(v.y + 5).toFixed(1)}" text-anchor="middle" font-size="14" font-weight="900" fill="#ffffff" pointer-events="none">${order}</text>`;
+          }
+        });
+
+        return html;
+      }
+
+      // Hình khai triển trải phẳng 6 mặt (chuẩn hình chữ thập SGK)
+      function buildUnfoldedNetSVG(shape, selFaces) {
+        const w = shape === 'cube' ? 92 : 124;
+        const h = shape === 'cube' ? 92 : 76;
+        const d = shape === 'cube' ? 92 : 72;
+
+        // Căn giữa lưới: tổng ngang = d + w + d + w? Chuẩn chữ thập 4 ngang (trái, trước, phải, sau) + trên + dưới
+        const totalW = d + w + d + w;
+        const totalH = d + h + d;
+        const ox = (580 - totalW) / 2;
+        const oy = (410 - totalH) / 2;
+
+        const rects = [
+          { idx: 3, name: 'Trái',  x: ox,           y: oy + d,     rw: d, rh: h },
+          { idx: 0, name: 'Trước', x: ox + d,       y: oy + d,     rw: w, rh: h },
+          { idx: 2, name: 'Phải',  x: ox + d + w,   y: oy + d,     rw: d, rh: h },
+          { idx: 1, name: 'Sau',   x: ox + 2*d + w, y: oy + d,     rw: w, rh: h },
+          { idx: 4, name: 'Trên',  x: ox + d,       y: oy,         rw: w, rh: d },
+          { idx: 5, name: 'Dưới',  x: ox + d,       y: oy + d + h, rw: w, rh: d }
+        ];
+
+        let html = `<text x="290" y="28" text-anchor="middle" font-size="19" font-weight="900" fill="#5b21b6">
+          Hình trải phẳng 6 mặt của ${shape === 'cube' ? 'Khối lập phương (6 hình vuông bằng nhau)' : 'Khối hộp chữ nhật (6 hình chữ nhật)'}
+        </text>`;
+
+        rects.forEach((rc, i) => {
+          const isSel = selFaces.has(rc.idx);
+          const fill = isSel ? '#99f6e4' : '#eff6ff';
+          const stroke = isSel ? '#0f766e' : '#6d28d9';
+          html += `
+            <g class="hit-part" data-face="${rc.idx}">
+              <rect x="${rc.x}" y="${rc.y}" width="${rc.rw}" height="${rc.rh}" rx="4"
+                fill="${fill}" stroke="${stroke}" stroke-width="3.5" stroke-dasharray="8 4"/>
+              <circle cx="${rc.x + rc.rw / 2}" cy="${rc.y + rc.rh / 2 - 10}" r="15" fill="${stroke}"/>
+              <text x="${rc.x + rc.rw / 2}" y="${rc.y + rc.rh / 2 - 4}" text-anchor="middle" font-size="17" font-weight="900" fill="#ffffff">${i + 1}</text>
+              <text x="${rc.x + rc.rw / 2}" y="${rc.y + rc.rh / 2 + 22}" text-anchor="middle" font-size="15" font-weight="800" fill="#1e3a8a">${rc.name}</text>
+            </g>
+          `;
+        });
+        return html;
+      }
+
+      /* ======================================================================
+         6. VẼ ĐỒ VẬT THỰC TẾ SVG (THỰC HÀNH DẠNG A)
+         ====================================================================== */
+      function buildRealObjectSVG(id) {
+        if (id === 'dice') {
+          return `
+            <polygon points="290,75 415,135 290,195 165,135" fill="#ffffff" stroke="#1e3a8a" stroke-width="4" stroke-linejoin="round"/>
+            <polygon points="165,135 290,195 290,335 165,275" fill="#f1f5f9" stroke="#1e3a8a" stroke-width="4" stroke-linejoin="round"/>
+            <polygon points="415,135 290,195 290,335 415,275" fill="#e2e8f0" stroke="#1e3a8a" stroke-width="4" stroke-linejoin="round"/>
+            <circle cx="290" cy="135" r="14" fill="#dc2626"/>
+            <circle cx="205" cy="198" r="10" fill="#1e293b"/><circle cx="250" cy="272" r="10" fill="#1e293b"/>
+            <circle cx="328" cy="208" r="10" fill="#1e293b"/><circle cx="352" cy="236" r="10" fill="#1e293b"/><circle cx="376" cy="264" r="10" fill="#1e293b"/>
+          `;
+        }
+        if (id === 'rubik') {
+          let html = `
+            <polygon points="290,75 415,135 290,195 165,135" fill="#facc15" stroke="#1e293b" stroke-width="4" stroke-linejoin="round"/>
+            <polygon points="165,135 290,195 290,335 165,275" fill="#2563eb" stroke="#1e293b" stroke-width="4" stroke-linejoin="round"/>
+            <polygon points="415,135 290,195 290,335 415,275" fill="#ef4444" stroke="#1e293b" stroke-width="4" stroke-linejoin="round"/>
+          `;
+          // Vẽ lưới 3x3 trên 3 mặt thấy
+          for (let i = 1; i <= 2; i++) {
+            const t = i / 3;
+            html += `<line x1="${165 + 125*t}" y1="${135 - 60*t}" x2="${290 + 125*t}" y2="${195 - 60*t}" stroke="#1e293b" stroke-width="3"/>`;
+            html += `<line x1="${290 - 125*t}" y1="${75 + 60*t}" x2="${415 - 125*t}" y2="${135 + 60*t}" stroke="#1e293b" stroke-width="3"/>`;
+            html += `<line x1="${165 + 125*t}" y1="${135 + 60*t}" x2="${165 + 125*t}" y2="${275 + 60*t}" stroke="#1e293b" stroke-width="3"/>`;
+            html += `<line x1="165" y1="${135 + 140*t}" x2="290" y2="${195 + 140*t}" stroke="#1e293b" stroke-width="3"/>`;
+            html += `<line x1="${290 + 125*t}" y1="${195 - 60*t}" x2="${290 + 125*t}" y2="${335 - 60*t}" stroke="#1e293b" stroke-width="3"/>`;
+            html += `<line x1="290" y1="${195 + 140*t}" x2="415" y2="${135 + 140*t}" stroke="#1e293b" stroke-width="3"/>`;
+          }
+          return html;
+        }
+        if (id === 'milk') {
+          return `
+            <polygon points="290,55 375,92 290,128 205,92" fill="#e0f2fe" stroke="#1d4ed8" stroke-width="4" stroke-linejoin="round"/>
+            <polygon points="205,92 290,128 290,348 205,312" fill="#93c5fd" stroke="#1d4ed8" stroke-width="4" stroke-linejoin="round"/>
+            <polygon points="375,92 290,128 290,348 375,312" fill="#3b82f6" stroke="#1d4ed8" stroke-width="4" stroke-linejoin="round"/>
+            <text x="248" y="232" text-anchor="middle" font-size="22" font-weight="900" fill="#ffffff" transform="skewY(22) translate(0,-92)">SỮA</text>
+            <ellipse cx="290" cy="90" rx="18" ry="9" fill="#ffffff" stroke="#1d4ed8" stroke-width="3"/>
+          `;
+        }
+        if (id === 'brick') {
+          return `
+            <polygon points="255,140 465,180 345,245 135,205" fill="#fb923c" stroke="#9a3412" stroke-width="4" stroke-linejoin="round"/>
+            <polygon points="135,205 345,245 345,320 135,280" fill="#ea580c" stroke="#9a3412" stroke-width="4" stroke-linejoin="round"/>
+            <polygon points="465,180 345,245 345,320 465,255" fill="#c2410c" stroke="#9a3412" stroke-width="4" stroke-linejoin="round"/>
+            <circle cx="388" cy="252" r="10" fill="#7c2d12"/><circle cx="424" cy="232" r="10" fill="#7c2d12"/>
+          `;
+        }
+        if (id === 'gift') {
+          return `
+            <polygon points="290,80 410,138 290,196 170,138" fill="#fce7f3" stroke="#be185d" stroke-width="4" stroke-linejoin="round"/>
+            <polygon points="170,138 290,196 290,330 170,272" fill="#f9a8d4" stroke="#be185d" stroke-width="4" stroke-linejoin="round"/>
+            <polygon points="410,138 290,196 290,330 410,272" fill="#f472b6" stroke="#be185d" stroke-width="4" stroke-linejoin="round"/>
+            <line x1="230" y1="167" x2="230" y2="301" stroke="#facc15" stroke-width="14"/>
+            <line x1="350" y1="167" x2="350" y2="301" stroke="#facc15" stroke-width="14"/>
+            <line x1="230" y1="109" x2="350" y2="167" stroke="#facc15" stroke-width="14"/>
+            <line x1="350" y1="109" x2="230" y2="167" stroke="#facc15" stroke-width="14"/>
+            <circle cx="290" cy="138" r="14" fill="#eab308" stroke="#a16207" stroke-width="3"/>
+          `;
+        }
+        if (id === 'cookie') {
+          return `
+            <polygon points="270,115 460,170 320,245 130,190" fill="#fef3c7" stroke="#b45309" stroke-width="4" stroke-linejoin="round"/>
+            <polygon points="130,190 320,245 320,325 130,270" fill="#fcd34d" stroke="#b45309" stroke-width="4" stroke-linejoin="round"/>
+            <polygon points="460,170 320,245 320,325 460,250" fill="#f59e0b" stroke="#b45309" stroke-width="4" stroke-linejoin="round"/>
+            <circle cx="295" cy="180" r="26" fill="#d97706" stroke="#92400e" stroke-width="3"/>
+            <circle cx="286" cy="174" r="4" fill="#451a03"/><circle cx="304" cy="176" r="4" fill="#451a03"/><circle cx="295" cy="190" r="4" fill="#451a03"/>
+          `;
+        }
+        if (id === 'chalk') {
+          return `
+            <polygon points="290,82 408,138 290,194 172,138" fill="#dcfce7" stroke="#15803d" stroke-width="4" stroke-linejoin="round"/>
+            <polygon points="172,138 290,194 290,326 172,270" fill="#86efac" stroke="#15803d" stroke-width="4" stroke-linejoin="round"/>
+            <polygon points="408,138 290,194 290,326 408,270" fill="#4ade80" stroke="#15803d" stroke-width="4" stroke-linejoin="round"/>
+            <text x="232" y="242" text-anchor="middle" font-size="22" font-weight="900" fill="#14532d">PHẤN</text>
+          `;
+        }
+        // tank (Bể cá kính)
+        return `
+          <polygon points="270,105 465,155 320,225 125,175" fill="rgba(186,230,253,0.45)" stroke="#0284c7" stroke-width="4" stroke-linejoin="round"/>
+          <polygon points="125,175 320,225 320,335 125,285" fill="rgba(56,189,248,0.38)" stroke="#0284c7" stroke-width="4" stroke-linejoin="round"/>
+          <polygon points="465,155 320,225 320,335 465,265" fill="rgba(14,165,233,0.42)" stroke="#0284c7" stroke-width="4" stroke-linejoin="round"/>
+          <ellipse cx="225" cy="255" rx="22" ry="11" fill="#f97316" stroke="#9a3412" stroke-width="2"/>
+          <polygon points="204,255 190,244 190,266" fill="#f97316"/>
+        `;
+      }
+
+      /* ======================================================================
+         7. VẼ HÌNH GHÉP TỪ CÁC KHỐI LẬP PHƯƠNG NHỎ (THỬ THÁCH DẠNG A - 3D)
+         ====================================================================== */
+      function buildCompositeBlocksSVG(blocks, yaw, pitch, exploded = false) {
+        const size = 62;
+        const setKey = new Set(blocks.map(b => b.join(',')));
+        // Tìm tâm trung bình để căn giữa mô hình
+        const avgX = blocks.reduce((s, b) => s + b[0], 0) / blocks.length;
+        const avgY = blocks.reduce((s, b) => s + b[1], 0) / blocks.length;
+        const avgZ = blocks.reduce((s, b) => s + b[2], 0) / blocks.length;
+
+        const faceColors = ['#93c5fd', '#bfdbfe', '#60a5fa', '#a5b4fc', '#eff6ff', '#cbd5e1'];
+        const layer2Colors = ['#fdba74', '#fed7aa', '#fb923c', '#fDBA74', '#fff7ed', '#fed7aa'];
+        const drawList = [];
+
+        blocks.forEach(([gx, gy, gz]) => {
+          const cx = (gx - avgX) * size;
+          const cy = (gy - avgY) * size + (exploded && gy > 0 ? gy * 46 : 0);
+          const cz = (gz - avgZ) * size;
+          const hs = size / 2;
+          const verts = makeBoxVertices(hs, hs, hs).map(v => [v[0] + cx, v[1] + cy, v[2] + cz]);
+          const proj = verts.map(v => project3D(v[0], v[1], v[2], yaw, pitch, 290, 215));
+
+          BOX_FACES.forEach(f => {
+            if (!isFrontNormal(f.norm, yaw, pitch)) return;
+            // Nếu chưa tách tầng và có khối kề khít ở hướng pháp tuyến thì ẩn mặt bên trong
+            if (!exploded) {
+              const nk = `${gx + f.norm[0]},${gy + f.norm[1]},${gz + f.norm[2]}`;
+              if (setKey.has(nk)) return;
+            }
+            const avgDepth = f.verts.reduce((s, vi) => s + proj[vi].z, 0) / 4;
+            const pts = f.verts.map(vi => `${proj[vi].x.toFixed(1)},${proj[vi].y.toFixed(1)}`).join(' ');
+            const palette = gy > 0 ? layer2Colors : faceColors;
+            const stroke = gy > 0 ? '#c2410c' : '#1d4ed8';
+            drawList.push({ z: avgDepth, pts, fill: palette[f.idx], stroke });
+          });
+        });
+
+        drawList.sort((a, b) => a.z - b.z);
+        let html = drawList.map(item =>
+          `<polygon points="${item.pts}" fill="${item.fill}" stroke="${item.stroke}" stroke-width="2.6" stroke-linejoin="round"/>`
+        ).join('');
+
+        if (exploded) {
+          html += `<text x="290" y="32" text-anchor="middle" font-size="18" font-weight="900" fill="#c2410c">Đã tách tầng trên (màu cam) và tầng dưới (màu xanh) để dễ đếm!</text>`;
+        }
+        return html;
+      }
+
+      /* ======================================================================
+         8. RENDER TỪNG CHẾ ĐỘ
+         ====================================================================== */
+      function clearAutoTimers() {
+        state.autoTimers.forEach(id => clearTimeout(id));
+        state.autoTimers = [];
+      }
+
+      function stopSpin() {
+        state.autoSpin = false;
+        if (state.spinRaf !== null) { cancelAnimationFrame(state.spinRaf); state.spinRaf = null; }
+      }
+
+      function renderExplore() {
+        els.shapeTabs.forEach(b => b.classList.toggle('active', b.dataset.shape === state.shape));
+        els.btnXray.classList.toggle('active', state.xray);
+        els.btnXray.textContent = state.xray ? 'Xuyên thấu: Bật' : 'Xuyên thấu: Tắt';
+        els.btnXray.disabled = state.unfolded;
+
+        els.btnUnfold.textContent = state.unfolded ? 'Gấp lại khối 3D' : 'Trải phẳng 6 mặt';
+        els.btnAutoSpin.classList.toggle('active', state.autoSpin);
+        els.btnAutoSpin.textContent = state.autoSpin ? 'Tự xoay: Bật' : 'Tự xoay: Tắt';
+        els.btnAutoSpin.disabled = state.unfolded;
+
+        els.cntCardV.className = 'cnt-card' + (state.pickMode === 'vertex' ? ' active-v' : '');
+        els.cntCardE.className = 'cnt-card' + (state.pickMode === 'edge' ? ' active-e' : '');
+        els.cntCardF.className = 'cnt-card' + (state.pickMode === 'face' ? ' active-f' : '');
+
+        els.valCntV.textContent = `${state.selVerts.size} / 8`;
+        els.valCntE.textContent = `${state.selEdges.size} / 12`;
+        els.valCntF.textContent = `${state.selFaces.size} / 6`;
+
+        els.btnToggleRule.classList.toggle('is-on', state.showRule);
+        els.ruleStateTxt.textContent = state.showRule ? 'Đang hiện' : 'Đang ẩn';
+        els.exploreRuleCard.classList.toggle('hidden', !state.showRule);
+
+        if (state.unfolded) {
+          els.exploreStageTip.textContent = 'Bấm chạm vào từng mặt trên hình trải phẳng để đếm đủ 6 mặt!';
+          els.exploreSvg.innerHTML = buildUnfoldedNetSVG(state.shape, state.selFaces);
+        } else {
+          els.exploreStageTip.textContent = 'Kéo trực tiếp để xoay 360° • Bấm chạm lên hình để đếm!';
+          els.exploreSvg.innerHTML = buildBox3DSVG(state.shape, state.yaw, state.pitch, {
+            xray: state.xray,
+            selVerts: state.selVerts,
+            selEdges: state.selEdges,
+            selFaces: state.selFaces,
+            pickMode: state.pickMode
+          });
+        }
+      }
+
+      function renderPractice() {
+        els.pracSubTabs.querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.psub === state.pracSub));
+        els.pracScorePill.textContent = `Đúng: ${state.pracScore} câu`;
+
+        if (state.pracSub === 'classify') {
+          const obj = REAL_OBJECTS[state.pracClsIdx];
+          els.pracCounterTxt.textContent = `Đồ vật ${state.pracClsIdx + 1} / ${REAL_OBJECTS.length}`;
+          els.pracStageTip.textContent = `Quan sát kỹ các mặt của ${obj.name} để phân loại!`;
+          els.pracQuestionTxt.textContent = `Đồ vật "${obj.name}" có dạng khối gì?`;
+          els.pracSvg.innerHTML = buildRealObjectSVG(obj.id);
+
+          els.pracChoicesBox.innerHTML = `
+            <button type="button" class="choice-btn" data-ans="cube">Khối lập phương</button>
+            <button type="button" class="choice-btn" data-ans="prism">Khối hộp chữ nhật</button>
+          `;
+          els.pracChoicesBox.querySelectorAll('.choice-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+              if (state.pracAnswered) return;
+              state.pracAnswered = true;
+              if (btn.dataset.ans === obj.ans) {
+                state.pracScore++;
+                btn.classList.add('correct');
+                els.pracScorePill.textContent = `Đúng: ${state.pracScore} câu`;
+                els.pracFeedback.className = 'feedback-bar ok';
+                els.pracFeedback.textContent = `Chính xác! ${obj.desc}`;
+              } else {
+                btn.classList.add('wrong');
+                els.pracChoicesBox.querySelector(`[data-ans="${obj.ans}"]`).classList.add('correct');
+                els.pracFeedback.className = 'feedback-bar warn';
+                els.pracFeedback.textContent = `Chưa đúng rồi! ${obj.desc}`;
+              }
+            });
+          });
+        } else {
+          const q = PRAC_QUIZZES[state.pracQuizIdx];
+          els.pracCounterTxt.textContent = `Câu hỏi ${state.pracQuizIdx + 1} / ${PRAC_QUIZZES.length}`;
+          els.pracStageTip.textContent = 'Con có thể kéo xoay hình 3D bên trên để tự kiểm tra!';
+          els.pracQuestionTxt.textContent = q.q;
+          els.pracSvg.innerHTML = buildBox3DSVG(q.shape, state.pracYaw, state.pracPitch, {
+            xray: true,
+            hlAll: state.pracAnswered ? q.hl : null
+          });
+
+          els.pracChoicesBox.innerHTML = q.opts.map((opt, idx) =>
+            `<button type="button" class="choice-btn" data-idx="${idx}" style="font-size:17px; padding:12px 8px;">${opt}</button>`
+          ).join('');
+          els.pracChoicesBox.querySelectorAll('.choice-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+              if (state.pracAnswered) return;
+              state.pracAnswered = true;
+              const picked = parseInt(btn.dataset.idx, 10);
+              if (picked === q.ans) {
+                state.pracScore++;
+                btn.classList.add('correct');
+                els.pracScorePill.textContent = `Đúng: ${state.pracScore} câu`;
+                els.pracFeedback.className = 'feedback-bar ok';
+                els.pracFeedback.textContent = `Chính xác! ${q.exp}`;
+              } else {
+                btn.classList.add('wrong');
+                els.pracChoicesBox.querySelector(`[data-idx="${q.ans}"]`).classList.add('correct');
+                els.pracFeedback.className = 'feedback-bar warn';
+                els.pracFeedback.textContent = `Chưa đúng! ${q.exp}`;
+              }
+              els.pracSvg.innerHTML = buildBox3DSVG(q.shape, state.pracYaw, state.pracPitch, { xray: true, hlAll: q.hl });
+            });
+          });
+        }
+      }
+
+      function renderChallenge() {
+        els.chalSubTabs.querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.csub === state.chalSub));
+        const isBlocks = state.chalSub === 'blocks';
+        els.btnExplodeLayers.classList.toggle('hidden', !isBlocks);
+        els.btnExplodeLayers.textContent = state.chalExploded ? 'Ghép lại như cũ' : 'Tách tầng kiểm chứng';
+
+        if (isBlocks) {
+          const pz = BLOCK_PUZZLES[state.chalBlockIdx];
+          els.chalTitleTxt.textContent = `${pz.name} (${state.chalBlockIdx + 1}/${BLOCK_PUZZLES.length})`;
+          els.chalPromptTxt.textContent = 'Hình bên trái được ghép từ bao nhiêu khối lập phương nhỏ bằng nhau?';
+          els.chalStageTip.textContent = 'Kéo xoay 360° hoặc bấm "Tách tầng kiểm chứng" để đếm không sót khối nào!';
+          els.chalNumArea.classList.remove('hidden');
+          els.chalChoiceArea.classList.add('hidden');
+          els.chalUnitLabel.textContent = 'Tổng số khối:';
+          els.chalUnitSuffix.textContent = 'khối';
+          els.chalAnsDisplay.textContent = state.chalInput === '' ? '?' : state.chalInput;
+
+          els.chalPills.innerHTML = BLOCK_PUZZLES.map((_, i) =>
+            `<button type="button" class="q-pill ${i === state.chalBlockIdx ? 'active' : ''} ${state.chalSolvedBlocks.has(i) ? 'solved' : ''}" data-bi="${i}">${i + 1}</button>`
+          ).join('');
+          els.chalPills.querySelectorAll('.q-pill').forEach(b => b.addEventListener('click', () => {
+            state.chalBlockIdx = parseInt(b.dataset.bi, 10);
+            state.chalInput = '';
+            state.chalExploded = false;
+            els.chalFeedback.className = 'feedback-bar';
+            els.chalFeedback.textContent = 'Hãy xoay mô hình 3D để đếm thật chính xác rồi bấm Kiểm tra nhé!';
+            renderChallenge();
+          }));
+
+          els.chalSvg.innerHTML = buildCompositeBlocksSVG(pz.blocks, state.chalYaw, state.chalPitch, state.chalExploded);
+        } else {
+          const q = MATH_CHALLENGES[state.chalMathIdx];
+          els.chalTitleTxt.textContent = `Bài toán tư duy ${state.chalMathIdx + 1} / ${MATH_CHALLENGES.length}`;
+          els.chalPromptTxt.textContent = q.text;
+          els.chalStageTip.textContent = 'Kéo xoay khối 3D minh họa bên trên để nhớ lại số đỉnh, số cạnh, số mặt!';
+
+          els.chalPills.innerHTML = MATH_CHALLENGES.map((_, i) =>
+            `<button type="button" class="q-pill ${i === state.chalMathIdx ? 'active' : ''} ${state.chalSolvedMath.has(i) ? 'solved' : ''}" data-mi="${i}">${i + 1}</button>`
+          ).join('');
+          els.chalPills.querySelectorAll('.q-pill').forEach(b => b.addEventListener('click', () => {
+            state.chalMathIdx = parseInt(b.dataset.mi, 10);
+            state.chalInput = '';
+            els.chalFeedback.className = 'feedback-bar';
+            els.chalFeedback.textContent = 'Hãy suy luận cẩn thận rồi nhập hoặc chọn đáp án nhé!';
+            renderChallenge();
+          }));
+
+          if (q.kind === 'num') {
+            els.chalNumArea.classList.remove('hidden');
+            els.chalChoiceArea.classList.add('hidden');
+            els.chalUnitLabel.textContent = 'Đáp số:';
+            els.chalUnitSuffix.textContent = q.unit;
+            els.chalAnsDisplay.textContent = state.chalInput === '' ? '?' : state.chalInput;
+          } else {
+            els.chalNumArea.classList.add('hidden');
+            els.chalChoiceArea.classList.remove('hidden');
+            els.chalChoiceArea.innerHTML = q.opts.map((opt, idx) =>
+              `<button type="button" class="choice-btn" data-ci="${idx}">${opt}</button>`
+            ).join('');
+            els.chalChoiceArea.querySelectorAll('.choice-btn').forEach(btn => {
+              btn.addEventListener('click', () => {
+                const picked = parseInt(btn.dataset.ci, 10);
+                els.chalChoiceArea.querySelectorAll('.choice-btn').forEach(b => b.classList.remove('correct', 'wrong'));
+                if (picked === q.ans) {
+                  state.chalSolvedMath.add(state.chalMathIdx);
+                  btn.classList.add('correct');
+                  els.chalFeedback.className = 'feedback-bar ok';
+                  els.chalFeedback.textContent = `Xuất sắc! ${q.exp}`;
+                  els.chalPills.children[state.chalMathIdx].classList.add('solved');
+                } else {
+                  btn.classList.add('wrong');
+                  els.chalFeedback.className = 'feedback-bar warn';
+                  els.chalFeedback.textContent = `Chưa đúng rồi! Gợi ý: ${q.hint}`;
+                }
+              });
+            });
+          }
+
+          els.chalSvg.innerHTML = buildBox3DSVG(q.shape, state.chalYaw, state.chalPitch, { xray: true, hlAll: q.hl });
+        }
+      }
+
+      function checkChallengeNum() {
+        if (state.chalInput === '') {
+          els.chalFeedback.className = 'feedback-bar warn';
+          els.chalFeedback.textContent = 'Con hãy nhập đáp số bằng bàn phím số trước khi bấm Kiểm tra nhé!';
+          return;
+        }
+        const val = parseInt(state.chalInput, 10);
+        if (state.chalSub === 'blocks') {
+          const pz = BLOCK_PUZZLES[state.chalBlockIdx];
+          if (val === pz.blocks.length) {
+            state.chalSolvedBlocks.add(state.chalBlockIdx);
+            state.chalExploded = true;
+            els.chalFeedback.className = 'feedback-bar ok';
+            els.chalFeedback.textContent = `Chính xác tuyệt đối! Hình này được ghép từ đúng ${pz.blocks.length} khối lập phương nhỏ!`;
+            renderChallenge();
+          } else {
+            els.chalFeedback.className = 'feedback-bar warn';
+            els.chalFeedback.textContent = `Chưa chính xác! Hãy bấm "Tách tầng kiểm chứng" để đếm kỹ từng tầng nhé. Gợi ý: ${pz.hint}`;
+          }
+        } else {
+          const q = MATH_CHALLENGES[state.chalMathIdx];
+          if (val === q.ans) {
+            state.chalSolvedMath.add(state.chalMathIdx);
+            els.chalFeedback.className = 'feedback-bar ok';
+            els.chalFeedback.textContent = `Xuất sắc! ${q.exp}`;
+            renderChallenge();
+          } else {
+            els.chalFeedback.className = 'feedback-bar warn';
+            els.chalFeedback.textContent = `Chưa đúng rồi! Gợi ý: ${q.hint}`;
+          }
+        }
+      }
+
+      /* ======================================================================
+         9. KÉO XOAY 3D MƯỢT MÀ + CHẠM ĐẾM ĐỈNH/CẠNH/MẶT
+         ====================================================================== */
+      function bind3DDrag(svgEl, onDelta, onTap) {
+        let down = false, moved = false, lx = 0, ly = 0, sx = 0, sy = 0, downTarget = null;
+        svgEl.addEventListener('pointerdown', (e) => {
+          down = true; moved = false;
+          lx = sx = e.clientX; ly = sy = e.clientY;
+          downTarget = e.target;
+        });
+        window.addEventListener('pointermove', (e) => {
+          if (!down) return;
+          const dx = e.clientX - lx, dy = e.clientY - ly;
+          if (Math.hypot(e.clientX - sx, e.clientY - sy) > 5) moved = true;
+          lx = e.clientX; ly = e.clientY;
+          if (moved) onDelta(dx, dy);
+        });
+        window.addEventListener('pointerup', () => {
+          if (!down) return;
+          down = false;
+          if (!moved && onTap && downTarget) onTap(downTarget);
+        });
+      }
+
+      function handleExploreTap(target) {
+        const hit = target.closest('.hit-part');
+        if (!hit) return;
+        clearAutoTimers();
+        if (hit.dataset.vert !== undefined) {
+          const id = parseInt(hit.dataset.vert, 10);
+          if (state.selVerts.has(id)) state.selVerts.delete(id); else state.selVerts.add(id);
+          els.exploreFeedback.className = state.selVerts.size === 8 ? 'feedback-bar ok' : 'feedback-bar';
+          els.exploreFeedback.textContent = state.selVerts.size === 8
+            ? 'Tuyệt vời! Con đã đếm đủ cả 8 ĐỈNH của khối!'
+            : `Đã đếm ${state.selVerts.size} / 8 đỉnh. Hãy xoay hình để bấm chọn các đỉnh còn lại!`;
+        } else if (hit.dataset.edge !== undefined) {
+          const id = parseInt(hit.dataset.edge, 10);
+          if (state.selEdges.has(id)) state.selEdges.delete(id); else state.selEdges.add(id);
+          els.exploreFeedback.className = state.selEdges.size === 12 ? 'feedback-bar ok' : 'feedback-bar';
+          els.exploreFeedback.textContent = state.selEdges.size === 12
+            ? 'Xuất sắc! Con đã đếm đủ cả 12 CẠNH của khối!'
+            : `Đã đếm ${state.selEdges.size} / 12 cạnh. Hãy tiếp tục chạm vào các cạnh còn lại!`;
+        } else if (hit.dataset.face !== undefined) {
+          const id = parseInt(hit.dataset.face, 10);
+          if (state.selFaces.has(id)) state.selFaces.delete(id); else state.selFaces.add(id);
+          els.exploreFeedback.className = state.selFaces.size === 6 ? 'feedback-bar ok' : 'feedback-bar';
+          els.exploreFeedback.textContent = state.selFaces.size === 6
+            ? 'Chính xác! Con đã đếm đủ cả 6 MẶT của khối!'
+            : `Đã đếm ${state.selFaces.size} / 6 mặt. Hãy bấm tiếp các mặt còn lại!`;
+        }
+        renderExplore();
+      }
+
+      /* ======================================================================
+         10. GẮN TOÀN BỘ SỰ KIỆN & KHỞI CHẠY
+         ====================================================================== */
+      function switchMode(newMode) {
+        clearAutoTimers();
+        stopSpin();
+        state.mode = newMode;
+        els.modeBtns.forEach(b => b.classList.toggle('active', b.dataset.mode === newMode));
+        els.viewExplore.classList.toggle('hidden', newMode !== 'explore');
+        els.viewPractice.classList.toggle('hidden', newMode !== 'practice');
+        els.viewChallenge.classList.toggle('hidden', newMode !== 'challenge');
+
+        if (newMode === 'explore') renderExplore();
+        else if (newMode === 'practice') {
+          state.pracAnswered = false;
+          els.pracFeedback.className = 'feedback-bar';
+          els.pracFeedback.textContent = 'Hãy quan sát thật kỹ hình bên trái rồi chọn đáp án đúng nhé!';
+          renderPractice();
+        } else {
+          state.chalInput = '';
+          els.chalFeedback.className = 'feedback-bar';
+          els.chalFeedback.textContent = 'Hãy xoay mô hình 3D hoặc suy luận cẩn thận rồi bấm Kiểm tra nhé!';
+          renderChallenge();
+        }
+      }
+
+      function bindEvents() {
+        els.modeBtns.forEach(b => b.addEventListener('click', () => switchMode(b.dataset.mode)));
+
+        // Kéo xoay 3D cho cả 3 sân khấu
+        bind3DDrag(els.exploreSvg, (dx, dy) => {
+          if (state.unfolded) return;
+          stopSpin();
+          state.yaw += dx * 0.01;
+          state.pitch = Math.max(-1.25, Math.min(1.25, state.pitch + dy * 0.01));
+          renderExplore();
+        }, handleExploreTap);
+
+        bind3DDrag(els.pracSvg, (dx, dy) => {
+          if (state.pracSub !== 'quiz') return;
+          state.pracYaw += dx * 0.01;
+          state.pracPitch = Math.max(-1.2, Math.min(1.2, state.pracPitch + dy * 0.01));
+          const q = PRAC_QUIZZES[state.pracQuizIdx];
+          els.pracSvg.innerHTML = buildBox3DSVG(q.shape, state.pracYaw, state.pracPitch, {
+            xray: true, hlAll: state.pracAnswered ? q.hl : null
+          });
+        });
+
+        bind3DDrag(els.chalSvg, (dx, dy) => {
+          state.chalYaw += dx * 0.01;
+          state.chalPitch = Math.max(-1.2, Math.min(1.2, state.chalPitch + dy * 0.01));
+          if (state.chalSub === 'blocks') {
+            els.chalSvg.innerHTML = buildCompositeBlocksSVG(BLOCK_PUZZLES[state.chalBlockIdx].blocks, state.chalYaw, state.chalPitch, state.chalExploded);
+          } else {
+            const q = MATH_CHALLENGES[state.chalMathIdx];
+            els.chalSvg.innerHTML = buildBox3DSVG(q.shape, state.chalYaw, state.chalPitch, { xray: true, hlAll: q.hl });
+          }
+        });
+
+        // Khám phá controls
+        els.shapeTabs.forEach(b => b.addEventListener('click', () => {
+          clearAutoTimers();
+          state.shape = b.dataset.shape;
+          renderExplore();
+        }));
+        els.btnXray.addEventListener('click', () => { state.xray = !state.xray; renderExplore(); });
+        els.btnUnfold.addEventListener('click', () => {
+          clearAutoTimers();
+          stopSpin();
+          state.unfolded = !state.unfolded;
+          if (state.unfolded) state.pickMode = 'face';
+          renderExplore();
+        });
+        els.anglePresets.forEach(b => b.addEventListener('click', () => {
+          stopSpin();
+          state.unfolded = false;
+          state.yaw = parseFloat(b.dataset.yaw);
+          state.pitch = parseFloat(b.dataset.pitch);
+          renderExplore();
+        }));
+        els.btnAutoSpin.addEventListener('click', () => {
+          if (state.autoSpin) { stopSpin(); renderExplore(); return; }
+          state.autoSpin = true;
+          renderExplore();
+          function loop() {
+            if (!state.autoSpin || state.mode !== 'explore' || state.unfolded) return;
+            state.yaw += 0.012;
+            els.exploreSvg.innerHTML = buildBox3DSVG(state.shape, state.yaw, state.pitch, {
+              xray: state.xray, selVerts: state.selVerts, selEdges: state.selEdges, selFaces: state.selFaces, pickMode: state.pickMode
+            });
+            state.spinRaf = requestAnimationFrame(loop);
+          }
+          state.spinRaf = requestAnimationFrame(loop);
+        });
+
+        [els.cntCardV, els.cntCardE, els.cntCardF].forEach(c => c.addEventListener('click', () => {
+          clearAutoTimers();
+          state.pickMode = c.dataset.pick;
+          if (state.pickMode !== 'face') state.unfolded = false;
+          const names = { vertex: 'từng ĐỈNH màu đỏ (8 đỉnh)', edge: 'từng CẠNH (12 cạnh)', face: 'từng MẶT (6 mặt)' };
+          els.exploreFeedback.className = 'feedback-bar';
+          els.exploreFeedback.textContent = `Đang ở chế độ đếm: Hãy bấm chạm lên ${names[state.pickMode]} trên hình!`;
+          renderExplore();
+        }));
+
+        els.btnClearCount.addEventListener('click', () => {
+          clearAutoTimers();
+          state.selVerts.clear(); state.selEdges.clear(); state.selFaces.clear();
+          els.exploreFeedback.className = 'feedback-bar';
+          els.exploreFeedback.textContent = 'Đã làm mới bộ đếm. Con hãy tự chạm đếm lại nhé!';
+          renderExplore();
+        });
+
+        els.btnSelectAllPick.addEventListener('click', () => {
+          clearAutoTimers();
+          if (state.pickMode === 'vertex') { for (let i = 0; i < 8; i++) state.selVerts.add(i); }
+          else if (state.pickMode === 'edge') { for (let i = 0; i < 12; i++) state.selEdges.add(i); }
+          else { for (let i = 0; i < 6; i++) state.selFaces.add(i); }
+          renderExplore();
+        });
+
+        els.btnTurnOffPick.addEventListener('click', () => {
+          clearAutoTimers();
+          state.selVerts.clear();
+          state.selEdges.clear();
+          state.selFaces.clear();
+          els.exploreFeedback.className = 'feedback-bar';
+          els.exploreFeedback.textContent = 'Hãy xoay khối 3D để quan sát và bấm chạm trực tiếp lên các đỉnh, cạnh, mặt để đếm đủ nhé!';
+          renderExplore();
+        });
+
+        els.btnAutoCount.addEventListener('click', () => {
+          clearAutoTimers();
+          const mode = state.pickMode;
+          const total = mode === 'vertex' ? 8 : (mode === 'edge' ? 12 : 6);
+          const targetSet = mode === 'vertex' ? state.selVerts : (mode === 'edge' ? state.selEdges : state.selFaces);
+          const lbl = mode === 'vertex' ? 'đỉnh' : (mode === 'edge' ? 'cạnh' : 'mặt');
+          targetSet.clear();
+          renderExplore();
+          for (let i = 0; i < total; i++) {
+            const id = setTimeout(() => {
+              targetSet.add(i);
+              els.exploreFeedback.className = (i === total - 1) ? 'feedback-bar ok' : 'feedback-bar';
+              els.exploreFeedback.textContent = (i === total - 1)
+                ? `Hoàn tất! Khối này có tất cả đúng ${total} ${lbl}!`
+                : `Cùng đếm đồng thanh nào: ${i + 1} ${lbl}...`;
+              renderExplore();
+            }, (i + 1) * 320);
+            state.autoTimers.push(id);
+          }
+        });
+
+        els.btnToggleRule.addEventListener('click', () => { state.showRule = !state.showRule; renderExplore(); });
+
+        // Thực hành controls
+        els.pracSubTabs.addEventListener('click', (e) => {
+          const btn = e.target.closest('button');
+          if (!btn) return;
+          state.pracSub = btn.dataset.psub;
+          state.pracAnswered = false;
+          els.pracFeedback.className = 'feedback-bar';
+          els.pracFeedback.textContent = 'Hãy quan sát thật kỹ hình bên trái rồi chọn đáp án đúng nhé!';
+          renderPractice();
+        });
+        els.btnNextPrac.addEventListener('click', () => {
+          if (state.pracSub === 'classify') state.pracClsIdx = (state.pracClsIdx + 1) % REAL_OBJECTS.length;
+          else state.pracQuizIdx = (state.pracQuizIdx + 1) % PRAC_QUIZZES.length;
+          state.pracAnswered = false;
+          els.pracFeedback.className = 'feedback-bar';
+          els.pracFeedback.textContent = 'Hãy quan sát thật kỹ hình bên trái rồi chọn đáp án đúng nhé!';
+          renderPractice();
+        });
+
+        // Thử thách controls
+        els.chalSubTabs.addEventListener('click', (e) => {
+          const btn = e.target.closest('button');
+          if (!btn) return;
+          state.chalSub = btn.dataset.csub;
+          state.chalInput = '';
+          state.chalExploded = false;
+          els.chalFeedback.className = 'feedback-bar';
+          els.chalFeedback.textContent = 'Hãy xoay mô hình 3D hoặc suy luận cẩn thận rồi bấm Kiểm tra nhé!';
+          renderChallenge();
+        });
+        els.btnExplodeLayers.addEventListener('click', () => { state.chalExploded = !state.chalExploded; renderChallenge(); });
+        els.btnChalNext.addEventListener('click', () => {
+          if (state.chalSub === 'blocks') state.chalBlockIdx = (state.chalBlockIdx + 1) % BLOCK_PUZZLES.length;
+          else state.chalMathIdx = (state.chalMathIdx + 1) % MATH_CHALLENGES.length;
+          state.chalInput = '';
+          state.chalExploded = false;
+          els.chalFeedback.className = 'feedback-bar';
+          els.chalFeedback.textContent = 'Hãy xoay mô hình 3D hoặc suy luận cẩn thận rồi bấm Kiểm tra nhé!';
+          renderChallenge();
+        });
+        els.btnChalHint.addEventListener('click', () => {
+          const h = state.chalSub === 'blocks' ? BLOCK_PUZZLES[state.chalBlockIdx].hint : MATH_CHALLENGES[state.chalMathIdx].hint;
+          els.chalFeedback.className = 'feedback-bar warn';
+          els.chalFeedback.textContent = `💡 Gợi ý: ${h}`;
+        });
+        els.chalNumpad.addEventListener('click', (e) => {
+          const btn = e.target.closest('.nkey');
+          if (!btn) return;
+          const k = btn.dataset.k;
+          if (k === 'del') { state.chalInput = state.chalInput.slice(0, -1); renderChallenge(); }
+          else if (k === 'ok') checkChallengeNum();
+          else if (state.chalInput.length < 3) { state.chalInput += k; renderChallenge(); }
+        });
+        window.addEventListener('keydown', (e) => {
+          if (state.mode !== 'challenge') return;
+          if (state.chalSub === 'math' && MATH_CHALLENGES[state.chalMathIdx].kind !== 'num') return;
+          if (e.key >= '0' && e.key <= '9' && state.chalInput.length < 3) { state.chalInput += e.key; renderChallenge(); }
+          else if (e.key === 'Backspace') { state.chalInput = state.chalInput.slice(0, -1); renderChallenge(); }
+          else if (e.key === 'Enter') checkChallengeNum();
+        });
+      }
+
+      bindEvents();
+      renderExplore();
+    })();
+  </script>
+</body>
+</html>

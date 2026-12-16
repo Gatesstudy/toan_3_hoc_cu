@@ -1,0 +1,2066 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Thanh sơ đồ hai bước tính kéo thả </title>
+  <style>
+    /* ==========================================================================
+       1. BIẾN THIẾT KẾ CHUẨN SƯ PHẠM TIỂU HỌC (100% NGOẠI TUYẾN - 16:9)
+       ========================================================================== */
+    :root {
+      --bg-cream: #fbf9f3;
+      --bg-cream-2: #f3efe2;
+      --surface: #ffffff;
+      --border: #e2dccb;
+      --text-main: #1e293b;
+      --text-muted: #475569;
+
+      --blue: #2563eb;
+      --blue-dark: #1d4ed8;
+      --blue-soft: #eff6ff;
+      --blue-border: #93c5fd;
+
+      --orange: #ea580c;
+      --orange-dark: #c2410c;
+      --orange-soft: #fff7ed;
+      --orange-border: #fdba74;
+
+      --green: #16a34a;
+      --green-soft: #f0fdf4;
+      --green-border: #86efac;
+
+      --red: #dc2626;
+      --red-soft: #fef2f2;
+      --red-border: #fca5a5;
+
+      --purple: #7c3aed;
+      --purple-soft: #f5f3ff;
+      --purple-border: #c4b5fd;
+
+      --teal: #0d9488;
+      --teal-soft: #f0fdfa;
+
+      --font-main: "Segoe UI", Roboto, Arial, sans-serif;
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 20px;
+      --shadow-sm: 0 2px 8px rgba(30, 41, 59, 0.06);
+      --shadow-md: 0 6px 18px rgba(30, 41, 59, 0.10);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      font-family: var(--font-main);
+      font-size: 18px;
+      line-height: 1.4;
+      color: var(--text-main);
+      background: var(--bg-cream);
+      overflow: hidden;
+    }
+
+    /* ==========================================================================
+       2. BỐ CỤC TỔNG THỂ 16:9 (100VH KHÔNG CUỘN TRANG)
+       ========================================================================== */
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100vh;
+      max-width: 1920px;
+      margin: 0 auto;
+      padding: 10px 14px 12px;
+      gap: 10px;
+    }
+
+    /* --- THANH TIÊU ĐỀ TRÊN CÙNG --- */
+    .app-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 8px 16px;
+      box-shadow: var(--shadow-sm);
+      flex-shrink: 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--blue-soft);
+      border: 2px solid var(--blue-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-title h1 {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--text-main);
+      line-height: 1.15;
+    }
+
+    .brand-title p {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .mode-switcher {
+      display: flex;
+      gap: 6px;
+      background: var(--bg-cream-2);
+      padding: 4px;
+      border-radius: 14px;
+      border: 2px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .mode-btn {
+      font-family: var(--font-main);
+      font-size: 18px;
+      font-weight: 700;
+      padding: 7px 16px;
+      border: none;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.16s ease;
+      white-space: nowrap;
+    }
+
+    .mode-btn:hover {
+      background: rgba(255, 255, 255, 0.7);
+      color: var(--text-main);
+    }
+
+    .mode-btn.active[data-mode="explore"] {
+      background: var(--blue);
+      color: #ffffff;
+      box-shadow: 0 3px 8px rgba(37, 99, 235, 0.28);
+    }
+
+    .mode-btn.active[data-mode="practice"] {
+      background: var(--teal);
+      color: #ffffff;
+      box-shadow: 0 3px 8px rgba(13, 148, 136, 0.28);
+    }
+
+    .mode-btn.active[data-mode="challenge"] {
+      background: var(--purple);
+      color: #ffffff;
+      box-shadow: 0 3px 8px rgba(124, 58, 237, 0.28);
+    }
+
+    /* --- PHẦN THÂN CHIA 2 CỘT CÂN ĐỐI (39% | 61%) --- */
+    .main-grid {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 39fr 61fr;
+      gap: 12px;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 12px 14px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    /* ==========================================================================
+       3. CỘT TRÁI: ĐỀ BÀI, CHỌN TÌNH HUỐNG, SỬA SỐ LIỆU & 2 BƯỚC GIẢI
+       ========================================================================== */
+    .left-panel {
+      gap: 10px;
+      overflow-y: auto;
+    }
+
+    .scenario-bar {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .scenario-select {
+      flex: 1;
+      min-width: 0;
+      font-family: var(--font-main);
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-main);
+      background: var(--bg-cream);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .scenario-select:focus {
+      border-color: var(--blue);
+    }
+
+    .btn {
+      font-family: var(--font-main);
+      font-size: 16px;
+      font-weight: 700;
+      padding: 8px 13px;
+      border-radius: var(--radius-sm);
+      border: 2px solid transparent;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.12s ease, background 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn:active { transform: scale(0.96); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .btn-blue { background: var(--blue); color: #fff; }
+    .btn-blue:hover:not(:disabled) { background: var(--blue-dark); }
+
+    .btn-orange { background: var(--orange); color: #fff; }
+    .btn-orange:hover:not(:disabled) { background: var(--orange-dark); }
+
+    .btn-teal { background: var(--teal); color: #fff; }
+    .btn-teal:hover:not(:disabled) { background: #0f766e; }
+
+    .btn-purple { background: var(--purple); color: #fff; }
+    .btn-purple:hover:not(:disabled) { background: #6d28d9; }
+
+    .btn-soft {
+      background: var(--bg-cream);
+      color: var(--text-main);
+      border-color: var(--border);
+    }
+    .btn-soft:hover:not(:disabled) { background: var(--bg-cream-2); }
+
+    .btn-danger-soft {
+      background: var(--red-soft);
+      color: var(--red);
+      border-color: var(--red-border);
+    }
+    .btn-danger-soft:hover:not(:disabled) { background: #fee2e2; }
+
+    /* Hộp đề bài lớn rõ ràng (tối thiểu 19-20px) */
+    .problem-card {
+      background: #f8fafc;
+      border: 2px solid #cbd5e1;
+      border-left: 6px solid var(--blue);
+      border-radius: 14px;
+      padding: 12px 14px;
+      flex-shrink: 0;
+    }
+
+    .problem-tag {
+      display: inline-block;
+      font-size: 13px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--blue-soft);
+      color: var(--blue-dark);
+      margin-bottom: 6px;
+    }
+
+    .problem-text {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text-main);
+      line-height: 1.45;
+    }
+
+    .num-hl-blue {
+      color: var(--blue-dark);
+      background: var(--blue-soft);
+      padding: 0 6px;
+      border-radius: 6px;
+      font-weight: 900;
+    }
+
+    .num-hl-orange {
+      color: var(--orange-dark);
+      background: var(--orange-soft);
+      padding: 0 6px;
+      border-radius: 6px;
+      font-weight: 900;
+    }
+
+    /* Hộp chỉnh sửa số liệu trực tiếp */
+    .edit-box {
+      background: var(--orange-soft);
+      border: 2px solid var(--orange-border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .edit-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .edit-field {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .edit-field input {
+      width: 72px;
+      padding: 5px 8px;
+      border: 2px solid var(--orange-border);
+      border-radius: 8px;
+      font-family: var(--font-main);
+      font-size: 18px;
+      font-weight: 800;
+      text-align: center;
+      color: var(--text-main);
+      background: #fff;
+    }
+
+    .edit-error {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--red);
+    }
+
+    /* Hộp gợi ý tư duy Bước 1 -> Bước 2 (Chế độ Khám phá) */
+    .hint-box {
+      background: #fffbeb;
+      border: 2px solid #fcd34d;
+      border-radius: 14px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .hint-step {
+      font-size: 17px;
+      font-weight: 700;
+      color: #92400e;
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .hint-badge {
+      background: var(--orange);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .hint-badge.step2 {
+      background: var(--blue);
+    }
+
+    /* Khung kiểm tra 2 bước giải & Lời giải chi tiết */
+    .solution-box {
+      background: var(--bg-cream);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .sol-input-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .sol-input-row input {
+      width: 96px;
+      padding: 6px 8px;
+      border: 2px solid #cbd5e1;
+      border-radius: 8px;
+      font-family: var(--font-main);
+      font-size: 19px;
+      font-weight: 800;
+      text-align: center;
+      color: var(--blue-dark);
+      background: #fff;
+    }
+
+    .sol-detail {
+      background: #ffffff;
+      border: 2px solid var(--green-border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 17px;
+      line-height: 1.5;
+      color: var(--text-main);
+    }
+
+    .sol-detail .sol-line {
+      margin-bottom: 4px;
+    }
+
+    .sol-detail .sol-calc {
+      font-size: 19px;
+      font-weight: 800;
+      color: var(--blue-dark);
+      padding-left: 16px;
+      margin-bottom: 6px;
+    }
+
+    .sol-detail .sol-ans {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--orange-dark);
+      border-top: 1px dashed var(--border);
+      padding-top: 6px;
+      margin-top: 4px;
+    }
+
+    /* Chế độ Thử thách (Cột trái) */
+    .challenge-card {
+      background: var(--purple-soft);
+      border: 2px solid var(--purple-border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .challenge-card h2 {
+      font-size: 19px;
+      font-weight: 800;
+      color: #5b21b6;
+    }
+
+    .challenge-textarea {
+      width: 100%;
+      flex: 1;
+      min-height: 110px;
+      resize: none;
+      font-family: var(--font-main);
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--text-main);
+      background: #ffffff;
+      border: 2px solid var(--purple-border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      outline: none;
+    }
+
+    .challenge-textarea:focus {
+      border-color: var(--purple);
+      box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.14);
+    }
+
+    /* ==========================================================================
+       4. CỘT PHẢI: KHAY THANH ĐOẠN THẲNG & BẢNG KÉO GHÉP SƠ ĐỒ
+       ========================================================================== */
+    .right-panel {
+      gap: 10px;
+    }
+
+    /* Khay học cụ kéo thả phía trên */
+    .tray-bar {
+      background: var(--bg-cream);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .tray-items {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tray-token {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 12px;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: grab;
+      user-select: none;
+      touch-action: none;
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+      border: 2px solid transparent;
+    }
+
+    .tray-token:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .tray-token:active { cursor: grabbing; }
+
+    .tok-blue {
+      background: var(--blue);
+      color: #ffffff;
+      border-color: var(--blue-dark);
+    }
+
+    .tok-orange {
+      background: var(--orange);
+      color: #ffffff;
+      border-color: var(--orange-dark);
+    }
+
+    .tok-plus {
+      background: #fb923c;
+      color: #ffffff;
+      border-color: var(--orange-dark);
+    }
+
+    .tok-minus {
+      background: #fff7ed;
+      color: var(--orange-dark);
+      border: 2px dashed var(--orange);
+    }
+
+    .tray-actions {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    /* Vùng bảng vẽ sơ đồ trực quan */
+    .board-stage {
+      flex: 1;
+      min-height: 0;
+      background: #ffffff;
+      border: 2px solid #cbd5e1;
+      border-radius: 16px;
+      padding: 12px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .board-instruction {
+      position: absolute;
+      top: 10px;
+      left: 14px;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-muted);
+      background: var(--bg-cream);
+      padding: 3px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    /* Container lưới sơ đồ + ngoặc nhọn phải */
+    .diagram-wrapper {
+      display: flex;
+      align-items: stretch;
+      width: 100%;
+      margin-top: 26px;
+      gap: 10px;
+    }
+
+    .diagram-rows {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 26px;
+      justify-content: center;
+    }
+
+    .diagram-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-height: 98px;
+      padding: 8px 10px;
+      border-radius: 14px;
+      border: 2px solid transparent;
+      background: #f8fafc;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .diagram-row.drop-active {
+      background: var(--blue-soft);
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.16);
+    }
+
+    .row-label {
+      width: 142px;
+      flex-shrink: 0;
+      font-size: 19px;
+      font-weight: 800;
+      color: var(--text-main);
+      text-align: right;
+      line-height: 1.25;
+      padding-right: 4px;
+    }
+
+    .row-track-area {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      position: relative;
+    }
+
+    /* Ngoặc nhọn trên/dưới từng hàng */
+    .brace-slot {
+      height: 36px;
+      display: flex;
+      align-items: center;
+      position: relative;
+    }
+
+    .brace-inner {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: width 0.2s ease;
+    }
+
+    .brace-label {
+      font-size: 17px;
+      font-weight: 800;
+      white-space: nowrap;
+      line-height: 1.15;
+    }
+
+    .brace-label.lbl-blue { color: var(--blue-dark); }
+    .brace-label.lbl-orange { color: var(--orange-dark); }
+    .brace-label.lbl-red { color: var(--red); }
+
+    /* Dãy thanh đoạn thẳng */
+    .bars-track {
+      display: flex;
+      align-items: center;
+      height: 52px;
+      position: relative;
+    }
+
+    .bars-layer {
+      display: flex;
+      align-items: center;
+      height: 100%;
+      z-index: 2;
+    }
+
+    /* Khung sơ đồ mờ (Ghost outline cho chế độ Khám phá) */
+    .ghost-layer {
+      position: absolute;
+      left: 0;
+      top: 0;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .ghost-bar {
+      height: 48px;
+      border: 3px dashed #94a3b8;
+      border-radius: 8px;
+      background: rgba(148, 163, 184, 0.10);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 700;
+      color: #64748b;
+      margin-right: 2px;
+    }
+
+    .ghost-bar.g-blue { border-color: #93c5fd; background: rgba(37, 99, 235, 0.06); color: #3b82f6; }
+    .ghost-bar.g-orange { border-color: #fdba74; background: rgba(234, 88, 12, 0.06); color: #ea580c; }
+
+    /* Thanh đoạn thẳng thực tế */
+    .seg-bar {
+      height: 48px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      font-weight: 900;
+      color: #ffffff;
+      margin-right: 2px;
+      position: relative;
+      cursor: pointer;
+      transition: transform 0.14s ease;
+      box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.16);
+      overflow: hidden;
+      white-space: nowrap;
+      padding: 0 4px;
+    }
+
+    .seg-bar:hover {
+      transform: scale(1.03);
+    }
+
+    .seg-bar.seg-blue {
+      background: linear-gradient(180deg, #3b82f6 0%, #2563eb 100%);
+      border: 2px solid #1d4ed8;
+    }
+
+    .seg-bar.seg-orange {
+      background: linear-gradient(180deg, #fb923c 0%, #ea580c 100%);
+      border: 2px solid #c2410c;
+    }
+
+    .seg-bar.seg-plus {
+      background: linear-gradient(180deg, #fdba74 0%, #f97316 100%);
+      border: 2px solid #c2410c;
+    }
+
+    .seg-bar.seg-minus {
+      background: #fff7ed;
+      color: var(--orange-dark);
+      border: 3px dashed var(--orange);
+      box-shadow: none;
+    }
+
+    .empty-row-hint {
+      font-size: 16px;
+      font-weight: 600;
+      color: #94a3b8;
+      padding-left: 8px;
+      pointer-events: none;
+    }
+
+    /* Ngoặc nhọn dọc bên phải cho Bước 2 (Tìm tổng cả hai) */
+    .right-brace-col {
+      width: 175px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding-left: 2px;
+    }
+
+    .right-brace-text {
+      font-size: 18px;
+      font-weight: 900;
+      color: var(--red);
+      line-height: 1.25;
+    }
+
+    /* Thanh phản hồi & nút Kiểm tra sơ đồ phía dưới bảng */
+    .board-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .feedback-pill {
+      flex: 1;
+      padding: 9px 14px;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      background: var(--bg-cream);
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text-main);
+      line-height: 1.3;
+    }
+
+    .feedback-pill.ok {
+      background: var(--green-soft);
+      border-color: var(--green);
+      color: #166534;
+    }
+
+    .feedback-pill.warn {
+      background: var(--orange-soft);
+      border-color: var(--orange);
+      color: #9a3412;
+    }
+
+    .feedback-pill.err {
+      background: var(--red-soft);
+      border-color: var(--red);
+      color: #991b1b;
+    }
+
+    /* Bóng kéo thả */
+    .drag-ghost {
+      position: fixed;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%, -50%) scale(1.08);
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-size: 17px;
+      font-weight: 800;
+      box-shadow: 0 10px 22px rgba(0, 0, 0, 0.22);
+    }
+
+    .hidden { display: none !important; }
+
+    /* Đáp ứng màn hình nhỏ hơn 1024px */
+    @media (max-width: 1024px) {
+      html, body { overflow: auto; }
+      .app-shell { height: auto; min-height: 100vh; }
+      .main-grid { grid-template-columns: 1fr; }
+      .board-stage { min-height: 340px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ======================================================================
+         THANH TIÊU ĐỀ & 3 NÚT CHẾ ĐỘ PHÂN HÓA C-P-A
+         ====================================================================== -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 44 44" width="34" height="34">
+            <rect x="4" y="8" width="16" height="10" rx="3" fill="#2563eb" />
+            <rect x="4" y="24" width="16" height="10" rx="3" fill="#ea580c" />
+            <rect x="22" y="24" width="18" height="10" rx="3" fill="#fb923c" />
+          </svg>
+        </div>
+        <div class="brand-title">
+          <h1>Thanh sơ đồ hai bước tính kéo thả</h1>
+    
+        </div>
+      </div>
+
+      <nav class="mode-switcher" aria-label="Chọn chế độ phân hóa">
+        <button type="button" class="mode-btn active" data-mode="explore">Khám phá</button>
+        <button type="button" class="mode-btn" data-mode="practice">Thực hành</button>
+        <button type="button" class="mode-btn" data-mode="challenge">Thử thách</button>
+      </nav>
+    </header>
+
+    <!-- ======================================================================
+         PHẦN THÂN 2 CỘT CÂN ĐỐI
+         ====================================================================== -->
+    <main class="main-grid">
+      <!-- CỘT TRÁI: ĐỀ BÀI, SỬA SỐ LIỆU, GỢI Ý & KIỂM TRA 2 BƯỚC GIẢI -->
+      <section class="panel left-panel">
+        <!-- Khu vực cho chế độ Khám phá & Thực hành -->
+        <div id="standardLeftArea" style="display:flex; flex-direction:column; gap:10px;">
+          <div class="scenario-bar">
+            <select id="scenarioSelect" class="scenario-select" aria-label="Chọn tình huống toán học"></select>
+            <button type="button" id="toggleEditBtn" class="btn btn-soft">Sửa số liệu</button>
+          </div>
+
+          <!-- Hộp sửa số liệu trực tiếp -->
+          <div id="editBox" class="edit-box hidden">
+            <div class="edit-row" id="editFieldsContainer"></div>
+            <div id="editError" class="edit-error hidden"></div>
+            <div class="edit-row" style="justify-content:flex-end;">
+              <button type="button" id="cancelEditBtn" class="btn btn-soft" style="padding:5px 10px; font-size:15px;">Đóng</button>
+              <button type="button" id="applyEditBtn" class="btn btn-orange" style="padding:5px 12px; font-size:15px;">Áp dụng số mới</button>
+            </div>
+          </div>
+
+          <!-- Khung đề bài -->
+          <div class="problem-card">
+            <span id="problemTypeTag" class="problem-tag">Dạng toán</span>
+            <div id="problemText" class="problem-text"></div>
+          </div>
+
+          <!-- Hộp gợi ý tư duy (chỉ hiện ở chế độ Khám phá) -->
+          <div id="exploreHintBox" class="hint-box">
+            <div class="hint-step">
+              <span class="hint-badge">Bước 1</span>
+              <span id="hintStep1Text"></span>
+            </div>
+            <div id="hintStep2Row" class="hint-step hidden">
+              <span class="hint-badge step2">Bước 2</span>
+              <span id="hintStep2Text"></span>
+            </div>
+          </div>
+
+          <!-- Nút bật/tắt khung 2 bước giải -->
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" id="toggleSolBtn" class="btn btn-blue" style="flex:1;">Xem 2 bước giải</button>
+          </div>
+
+          <!-- Khung Kiểm tra 2 bước giải (Thực hành) & Lời giải chi tiết -->
+          <div id="solutionBox" class="solution-box hidden">
+            <div id="practiceInputsArea" class="hidden" style="display:flex; flex-direction:column; gap:8px;">
+              <div class="sol-input-row">
+                <label for="ansStep1" id="lblAnsStep1">Đáp số Bước 1:</label>
+                <input type="number" id="ansStep1" placeholder="?" />
+              </div>
+              <div class="sol-input-row">
+                <label for="ansStep2" id="lblAnsStep2">Đáp số Bước 2:</label>
+                <input type="number" id="ansStep2" placeholder="?" />
+              </div>
+              <div style="display:flex; gap:8px;">
+                <button type="button" id="checkSolBtn" class="btn btn-teal" style="flex:1;">Kiểm tra 2 bước giải</button>
+                <button type="button" id="showDetailSolBtn" class="btn btn-soft">Hiện lời giải</button>
+              </div>
+              <div id="solFeedback" class="feedback-pill hidden" style="font-size:15px; padding:7px 10px;"></div>
+            </div>
+
+            <div id="solDetailCard" class="sol-detail hidden"></div>
+          </div>
+        </div>
+
+        <!-- Khu vực cho chế độ Thử thách -->
+        <div id="challengeLeftArea" class="challenge-card hidden">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <h2>Sáng tác đề toán từ sơ đồ</h2>
+            <button type="button" id="nextChallengeBtn" class="btn btn-purple" style="padding:6px 12px; font-size:15px;">Đổi sơ đồ khác</button>
+          </div>
+          <p style="font-size:16px; font-weight:600; color:#4c1d95;">
+            Hãy quan sát kỹ sơ đồ đoạn thẳng bên phải (số liệu và hai ngoặc nhọn Bước 1, Bước 2) để tự đặt một đề toán có lời văn gắn với trường lớp nhé!
+          </p>
+          <textarea id="challengeInput" class="challenge-textarea" placeholder="Gõ đề toán do lớp hoặc học sinh sáng tác tại đây để cùng thảo luận..."></textarea>
+          <button type="button" id="toggleChallengeSolBtn" class="btn btn-purple">Xem đề toán gợi ý &amp; 2 bước giải</button>
+          <div id="challengeSuggestBox" class="sol-detail hidden" style="overflow-y:auto; max-height:220px;"></div>
+        </div>
+      </section>
+
+      <!-- CỘT PHẢI: KHAY KÉO THẢ & BẢNG GHÉP SƠ ĐỒ ĐOẠN THẲNG -->
+      <section class="panel right-panel">
+        <!-- Khay học cụ kéo thả (ẩn ở chế độ Thử thách) -->
+        <div id="trayBar" class="tray-bar">
+          <div class="tray-items">
+            <div class="tray-token tok-blue" data-token="blue" title="Kéo vào Hàng 1 hoặc nhấp để thêm nhanh">+ Thanh xanh (Hàng 1)</div>
+            <div class="tray-token tok-orange" data-token="orange" title="Kéo vào Hàng 2 hoặc nhấp để thêm nhanh">+ Thanh cam (Hàng 2)</div>
+            <div class="tray-token tok-plus" data-token="plus" title="Phần thêm cho dạng Nhiều hơn">+ Phần thêm (+)</div>
+            <div class="tray-token tok-minus" data-token="minus" title="Phần bớt cho dạng Ít hơn">+ Phần bớt (−)</div>
+          </div>
+          <div class="tray-actions">
+            <button type="button" id="undoBarBtn" class="btn btn-soft" style="padding:6px 10px; font-size:15px;">Xóa bớt</button>
+            <button type="button" id="resetDiagramBtn" class="btn btn-danger-soft" style="padding:6px 10px; font-size:15px;">Làm lại sơ đồ</button>
+          </div>
+        </div>
+
+        <!-- Bảng vẽ sơ đồ trực quan -->
+        <div class="board-stage">
+          <div id="boardInstruction" class="board-instruction">
+            Kéo thả thanh từ khay vào Hàng 1 / Hàng 2 (hoặc nhấp nhanh thanh trên khay) • Nhấp thanh đã ghép để xóa
+          </div>
+
+          <div class="diagram-wrapper">
+            <div class="diagram-rows">
+              <!-- HÀNG 1 -->
+              <div id="row1Zone" class="diagram-row" data-row="1">
+                <div id="row1Label" class="row-label">Đại lượng 1:</div>
+                <div class="row-track-area">
+                  <div id="row1TopBrace" class="brace-slot"></div>
+                  <div class="bars-track">
+                    <div id="row1Ghost" class="ghost-layer"></div>
+                    <div id="row1Bars" class="bars-layer"></div>
+                  </div>
+                  <div id="row1BottomBrace" class="brace-slot" style="height:12px;"></div>
+                </div>
+              </div>
+
+              <!-- HÀNG 2 -->
+              <div id="row2Zone" class="diagram-row" data-row="2">
+                <div id="row2Label" class="row-label">Đại lượng 2:</div>
+                <div class="row-track-area">
+                  <div id="row2TopBrace" class="brace-slot" style="height:14px;"></div>
+                  <div class="bars-track">
+                    <div id="row2Ghost" class="ghost-layer"></div>
+                    <div id="row2Bars" class="bars-layer"></div>
+                  </div>
+                  <div id="row2BottomBrace" class="brace-slot"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- NGOẶC NHỌN DỌC BÊN PHẢI (CHO BƯỚC 2: TỔNG CẢ HAI) -->
+            <div id="rightBraceCol" class="right-brace-col hidden">
+              <svg id="rightBraceSvg" viewBox="0 0 32 180" width="30" height="175" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M 4 6 C 18 6, 16 40, 16 74 C 16 86, 22 90, 28 90 C 22 90, 16 94, 16 106 C 16 140, 18 174, 4 174"
+                      fill="none" stroke="#dc2626" stroke-width="3.5" stroke-linecap="round" />
+              </svg>
+              <div id="rightBraceText" class="right-brace-text">? Bước 2:<br>Tổng cả hai</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Phản hồi & nút Kiểm tra sơ đồ -->
+        <div id="boardFooter" class="board-footer">
+          <div id="diagramFeedback" class="feedback-pill">
+            Hãy ghép các thanh đoạn thẳng vào Hàng 1 và Hàng 2 theo đúng đề bài rồi bấm Kiểm tra sơ đồ!
+          </div>
+          <button type="button" id="checkDiagramBtn" class="btn btn-blue" style="padding:10px 18px; font-size:17px;">
+            Kiểm tra sơ đồ
+          </button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ======================================================================
+         1. KHO 10 TÌNH HUỐNG TOÁN HỌC LỚP 3 (PHẠM VI 1 000)
+         Phủ đủ 4 dạng: Gấp lần (tổng & hiệu), Nhiều hơn, Ít hơn, Rút về đơn vị
+         ====================================================================== */
+      const SCENARIOS = [
+        {
+          id: 1,
+          type: 'mult_sum',
+          typeName: 'Gấp một số lên nhiều lần – Tìm tổng',
+          title: '1. Tủ sách lớp học (Gấp lần – Tổng)',
+          label1: 'Ngăn trên:',
+          label2: 'Ngăn dưới:',
+          unit: 'quyển truyện',
+          A: 8, B: 3, C: null,
+          buildText: (a, b) => `Ngăn trên của tủ sách lớp học có <span class="num-hl-blue">${a}</span> quyển truyện, ngăn dưới có số truyện gấp <span class="num-hl-orange">${b}</span> lần ngăn trên. Hỏi cả hai ngăn có tất cả bao nhiêu quyển truyện?`,
+          plainText: (a, b) => `Ngăn trên của tủ sách lớp học có ${a} quyển truyện, ngăn dưới có số truyện gấp ${b} lần ngăn trên. Hỏi cả hai ngăn có tất cả bao nhiêu quyển truyện?`,
+          step1Label: 'Số quyển truyện ở ngăn dưới',
+          step2Label: 'Tổng số quyển truyện cả hai ngăn'
+        },
+        {
+          id: 2,
+          type: 'mult_sum',
+          typeName: 'Gấp một số lên nhiều lần – Tìm tổng',
+          title: '2. Quyên góp vở (Gấp lần – Tổng)',
+          label1: 'Tổ Một:',
+          label2: 'Tổ Hai:',
+          unit: 'quyển vở',
+          A: 14, B: 3, C: null,
+          buildText: (a, b) => `Trong đợt quyên góp sách vở, tổ Một góp <span class="num-hl-blue">${a}</span> quyển vở, tổ Hai góp số vở gấp <span class="num-hl-orange">${b}</span> lần tổ Một. Hỏi cả hai tổ góp tất cả bao nhiêu quyển vở?`,
+          plainText: (a, b) => `Trong đợt quyên góp sách vở, tổ Một góp ${a} quyển vở, tổ Hai góp số vở gấp ${b} lần tổ Một. Hỏi cả hai tổ góp tất cả bao nhiêu quyển vở?`,
+          step1Label: 'Số quyển vở tổ Hai góp được',
+          step2Label: 'Tổng số quyển vở cả hai tổ góp'
+        },
+        {
+          id: 3,
+          type: 'more_sum',
+          typeName: 'Nhiều hơn – Tìm tổng',
+          title: '3. Trồng cây vườn trường (Nhiều hơn – Tổng)',
+          label1: 'Lớp A:',
+          label2: 'Lớp B:',
+          unit: 'cây hoa',
+          A: 25, B: 12, C: null,
+          buildText: (a, b) => `Lớp A trồng được <span class="num-hl-blue">${a}</span> cây hoa, lớp B trồng nhiều hơn lớp A là <span class="num-hl-orange">${b}</span> cây hoa. Hỏi cả hai lớp trồng được tất cả bao nhiêu cây hoa?`,
+          plainText: (a, b) => `Lớp A trồng được ${a} cây hoa, lớp B trồng nhiều hơn lớp A là ${b} cây hoa. Hỏi cả hai lớp trồng được tất cả bao nhiêu cây hoa?`,
+          step1Label: 'Số cây hoa lớp B trồng được',
+          step2Label: 'Tổng số cây hoa cả hai lớp trồng'
+        },
+        {
+          id: 4,
+          type: 'more_sum',
+          typeName: 'Nhiều hơn – Tìm tổng',
+          title: '4. Sưu tầm giấy vụn (Nhiều hơn – Tổng)',
+          label1: 'Buổi sáng:',
+          label2: 'Buổi chiều:',
+          unit: 'kg giấy',
+          A: 45, B: 18, C: null,
+          buildText: (a, b) => `Buổi sáng lớp em thu gom được <span class="num-hl-blue">${a}</span> kg giấy vụn, buổi chiều thu gom nhiều hơn buổi sáng <span class="num-hl-orange">${b}</span> kg. Hỏi cả ngày thu gom được tất cả bao nhiêu ki-lô-gam giấy?`,
+          plainText: (a, b) => `Buổi sáng lớp em thu gom được ${a} kg giấy vụn, buổi chiều thu gom nhiều hơn buổi sáng ${b} kg. Hỏi cả ngày thu gom được tất cả bao nhiêu ki-lô-gam giấy?`,
+          step1Label: 'Số ki-lô-gam giấy buổi chiều thu gom',
+          step2Label: 'Tổng số ki-lô-gam giấy cả ngày'
+        },
+        {
+          id: 5,
+          type: 'less_sum',
+          typeName: 'Ít hơn – Tìm tổng',
+          title: '5. Bóng rổ sân trường (Ít hơn – Tổng)',
+          label1: 'Thùng thứ nhất:',
+          label2: 'Thùng thứ hai:',
+          unit: 'quả bóng',
+          A: 36, B: 10, C: null,
+          buildText: (a, b) => `Thùng thứ nhất có <span class="num-hl-blue">${a}</span> quả bóng, thùng thứ hai có ít hơn thùng thứ nhất <span class="num-hl-orange">${b}</span> quả bóng. Hỏi cả hai thùng có tất cả bao nhiêu quả bóng?`,
+          plainText: (a, b) => `Thùng thứ nhất có ${a} quả bóng, thùng thứ hai có ít hơn thùng thứ nhất ${b} quả bóng. Hỏi cả hai thùng có tất cả bao nhiêu quả bóng?`,
+          step1Label: 'Số quả bóng ở thùng thứ hai',
+          step2Label: 'Tổng số quả bóng cả hai thùng'
+        },
+        {
+          id: 6,
+          type: 'less_sum',
+          typeName: 'Ít hơn – Tìm tổng',
+          title: '6. Làm thiệp 20/11 (Ít hơn – Tổng)',
+          label1: 'Nhóm Hoa Hồng:',
+          label2: 'Nhóm Hướng Dương:',
+          unit: 'tấm thiệp',
+          A: 42, B: 15, C: null,
+          buildText: (a, b) => `Nhóm Hoa Hồng làm được <span class="num-hl-blue">${a}</span> tấm thiệp, nhóm Hướng Dương làm ít hơn nhóm Hoa Hồng <span class="num-hl-orange">${b}</span> tấm thiệp. Hỏi cả hai nhóm làm được tất cả bao nhiêu tấm thiệp?`,
+          plainText: (a, b) => `Nhóm Hoa Hồng làm được ${a} tấm thiệp, nhóm Hướng Dương làm ít hơn nhóm Hoa Hồng ${b} tấm thiệp. Hỏi cả hai nhóm làm được tất cả bao nhiêu tấm thiệp?`,
+          step1Label: 'Số tấm thiệp nhóm Hướng Dương làm',
+          step2Label: 'Tổng số tấm thiệp cả hai nhóm'
+        },
+        {
+          id: 7,
+          type: 'unitary',
+          typeName: 'Bài toán liên quan đến rút về đơn vị',
+          title: '7. Chia bánh liên hoan (Rút về đơn vị)',
+          label1: '4 hộp bánh:',
+          label2: '7 hộp bánh:',
+          unit: 'chiếc bánh',
+          groupUnit: 'hộp',
+          A: 24, B: 4, C: 7,
+          buildText: (a, b, c) => `Có <span class="num-hl-blue">${a}</span> chiếc bánh xếp đều vào <span class="num-hl-blue">${b}</span> hộp. Hỏi <span class="num-hl-orange">${c}</span> hộp như thế có bao nhiêu chiếc bánh?`,
+          plainText: (a, b, c) => `Có ${a} chiếc bánh xếp đều vào ${b} hộp. Hỏi ${c} hộp như thế có bao nhiêu chiếc bánh?`,
+          step1Label: 'Số chiếc bánh trong 1 hộp',
+          step2Label: (c) => `Số chiếc bánh trong ${c} hộp`
+        },
+        {
+          id: 8,
+          type: 'unitary',
+          typeName: 'Bài toán liên quan đến rút về đơn vị',
+          title: '8. Xếp sách lên giá (Rút về đơn vị)',
+          label1: '5 ngăn sách:',
+          label2: '3 ngăn sách:',
+          unit: 'quyển sách',
+          groupUnit: 'ngăn',
+          A: 35, B: 5, C: 3,
+          buildText: (a, b, c) => `Có <span class="num-hl-blue">${a}</span> quyển sách xếp đều vào <span class="num-hl-blue">${b}</span> ngăn. Hỏi <span class="num-hl-orange">${c}</span> ngăn như thế có bao nhiêu quyển sách?`,
+          plainText: (a, b, c) => `Có ${a} quyển sách xếp đều vào ${b} ngăn. Hỏi ${c} ngăn như thế có bao nhiêu quyển sách?`,
+          step1Label: 'Số quyển sách trong 1 ngăn',
+          step2Label: (c) => `Số quyển sách trong ${c} ngăn`
+        },
+        {
+          id: 9,
+          type: 'unitary',
+          typeName: 'Bài toán liên quan đến rút về đơn vị',
+          title: '9. Trồng hoa theo hàng (Rút về đơn vị)',
+          label1: '6 bồn hoa:',
+          label2: '4 bồn hoa:',
+          unit: 'chậu hoa',
+          groupUnit: 'bồn hoa',
+          A: 48, B: 6, C: 4,
+          buildText: (a, b, c) => `Có <span class="num-hl-blue">${a}</span> chậu hoa đặt đều trên <span class="num-hl-blue">${b}</span> bồn hoa. Hỏi <span class="num-hl-orange">${c}</span> bồn hoa như thế có bao nhiêu chậu hoa?`,
+          plainText: (a, b, c) => `Có ${a} chậu hoa đặt đều trên ${b} bồn hoa. Hỏi ${c} bồn hoa như thế có bao nhiêu chậu hoa?`,
+          step1Label: 'Số chậu hoa trên 1 bồn hoa',
+          step2Label: (c) => `Số chậu hoa trên ${c} bồn hoa`
+        },
+        {
+          id: 10,
+          type: 'mult_diff',
+          typeName: 'Gấp một số lên nhiều lần – Tìm hiệu',
+          title: '10. Cửa hàng đồ dùng học tập (Gấp lần – Hiệu)',
+          label1: 'Bút chì màu:',
+          label2: 'Bút bi:',
+          unit: 'hộp',
+          A: 15, B: 4, C: null,
+          buildText: (a, b) => `Cửa hàng có <span class="num-hl-blue">${a}</span> hộp bút chì màu, số hộp bút bi gấp <span class="num-hl-orange">${b}</span> lần số hộp bút chì màu. Hỏi số hộp bút bi nhiều hơn số hộp bút chì màu bao nhiêu hộp?`,
+          plainText: (a, b) => `Cửa hàng có ${a} hộp bút chì màu, số hộp bút bi gấp ${b} lần số hộp bút chì màu. Hỏi số hộp bút bi nhiều hơn số hộp bút chì màu bao nhiêu hộp?`,
+          step1Label: 'Số hộp bút bi có trong cửa hàng',
+          step2Label: 'Số hộp bút bi nhiều hơn bút chì màu'
+        }
+      ];
+
+      /* ======================================================================
+         2. TRẠNG THÁI ỨNG DỤNG
+         ====================================================================== */
+      const state = {
+        mode: 'explore',     // 'explore' | 'practice' | 'challenge'
+        scenarioIdx: 0,
+        A: 8,
+        B: 3,
+        C: null,
+        row1: [],            // mảng các loại thanh: 'blue'
+        row2: [],            // mảng các loại thanh: 'orange' | 'plus' | 'minus'
+        history: [],         // để hỗ trợ nút Xóa bớt theo thứ tự
+        diagramCorrect: false,
+        showSolution: false,
+        showChallengeSol: false
+      };
+
+      /* ======================================================================
+         3. THAM CHIẾU DOM
+         ====================================================================== */
+      const els = {
+        modeBtns: document.querySelectorAll('.mode-btn'),
+        standardLeftArea: document.getElementById('standardLeftArea'),
+        challengeLeftArea: document.getElementById('challengeLeftArea'),
+        scenarioSelect: document.getElementById('scenarioSelect'),
+        toggleEditBtn: document.getElementById('toggleEditBtn'),
+        editBox: document.getElementById('editBox'),
+        editFieldsContainer: document.getElementById('editFieldsContainer'),
+        editError: document.getElementById('editError'),
+        cancelEditBtn: document.getElementById('cancelEditBtn'),
+        applyEditBtn: document.getElementById('applyEditBtn'),
+        problemTypeTag: document.getElementById('problemTypeTag'),
+        problemText: document.getElementById('problemText'),
+        exploreHintBox: document.getElementById('exploreHintBox'),
+        hintStep1Text: document.getElementById('hintStep1Text'),
+        hintStep2Row: document.getElementById('hintStep2Row'),
+        hintStep2Text: document.getElementById('hintStep2Text'),
+        toggleSolBtn: document.getElementById('toggleSolBtn'),
+        solutionBox: document.getElementById('solutionBox'),
+        practiceInputsArea: document.getElementById('practiceInputsArea'),
+        lblAnsStep1: document.getElementById('lblAnsStep1'),
+        lblAnsStep2: document.getElementById('lblAnsStep2'),
+        ansStep1: document.getElementById('ansStep1'),
+        ansStep2: document.getElementById('ansStep2'),
+        checkSolBtn: document.getElementById('checkSolBtn'),
+        showDetailSolBtn: document.getElementById('showDetailSolBtn'),
+        solFeedback: document.getElementById('solFeedback'),
+        solDetailCard: document.getElementById('solDetailCard'),
+
+        nextChallengeBtn: document.getElementById('nextChallengeBtn'),
+        challengeInput: document.getElementById('challengeInput'),
+        toggleChallengeSolBtn: document.getElementById('toggleChallengeSolBtn'),
+        challengeSuggestBox: document.getElementById('challengeSuggestBox'),
+
+        trayBar: document.getElementById('trayBar'),
+        trayTokens: document.querySelectorAll('.tray-token'),
+        undoBarBtn: document.getElementById('undoBarBtn'),
+        resetDiagramBtn: document.getElementById('resetDiagramBtn'),
+        boardInstruction: document.getElementById('boardInstruction'),
+
+        row1Zone: document.getElementById('row1Zone'),
+        row2Zone: document.getElementById('row2Zone'),
+        row1Label: document.getElementById('row1Label'),
+        row2Label: document.getElementById('row2Label'),
+        row1TopBrace: document.getElementById('row1TopBrace'),
+        row1BottomBrace: document.getElementById('row1BottomBrace'),
+        row2TopBrace: document.getElementById('row2TopBrace'),
+        row2BottomBrace: document.getElementById('row2BottomBrace'),
+        row1Ghost: document.getElementById('row1Ghost'),
+        row2Ghost: document.getElementById('row2Ghost'),
+        row1Bars: document.getElementById('row1Bars'),
+        row2Bars: document.getElementById('row2Bars'),
+        rightBraceCol: document.getElementById('rightBraceCol'),
+        rightBraceText: document.getElementById('rightBraceText'),
+
+        boardFooter: document.getElementById('boardFooter'),
+        diagramFeedback: document.getElementById('diagramFeedback'),
+        checkDiagramBtn: document.getElementById('checkDiagramBtn')
+      };
+
+      /* ======================================================================
+         4. TÍNH TOÁN TOÁN HỌC & CẤU HÌNH MỤC TIÊU TỪNG DẠNG BÀI
+         ====================================================================== */
+      function getCurrentScenario() {
+        return SCENARIOS[state.scenarioIdx];
+      }
+
+      function computeMath() {
+        const sc = getCurrentScenario();
+        const a = state.A, b = state.B, c = state.C;
+
+        if (sc.type === 'mult_sum') {
+          const s1 = a * b;
+          const s2 = a + s1;
+          return {
+            step1Val: s1,
+            step2Val: s2,
+            step1Calc: `${a} × ${b} = ${s1} (${sc.unit})`,
+            step2Calc: `${a} + ${s1} = ${s2} (${sc.unit})`,
+            step1Title: sc.step1Label,
+            step2Title: sc.step2Label,
+            targetRow1: ['blue'],
+            targetRow2: Array(b).fill('orange')
+          };
+        }
+
+        if (sc.type === 'mult_diff') {
+          const s1 = a * b;
+          const s2 = s1 - a;
+          return {
+            step1Val: s1,
+            step2Val: s2,
+            step1Calc: `${a} × ${b} = ${s1} (${sc.unit})`,
+            step2Calc: `${s1} − ${a} = ${s2} (${sc.unit})`,
+            step1Title: sc.step1Label,
+            step2Title: sc.step2Label,
+            targetRow1: ['blue'],
+            targetRow2: Array(b).fill('orange')
+          };
+        }
+
+        if (sc.type === 'more_sum') {
+          const s1 = a + b;
+          const s2 = a + s1;
+          return {
+            step1Val: s1,
+            step2Val: s2,
+            step1Calc: `${a} + ${b} = ${s1} (${sc.unit})`,
+            step2Calc: `${a} + ${s1} = ${s2} (${sc.unit})`,
+            step1Title: sc.step1Label,
+            step2Title: sc.step2Label,
+            targetRow1: ['blue'],
+            targetRow2: ['orange', 'plus']
+          };
+        }
+
+        if (sc.type === 'less_sum') {
+          const s1 = a - b;
+          const s2 = a + s1;
+          return {
+            step1Val: s1,
+            step2Val: s2,
+            step1Calc: `${a} − ${b} = ${s1} (${sc.unit})`,
+            step2Calc: `${a} + ${s1} = ${s2} (${sc.unit})`,
+            step1Title: sc.step1Label,
+            step2Title: sc.step2Label,
+            targetRow1: ['blue'],
+            targetRow2: ['orange', 'minus']
+          };
+        }
+
+        // unitary (Rút về đơn vị)
+        const s1 = a / b;
+        const s2 = s1 * c;
+        return {
+          step1Val: s1,
+          step2Val: s2,
+          step1Calc: `${a} : ${b} = ${s1} (${sc.unit})`,
+          step2Calc: `${s1} × ${c} = ${s2} (${sc.unit})`,
+          step1Title: sc.step1Label,
+          step2Title: sc.step2Label(c),
+          targetRow1: Array(b).fill('blue'),
+          targetRow2: Array(c).fill('orange')
+        };
+      }
+
+      // Tính chiều rộng chuẩn (px) cho từng loại thanh để vừa vặn khung sơ đồ
+      function getUnitWidths() {
+        const sc = getCurrentScenario();
+        const maxTrack = Math.max(260, (els.row1Zone.clientWidth || 560) - 185);
+
+        if (sc.type === 'unitary') {
+          const maxUnits = Math.max(state.B, state.C, state.row1.length, state.row2.length, 4);
+          const u = Math.min(76, Math.floor((maxTrack - maxUnits * 4) / maxUnits));
+          return { blue: u, orange: u, plus: u, minus: u };
+        }
+        if (sc.type === 'mult_sum' || sc.type === 'mult_diff') {
+          const maxUnits = Math.max(state.B, state.row2.length, 3);
+          const u = Math.min(96, Math.floor((maxTrack - maxUnits * 4) / maxUnits));
+          return { blue: u, orange: u, plus: u, minus: u };
+        }
+        if (sc.type === 'more_sum') {
+          const base = Math.min(200, Math.floor(maxTrack * 0.56));
+          const extra = Math.min(120, Math.max(76, Math.floor(maxTrack * 0.30)));
+          return { blue: base, orange: base, plus: extra, minus: extra };
+        }
+        // less_sum
+        const base = Math.min(260, Math.floor(maxTrack * 0.78));
+        const minusW = Math.min(100, Math.max(70, Math.floor(base * 0.34)));
+        const shortOrange = base - minusW;
+        return { blue: base, orange: shortOrange, plus: minusW, minus: minusW };
+      }
+
+      /* ======================================================================
+         5. VẼ NGOẶC NHỌN SVG NGANG (CHUẨN SÁCH GIÁO KHOA)
+         ====================================================================== */
+      function createHorizontalBraceSVG(width, color, direction) {
+        // direction: 'up' (nhọn hướng lên trên) | 'down' (nhọn hướng xuống dưới)
+        const w = Math.max(44, width);
+        const h = 16;
+        const mid = w / 2;
+        const path = direction === 'up'
+          ? `M 3 ${h - 2} C 3 7, ${mid - 8} 10, ${mid} 2 C ${mid + 8} 10, ${w - 3} 7, ${w - 3} ${h - 2}`
+          : `M 3 2 C 3 ${h - 7}, ${mid - 8} ${h - 10}, ${mid} ${h - 2} C ${mid + 8} ${h - 10}, ${w - 3} ${h - 7}, ${w - 3} 2`;
+
+        return `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" style="display:block; overflow:visible;">
+          <path d="${path}" fill="none" stroke="${color}" stroke-width="2.8" stroke-linecap="round"/>
+        </svg>`;
+      }
+
+      /* ======================================================================
+         6. TẢI TÌNH HUỐNG & CHUYỂN CHẾ ĐỘ
+         ====================================================================== */
+      function loadScenario(idx, autoFillForChallenge = false) {
+        state.scenarioIdx = idx;
+        const sc = getCurrentScenario();
+        state.A = sc.A;
+        state.B = sc.B;
+        state.C = sc.C;
+        state.row1 = [];
+        state.row2 = [];
+        state.history = [];
+        state.diagramCorrect = false;
+        state.showSolution = false;
+        state.showChallengeSol = false;
+
+        els.scenarioSelect.value = String(idx);
+        els.editBox.classList.add('hidden');
+        els.ansStep1.value = '';
+        els.ansStep2.value = '';
+        els.solFeedback.classList.add('hidden');
+        els.challengeInput.value = '';
+
+        if (autoFillForChallenge || state.mode === 'challenge') {
+          const m = computeMath();
+          state.row1 = [...m.targetRow1];
+          state.row2 = [...m.targetRow2];
+          state.diagramCorrect = true;
+        }
+
+        setDiagramFeedback('Hãy ghép các thanh đoạn thẳng vào Hàng 1 và Hàng 2 theo đúng đề bài rồi bấm Kiểm tra sơ đồ!', '');
+        renderAll();
+      }
+
+      function switchMode(newMode) {
+        state.mode = newMode;
+        els.modeBtns.forEach(b => b.classList.toggle('active', b.dataset.mode === newMode));
+
+        const isExplore = newMode === 'explore';
+        const isPractice = newMode === 'practice';
+        const isChallenge = newMode === 'challenge';
+
+        els.standardLeftArea.classList.toggle('hidden', isChallenge);
+        els.challengeLeftArea.classList.toggle('hidden', !isChallenge);
+        els.exploreHintBox.classList.toggle('hidden', !isExplore);
+        els.trayBar.classList.toggle('hidden', isChallenge);
+        els.boardFooter.classList.toggle('hidden', isChallenge);
+
+        if (isChallenge) {
+          const m = computeMath();
+          state.row1 = [...m.targetRow1];
+          state.row2 = [...m.targetRow2];
+          state.diagramCorrect = true;
+          state.showChallengeSol = false;
+          els.boardInstruction.textContent = 'Quan sát sơ đồ hoàn chỉnh dưới đây để tự sáng tác đề toán có lời văn!';
+        } else {
+          state.row1 = [];
+          state.row2 = [];
+          state.history = [];
+          state.diagramCorrect = false;
+          state.showSolution = false;
+          els.ansStep1.value = '';
+          els.ansStep2.value = '';
+          els.solFeedback.classList.add('hidden');
+          els.boardInstruction.textContent = 'Kéo thả thanh từ khay vào Hàng 1 / Hàng 2 (hoặc nhấp nhanh thanh trên khay) • Nhấp thanh đã ghép để xóa';
+          setDiagramFeedback('Hãy ghép các thanh đoạn thẳng vào Hàng 1 và Hàng 2 theo đúng đề bài rồi bấm Kiểm tra sơ đồ!', '');
+        }
+
+        renderAll();
+      }
+
+      /* ======================================================================
+         7. KẾT XUẤT GIAO DIỆN (RENDER)
+         ====================================================================== */
+      function renderAll() {
+        renderLeftColumn();
+        renderDiagram();
+      }
+
+      function renderLeftColumn() {
+        const sc = getCurrentScenario();
+        const m = computeMath();
+
+        els.problemTypeTag.textContent = sc.typeName;
+        els.problemText.innerHTML = sc.buildText(state.A, state.B, state.C);
+
+        // Gợi ý ở chế độ Khám phá
+        if (state.mode === 'explore') {
+          els.hintStep1Text.textContent = `Tìm đại lượng trung gian trước: ${m.step1Title} là bao nhiêu?`;
+          els.hintStep2Text.textContent = `Sau khi biết Bước 1, ta tìm tiếp: ${m.step2Title}.`;
+          els.hintStep2Row.classList.toggle('hidden', !state.diagramCorrect);
+          els.toggleSolBtn.textContent = state.showSolution ? 'Ẩn 2 bước giải' : 'Xem 2 bước giải';
+        } else if (state.mode === 'practice') {
+          els.toggleSolBtn.textContent = state.showSolution ? 'Ẩn khung kiểm tra 2 bước giải' : 'Kiểm tra 2 bước giải';
+        }
+
+        // Khung lời giải & kiểm tra
+        els.solutionBox.classList.toggle('hidden', !state.showSolution);
+        els.practiceInputsArea.classList.toggle('hidden', state.mode !== 'practice');
+        els.lblAnsStep1.textContent = `Bước 1 (${m.step1Title}):`;
+        els.lblAnsStep2.textContent = `Bước 2 (${m.step2Title}):`;
+
+        const detailHtml = `
+          <div style="font-weight:800; color:#166534; margin-bottom:6px; text-align:center;">BÀI GIẢI</div>
+          <div class="sol-line">${m.step1Title} là:</div>
+          <div class="sol-calc">${m.step1Calc}</div>
+          <div class="sol-line">${m.step2Title} là:</div>
+          <div class="sol-calc">${m.step2Calc}</div>
+          <div class="sol-ans">Đáp số: ${m.step2Val} ${sc.unit}.</div>
+        `;
+        els.solDetailCard.innerHTML = detailHtml;
+
+        if (state.mode === 'explore') {
+          els.solDetailCard.classList.remove('hidden');
+        }
+
+        // Chế độ Thử thách
+        els.toggleChallengeSolBtn.textContent = state.showChallengeSol
+          ? 'Ẩn đề toán gợi ý & 2 bước giải'
+          : 'Xem đề toán gợi ý & 2 bước giải';
+        els.challengeSuggestBox.classList.toggle('hidden', !state.showChallengeSol);
+        if (state.showChallengeSol) {
+          els.challengeSuggestBox.innerHTML = `
+            <div style="font-weight:800; color:#5b21b6; margin-bottom:4px;">Đề toán gợi ý:</div>
+            <div style="margin-bottom:8px; font-weight:600;">${sc.plainText(state.A, state.B, state.C)}</div>
+            ${detailHtml}
+          `;
+        }
+      }
+
+      function renderDiagram() {
+        const sc = getCurrentScenario();
+        const m = computeMath();
+        const widths = getUnitWidths();
+
+        // Cập nhật nhãn 2 hàng (tự động cập nhật số lượng cho bài rút về đơn vị)
+        if (sc.type === 'unitary') {
+          els.row1Label.textContent = `${state.B} ${sc.groupUnit}:`;
+          els.row2Label.textContent = `${state.C} ${sc.groupUnit}:`;
+        } else {
+          els.row1Label.textContent = sc.label1;
+          els.row2Label.textContent = sc.label2;
+        }
+
+        // 1. Vẽ khung sơ đồ mờ (chỉ hiện ở chế độ Khám phá)
+        els.row1Ghost.innerHTML = '';
+        els.row2Ghost.innerHTML = '';
+        if (state.mode === 'explore') {
+          m.targetRow1.forEach((t, idx) => {
+            const g = document.createElement('div');
+            g.className = 'ghost-bar g-blue';
+            g.style.width = `${widths[t]}px`;
+            g.textContent = sc.type === 'unitary' ? `Phần ${idx + 1}` : 'Thanh xanh';
+            els.row1Ghost.appendChild(g);
+          });
+          m.targetRow2.forEach((t) => {
+            const g = document.createElement('div');
+            g.className = 'ghost-bar g-orange';
+            g.style.width = `${widths[t]}px`;
+            g.textContent = t === 'plus' ? '+ Thêm' : (t === 'minus' ? '− Bớt' : 'Thanh cam');
+            els.row2Ghost.appendChild(g);
+          });
+        }
+
+        // 2. Vẽ thanh thực tế Hàng 1
+        els.row1Bars.innerHTML = '';
+        if (state.row1.length === 0 && state.mode !== 'explore') {
+          els.row1Bars.innerHTML = '<span class="empty-row-hint">Thả thanh xanh dương vào đây...</span>';
+        } else {
+          state.row1.forEach((t, idx) => {
+            const bar = document.createElement('div');
+            bar.className = 'seg-bar seg-blue';
+            bar.style.width = `${widths[t]}px`;
+            bar.textContent = sc.type === 'unitary' ? (idx === 0 ? '? B1' : '') : `${state.A}`;
+            if (state.mode !== 'challenge') {
+              bar.title = 'Nhấp để xóa thanh này';
+              bar.addEventListener('click', () => removeBar(1, idx));
+            }
+            els.row1Bars.appendChild(bar);
+          });
+        }
+
+        // 3. Vẽ thanh thực tế Hàng 2
+        els.row2Bars.innerHTML = '';
+        if (state.row2.length === 0 && state.mode !== 'explore') {
+          els.row2Bars.innerHTML = '<span class="empty-row-hint">Thả thanh cam vào đây...</span>';
+        } else {
+          state.row2.forEach((t, idx) => {
+            const bar = document.createElement('div');
+            bar.className = `seg-bar seg-${t}`;
+            bar.style.width = `${widths[t]}px`;
+            if (t === 'plus') bar.textContent = `+ ${state.B}`;
+            else if (t === 'minus') bar.textContent = `− ${state.B}`;
+            else if (sc.type === 'more_sum') bar.textContent = `${state.A}`;
+            else if (sc.type === 'less_sum') bar.textContent = `?`;
+            else if (sc.type === 'unitary') bar.textContent = ``;
+            else bar.textContent = `${state.A}`;
+
+            if (state.mode !== 'challenge') {
+              bar.title = 'Nhấp để xóa thanh này';
+              bar.addEventListener('click', () => removeBar(2, idx));
+            }
+            els.row2Bars.appendChild(bar);
+          });
+        }
+
+        // 4. Vẽ ngoặc nhọn SVG tự động
+        renderBraces(sc, widths);
+      }
+
+      function renderBraces(sc, widths) {
+        els.row1TopBrace.innerHTML = '';
+        els.row1BottomBrace.innerHTML = '';
+        els.row2TopBrace.innerHTML = '';
+        els.row2BottomBrace.innerHTML = '';
+        els.rightBraceCol.classList.add('hidden');
+
+        const r1Width = state.row1.reduce((s, t) => s + widths[t] + 2, 0) - 2;
+        const r2Width = state.row2.reduce((s, t) => s + widths[t] + 2, 0) - 2;
+
+        // Ngoặc trên Hàng 1 (hiển thị giá trị A)
+        if (state.row1.length > 0) {
+          const label1 = sc.type === 'unitary'
+            ? `${state.A} ${sc.unit}`
+            : `${state.A} ${sc.unit}`;
+          els.row1TopBrace.innerHTML = `
+            <div class="brace-inner" style="width:${Math.max(r1Width, 60)}px;">
+              <div class="brace-label lbl-blue">${label1}</div>
+              ${createHorizontalBraceSVG(r1Width, '#2563eb', 'up')}
+            </div>
+          `;
+        }
+
+        // Ngoặc dưới Hàng 1 cho bài Rút về đơn vị (Bước 1: Tìm 1 phần)
+        if (sc.type === 'unitary' && state.row1.length > 0) {
+          const w1 = widths.blue;
+          els.row1BottomBrace.style.height = '34px';
+          els.row1BottomBrace.innerHTML = `
+            <div class="brace-inner" style="width:${w1}px;">
+              ${createHorizontalBraceSVG(w1, '#ea580c', 'down')}
+              <div class="brace-label lbl-orange" style="font-size:15px;">? Bước 1 (1 ${sc.groupUnit})</div>
+            </div>
+          `;
+        } else {
+          els.row1BottomBrace.style.height = '10px';
+        }
+
+        // Ngoặc dưới Hàng 2
+        if (state.row2.length > 0) {
+          if (sc.type === 'unitary') {
+            els.row2BottomBrace.innerHTML = `
+              <div class="brace-inner" style="width:${Math.max(r2Width, 60)}px;">
+                ${createHorizontalBraceSVG(r2Width, '#dc2626', 'down')}
+                <div class="brace-label lbl-red">? Bước 2: Tìm ${state.C} ${sc.groupUnit}</div>
+              </div>
+            `;
+          } else if (sc.type === 'less_sum') {
+            // Ngoặc bước 1 chỉ bao phần thanh cam thực tế (không bao phần nét đứt)
+            const orangeOnlyW = state.row2
+              .filter(t => t === 'orange')
+              .reduce((s, t) => s + widths[t] + 2, 0) - 2;
+            if (orangeOnlyW > 0) {
+              els.row2BottomBrace.innerHTML = `
+                <div class="brace-inner" style="width:${Math.max(orangeOnlyW, 60)}px;">
+                  ${createHorizontalBraceSVG(orangeOnlyW, '#ea580c', 'down')}
+                  <div class="brace-label lbl-orange">? Bước 1</div>
+                </div>
+              `;
+            }
+          } else if (sc.type === 'mult_diff') {
+            // Bước 1 là toàn bộ hàng 2; Bước 2 là phần hơn ở trên
+            els.row2BottomBrace.innerHTML = `
+              <div class="brace-inner" style="width:${Math.max(r2Width, 60)}px;">
+                ${createHorizontalBraceSVG(r2Width, '#ea580c', 'down')}
+                <div class="brace-label lbl-orange">? Bước 1: Tìm ${sc.label2.replace(':', '')}</div>
+              </div>
+            `;
+            if (state.row2.length > 1) {
+              const diffW = r2Width - widths.orange - 2;
+              els.row2TopBrace.style.height = '34px';
+              els.row2TopBrace.innerHTML = `
+                <div class="brace-inner" style="margin-left:${widths.orange + 2}px; width:${Math.max(diffW, 60)}px;">
+                  <div class="brace-label lbl-red" style="font-size:15px;">? Bước 2: Nhiều hơn bao nhiêu?</div>
+                  ${createHorizontalBraceSVG(diffW, '#dc2626', 'up')}
+                </div>
+              `;
+            }
+          } else {
+            // mult_sum hoặc more_sum
+            els.row2BottomBrace.innerHTML = `
+              <div class="brace-inner" style="width:${Math.max(r2Width, 60)}px;">
+                ${createHorizontalBraceSVG(r2Width, '#ea580c', 'down')}
+                <div class="brace-label lbl-orange">? Bước 1: Tìm đại lượng trung gian</div>
+              </div>
+            `;
+          }
+        }
+
+        // Ngoặc dọc bên phải cho Bước 2 (các bài Tìm tổng cả hai)
+        const isSumType = sc.type === 'mult_sum' || sc.type === 'more_sum' || sc.type === 'less_sum';
+        if (isSumType && (state.row1.length > 0 || state.row2.length > 0)) {
+          els.rightBraceCol.classList.remove('hidden');
+          els.rightBraceText.innerHTML = `? Bước 2:<br>Tổng cả hai<br>(${sc.unit})`;
+        }
+      }
+
+      /* ======================================================================
+         8. THAO TÁC THÊM / XÓA THANH & KÉO THẢ POINTER EVENTS
+         ====================================================================== */
+      function addBar(targetRow, tokenType) {
+        if (state.mode === 'challenge') return;
+        const arr = targetRow === 1 ? state.row1 : state.row2;
+        if (arr.length >= 8) {
+          setDiagramFeedback('Hàng này đã có tối đa 8 thanh rồi, con hãy kiểm tra lại nhé!', 'warn');
+          return;
+        }
+        arr.push(tokenType);
+        state.history.push(targetRow);
+        state.diagramCorrect = false;
+        renderAll();
+      }
+
+      function removeBar(targetRow, index) {
+        if (state.mode === 'challenge') return;
+        const arr = targetRow === 1 ? state.row1 : state.row2;
+        if (index >= 0 && index < arr.length) {
+          arr.splice(index, 1);
+          state.diagramCorrect = false;
+          renderAll();
+        }
+      }
+
+      function undoLastBar() {
+        if (state.mode === 'challenge') return;
+        if (state.history.length > 0) {
+          const lastRow = state.history.pop();
+          const arr = lastRow === 1 ? state.row1 : state.row2;
+          if (arr.length > 0) arr.pop();
+        } else if (state.row2.length > 0) {
+          state.row2.pop();
+        } else if (state.row1.length > 0) {
+          state.row1.pop();
+        }
+        state.diagramCorrect = false;
+        renderAll();
+      }
+
+      function setDiagramFeedback(msg, statusClass) {
+        els.diagramFeedback.textContent = msg;
+        els.diagramFeedback.className = 'feedback-pill' + (statusClass ? ' ' + statusClass : '');
+      }
+
+      // Kiểm tra sơ đồ theo đúng dạng toán
+      function checkDiagram() {
+        const m = computeMath();
+        const r1Ok = state.row1.length === m.targetRow1.length && state.row1.every((t, i) => t === m.targetRow1[i]);
+        const r2Ok = state.row2.length === m.targetRow2.length && state.row2.every((t, i) => t === m.targetRow2[i]);
+
+        if (r1Ok && r2Ok) {
+          state.diagramCorrect = true;
+          setDiagramFeedback('Chính xác tuyệt đối! Sơ đồ đã biểu diễn đúng cả Hàng 1 và Hàng 2. Con hãy thực hiện tiếp 2 bước tính nhé!', 'ok');
+          renderLeftColumn();
+          return;
+        }
+
+        state.diagramCorrect = false;
+        if (!r1Ok) {
+          if (state.row1.length < m.targetRow1.length) {
+            setDiagramFeedback(`Hàng 1 còn thiếu thanh xanh dương! Cần ghép đủ ${m.targetRow1.length} thanh xanh dương ở Hàng 1.`, 'warn');
+          } else if (state.row1.length > m.targetRow1.length) {
+            setDiagramFeedback(`Hàng 1 đang thừa thanh! Chỉ cần ${m.targetRow1.length} thanh xanh dương ở Hàng 1 thôi nhé.`, 'warn');
+          } else {
+            setDiagramFeedback('Hàng 1 cần dùng thanh màu xanh dương con nhé!', 'warn');
+          }
+          return;
+        }
+
+        // Hàng 1 đã đúng, kiểm tra Hàng 2
+        if (state.row2.length < m.targetRow2.length) {
+          setDiagramFeedback(`Hàng 1 đúng rồi! Nhưng Hàng 2 còn thiếu thanh (cần ${m.targetRow2.length} thanh ghép nối tiếp).`, 'warn');
+        } else if (state.row2.length > m.targetRow2.length) {
+          setDiagramFeedback(`Hàng 1 đúng rồi! Nhưng Hàng 2 đang bị thừa thanh (chỉ cần ${m.targetRow2.length} thanh).`, 'warn');
+        } else {
+          setDiagramFeedback('Số lượng thanh ở Hàng 2 đã đủ nhưng có thanh chưa đúng loại (chú ý chọn đúng Thanh cam, Phần thêm + hoặc Phần bớt −).', 'err');
+        }
+      }
+
+      // Kéo thả mượt mà bằng Pointer Events (chuột + cảm ứng)
+      let drag = null;
+      els.trayTokens.forEach(tok => {
+        tok.addEventListener('pointerdown', (e) => {
+          if (state.mode === 'challenge') return;
+          e.preventDefault();
+          const tokenType = tok.dataset.token;
+          drag = {
+            pointerId: e.pointerId,
+            tokenType,
+            label: tok.textContent,
+            className: tok.className,
+            startX: e.clientX,
+            startY: e.clientY,
+            moved: false,
+            ghost: null
+          };
+          window.addEventListener('pointermove', onDragMove, { passive: false });
+          window.addEventListener('pointerup', onDragUp);
+          window.addEventListener('pointercancel', onDragCancel);
+        });
+      });
+
+      function onDragMove(e) {
+        if (!drag || e.pointerId !== drag.pointerId) return;
+        e.preventDefault();
+        if (!drag.moved && Math.hypot(e.clientX - drag.startX, e.clientY - drag.startY) > 6) {
+          drag.moved = true;
+          const g = document.createElement('div');
+          g.className = `drag-ghost ${drag.className.replace('tray-token', '')}`;
+          g.textContent = drag.label;
+          document.body.appendChild(g);
+          drag.ghost = g;
+        }
+        if (drag.moved && drag.ghost) {
+          drag.ghost.style.left = `${e.clientX}px`;
+          drag.ghost.style.top = `${e.clientY}px`;
+          highlightDropZone(e.clientX, e.clientY);
+        }
+      }
+
+      function detectRowZone(x, y) {
+        const r1 = els.row1Zone.getBoundingClientRect();
+        if (x >= r1.left && x <= r1.right && y >= r1.top && y <= r1.bottom) return 1;
+        const r2 = els.row2Zone.getBoundingClientRect();
+        if (x >= r2.left && x <= r2.right && y >= r2.top && y <= r2.bottom) return 2;
+        return 0;
+      }
+
+      function highlightDropZone(x, y) {
+        const z = detectRowZone(x, y);
+        els.row1Zone.classList.toggle('drop-active', z === 1);
+        els.row2Zone.classList.toggle('drop-active', z === 2);
+      }
+
+      function cleanupDrag() {
+        window.removeEventListener('pointermove', onDragMove);
+        window.removeEventListener('pointerup', onDragUp);
+        window.removeEventListener('pointercancel', onDragCancel);
+        els.row1Zone.classList.remove('drop-active');
+        els.row2Zone.classList.remove('drop-active');
+        if (drag && drag.ghost) drag.ghost.remove();
+        drag = null;
+      }
+
+      function onDragUp(e) {
+        if (!drag || e.pointerId !== drag.pointerId) return;
+        const session = drag;
+        const z = session.moved ? detectRowZone(e.clientX, e.clientY) : 0;
+        cleanupDrag();
+
+        if (!session.moved) {
+          // Nhấp nhanh: thanh xanh tự vào Hàng 1, các thanh cam tự vào Hàng 2
+          const autoRow = session.tokenType === 'blue' ? 1 : 2;
+          addBar(autoRow, session.tokenType);
+          return;
+        }
+        if (z === 1 || z === 2) {
+          addBar(z, session.tokenType);
+        }
+      }
+
+      function onDragCancel() {
+        cleanupDrag();
+      }
+
+      /* ======================================================================
+         9. SỬA SỐ LIỆU TRỰC TIẾP & KIỂM TRA 2 BƯỚC GIẢI
+         ====================================================================== */
+      function openEditBox() {
+        const sc = getCurrentScenario();
+        els.editError.classList.add('hidden');
+        let html = `
+          <div class="edit-field">
+            <label for="inpEditA">Số A:</label>
+            <input type="number" id="inpEditA" value="${state.A}" min="2" max="500" />
+          </div>
+          <div class="edit-field">
+            <label for="inpEditB">${sc.type === 'unitary' ? 'Số phần B (2–8):' : (sc.type.startsWith('mult') ? 'Gấp B lần (2–6):' : 'Số B:')}</label>
+            <input type="number" id="inpEditB" value="${state.B}" min="1" max="500" />
+          </div>
+        `;
+        if (sc.type === 'unitary') {
+          html += `
+            <div class="edit-field">
+              <label for="inpEditC">Hỏi C phần (2–8):</label>
+              <input type="number" id="inpEditC" value="${state.C}" min="2" max="8" />
+            </div>
+          `;
+        }
+        els.editFieldsContainer.innerHTML = html;
+        els.editBox.classList.remove('hidden');
+      }
+
+      function applyEditNumbers() {
+        const sc = getCurrentScenario();
+        const a = parseInt(document.getElementById('inpEditA').value, 10);
+        const b = parseInt(document.getElementById('inpEditB').value, 10);
+        const cEl = document.getElementById('inpEditC');
+        const c = cEl ? parseInt(cEl.value, 10) : null;
+
+        const showErr = (msg) => {
+          els.editError.textContent = msg;
+          els.editError.classList.remove('hidden');
+        };
+
+        if (isNaN(a) || isNaN(b) || a <= 0 || b <= 0 || a > 1000 || b > 1000) {
+          return showErr('Vui lòng nhập các số nguyên dương trong phạm vi 1 000.');
+        }
+
+        if (sc.type === 'mult_sum' || sc.type === 'mult_diff') {
+          if (b < 2 || b > 6) return showErr('Để sơ đồ hiển thị đẹp trên màn hình, số lần gấp B nên từ 2 đến 6.');
+          if (a * b + a > 1000) return showErr('Tổng kết quả vượt quá phạm vi 1 000 của Toán lớp 3.');
+        } else if (sc.type === 'more_sum') {
+          if (a + a + b > 1000) return showErr('Tổng kết quả vượt quá phạm vi 1 000 của Toán lớp 3.');
+        } else if (sc.type === 'less_sum') {
+          if (a <= b) return showErr('Với dạng Ít hơn, số A phải lớn hơn số B (A > B).');
+          if (a + (a - b) > 1000) return showErr('Tổng kết quả vượt quá phạm vi 1 000 của Toán lớp 3.');
+        } else if (sc.type === 'unitary') {
+          if (isNaN(c) || b < 2 || b > 8 || c < 2 || c > 8) {
+            return showErr('Số phần B và C nên nằm trong khoảng từ 2 đến 8 để sơ đồ rõ nét.');
+          }
+          if (a % b !== 0) {
+            return showErr(`Số A (${a}) phải chia hết cho B (${b}) trong bài toán rút về đơn vị!`);
+          }
+          if ((a / b) * c > 1000) return showErr('Kết quả Bước 2 vượt quá phạm vi 1 000.');
+        }
+
+        state.A = a;
+        state.B = b;
+        state.C = c;
+        state.row1 = [];
+        state.row2 = [];
+        state.history = [];
+        state.diagramCorrect = false;
+        els.editBox.classList.add('hidden');
+        els.ansStep1.value = '';
+        els.ansStep2.value = '';
+        els.solFeedback.classList.add('hidden');
+        setDiagramFeedback('Đã cập nhật số liệu mới! Hãy ghép lại sơ đồ và giải bài toán nhé.', '');
+        renderAll();
+      }
+
+      function checkPracticeSolution() {
+        const m = computeMath();
+        const u1 = parseInt(els.ansStep1.value, 10);
+        const u2 = parseInt(els.ansStep2.value, 10);
+
+        els.solFeedback.classList.remove('hidden');
+        if (isNaN(u1) || isNaN(u2)) {
+          els.solFeedback.className = 'feedback-pill warn';
+          els.solFeedback.textContent = 'Con hãy nhập đầy đủ đáp số cho cả Bước 1 và Bước 2 nhé!';
+          return;
+        }
+        if (u1 === m.step1Val && u2 === m.step2Val) {
+          els.solFeedback.className = 'feedback-pill ok';
+          els.solFeedback.textContent = `Xuất sắc! Cả Bước 1 (${m.step1Val}) và Bước 2 (${m.step2Val}) đều hoàn toàn chính xác!`;
+          els.solDetailCard.classList.remove('hidden');
+        } else if (u1 === m.step1Val && u2 !== m.step2Val) {
+          els.solFeedback.className = 'feedback-pill warn';
+          els.solFeedback.textContent = `Con tính đúng Bước 1 (${m.step1Val}) rồi! Hãy kiểm tra lại phép tính ở Bước 2 nhé.`;
+        } else {
+          els.solFeedback.className = 'feedback-pill err';
+          els.solFeedback.textContent = 'Bước 1 chưa đúng. Con hãy nhìn lại ngoặc nhọn Bước 1 trên sơ đồ hoặc bấm "Hiện lời giải" để xem hướng dẫn!';
+        }
+      }
+
+      /* ======================================================================
+         10. KHỞI TẠO & GẮN SỰ KIỆN
+         ====================================================================== */
+      function init() {
+        // Đổ 10 tình huống vào dropdown
+        SCENARIOS.forEach((sc, idx) => {
+          const opt = document.createElement('option');
+          opt.value = String(idx);
+          opt.textContent = sc.title;
+          els.scenarioSelect.appendChild(opt);
+        });
+
+        els.modeBtns.forEach(btn => btn.addEventListener('click', () => switchMode(btn.dataset.mode)));
+        els.scenarioSelect.addEventListener('change', (e) => loadScenario(parseInt(e.target.value, 10)));
+        els.toggleEditBtn.addEventListener('click', () => {
+          if (els.editBox.classList.contains('hidden')) openEditBox();
+          else els.editBox.classList.add('hidden');
+        });
+        els.cancelEditBtn.addEventListener('click', () => els.editBox.classList.add('hidden'));
+        els.applyEditBtn.addEventListener('click', applyEditNumbers);
+
+        els.toggleSolBtn.addEventListener('click', () => {
+          state.showSolution = !state.showSolution;
+          if (state.mode === 'practice') {
+            els.solDetailCard.classList.add('hidden');
+          }
+          renderLeftColumn();
+        });
+
+        els.checkSolBtn.addEventListener('click', checkPracticeSolution);
+        els.showDetailSolBtn.addEventListener('click', () => {
+          els.solDetailCard.classList.toggle('hidden');
+        });
+
+        els.undoBarBtn.addEventListener('click', undoLastBar);
+        els.resetDiagramBtn.addEventListener('click', () => {
+          state.row1 = [];
+          state.row2 = [];
+          state.history = [];
+          state.diagramCorrect = false;
+          setDiagramFeedback('Đã xóa sơ đồ. Con hãy kéo thả các thanh đoạn thẳng lại từ đầu nhé!', '');
+          renderAll();
+        });
+        els.checkDiagramBtn.addEventListener('click', checkDiagram);
+
+        els.nextChallengeBtn.addEventListener('click', () => {
+          const nextIdx = (state.scenarioIdx + 1) % SCENARIOS.length;
+          loadScenario(nextIdx, true);
+        });
+        els.toggleChallengeSolBtn.addEventListener('click', () => {
+          state.showChallengeSol = !state.showChallengeSol;
+          renderLeftColumn();
+        });
+
+        window.addEventListener('resize', () => renderDiagram());
+
+        loadScenario(0);
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>

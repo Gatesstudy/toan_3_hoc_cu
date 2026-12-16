@@ -1,0 +1,1703 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hộp bóng xác suất và Bảng kiểm đếm động – Toán lớp 3</title>
+  <style>
+    /* ==========================================================================
+       1. BIẾN THIẾT KẾ CHUẨN SƯ PHẠM TIỂU HỌC (100% NGOẠI TUYẾN - MÀN HÌNH 16:9)
+       ========================================================================== */
+    :root {
+      --bg-cream: #faf7f0;
+      --bg-cream-deep: #f2ece0;
+      --surface: #ffffff;
+      --border-blue: #93c5fd;
+      --border-purple: #c4b5fd;
+      --border-soft: #d8dee9;
+      --text-main: #1e293b;
+      --text-muted: #475569;
+
+      /* Ba màu bóng tương phản cao */
+      --ball-blue: #2563eb;
+      --ball-blue-soft: #eff6ff;
+      --ball-blue-border: #93c5fd;
+
+      --ball-red: #dc2626;
+      --ball-red-soft: #fef2f2;
+      --ball-red-border: #fca5a5;
+
+      --ball-yellow: #eab308;
+      --ball-yellow-text: #a16207;
+      --ball-yellow-soft: #fefce8;
+      --ball-yellow-border: #fde047;
+
+      --purple: #6d28d9;
+      --purple-dark: #5b21b6;
+      --purple-soft: #f5f3ff;
+
+      --teal: #0d9488;
+      --teal-dark: #0f766e;
+      --teal-soft: #f0fdfa;
+      --teal-border: #5eead4;
+
+      --green: #16a34a;
+      --green-dark: #15803d;
+      --green-soft: #f0fdf4;
+      --green-border: #86efac;
+
+      --orange: #ea580c;
+      --orange-dark: #c2410c;
+      --orange-soft: #fff7ed;
+      --orange-border: #fdba74;
+
+      --font-main: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 18px;
+      --shadow-sm: 0 2px 8px rgba(30, 41, 59, 0.06);
+      --shadow-md: 0 6px 18px rgba(30, 41, 59, 0.09);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      font-family: var(--font-main);
+      font-size: 18px;
+      line-height: 1.35;
+      color: var(--text-main);
+      background: var(--bg-cream);
+      overflow: hidden;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* ==========================================================================
+       2. KHUNG BỐ CỤC TỔNG THỂ 100VW x 100VH (CHUẨN TIVI 16:9)
+       ========================================================================== */
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      width: 100vw;
+      height: 100vh;
+      max-width: 1920px;
+      margin: 0 auto;
+      padding: 8px 14px 10px;
+      gap: 8px;
+    }
+
+    /* --- HEADER (~58px) --- */
+    .app-header {
+      height: 58px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--surface);
+      border: 2px solid var(--border-blue);
+      border-radius: var(--radius-md);
+      padding: 5px 14px;
+      box-shadow: var(--shadow-sm);
+      flex-shrink: 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 11px;
+      background: var(--purple-soft);
+      border: 2px solid var(--border-purple);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-text h1 {
+      font-size: 21px;
+      font-weight: 900;
+      color: var(--text-main);
+      line-height: 1.15;
+      white-space: nowrap;
+    }
+
+    .brand-text p {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-top: 1px;
+    }
+
+    .mode-switcher {
+      display: flex;
+      gap: 6px;
+      background: var(--bg-cream-deep);
+      padding: 4px;
+      border-radius: 12px;
+      border: 2px solid var(--border-soft);
+      flex-shrink: 0;
+    }
+
+    .mode-btn {
+      font-family: var(--font-main);
+      font-size: 18px;
+      font-weight: 800;
+      padding: 6px 16px;
+      border: none;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.16s ease;
+      white-space: nowrap;
+    }
+
+    .mode-btn:hover { background: rgba(255, 255, 255, 0.75); color: var(--text-main); }
+    .mode-btn.active[data-mode="explore"] { background: var(--ball-blue); color: #ffffff; box-shadow: 0 2px 8px rgba(37, 99, 235, 0.28); }
+    .mode-btn.active[data-mode="practice"] { background: var(--teal); color: #ffffff; box-shadow: 0 2px 8px rgba(13, 148, 136, 0.28); }
+    .mode-btn.active[data-mode="challenge"] { background: var(--purple); color: #ffffff; box-shadow: 0 2px 8px rgba(109, 40, 217, 0.28); }
+
+    /* --- KHU VỰC CHÍNH HAI CỘT (52% TRÁI | 48% PHẢI) --- */
+    .main-grid {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 52fr 48fr;
+      gap: 10px;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 2px solid var(--border-blue);
+      border-radius: var(--radius-lg);
+      padding: 10px 12px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      overflow: hidden;
+      gap: 8px;
+    }
+
+    /* ==========================================================================
+       3. NÚT BẤM & THÀNH PHẦN DÙNG CHUNG
+       ========================================================================== */
+    .btn {
+      font-family: var(--font-main);
+      font-size: 17px;
+      font-weight: 800;
+      padding: 7px 12px;
+      border-radius: 10px;
+      border: 2px solid transparent;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.1s ease, background 0.15s ease, box-shadow 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn:active { transform: scale(0.96); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+
+    .btn-blue { background: var(--ball-blue); color: #ffffff; box-shadow: 0 2px 7px rgba(37, 99, 235, 0.25); }
+    .btn-blue:hover:not(:disabled) { background: #1d4ed8; }
+
+    .btn-teal { background: var(--teal); color: #ffffff; box-shadow: 0 2px 7px rgba(13, 148, 136, 0.25); }
+    .btn-teal:hover:not(:disabled) { background: var(--teal-dark); }
+
+    .btn-purple { background: var(--purple); color: #ffffff; box-shadow: 0 2px 7px rgba(109, 40, 217, 0.25); }
+    .btn-purple:hover:not(:disabled) { background: var(--purple-dark); }
+
+    .btn-orange { background: var(--orange); color: #ffffff; box-shadow: 0 2px 7px rgba(234, 88, 12, 0.25); }
+    .btn-orange:hover:not(:disabled) { background: var(--orange-dark); }
+
+    .btn-green { background: var(--green); color: #ffffff; box-shadow: 0 2px 7px rgba(22, 163, 74, 0.25); }
+    .btn-green:hover:not(:disabled) { background: var(--green-dark); }
+
+    .btn-soft {
+      background: var(--bg-cream);
+      color: var(--text-main);
+      border-color: var(--border-soft);
+    }
+    .btn-soft:hover:not(:disabled) { background: var(--bg-cream-deep); }
+    .btn-soft.active {
+      background: var(--ball-blue-soft);
+      color: var(--ball-blue);
+      border-color: var(--ball-blue);
+    }
+
+    .sub-card {
+      background: var(--bg-cream);
+      border: 2px solid var(--border-soft);
+      border-radius: 13px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .feedback-bar {
+      padding: 7px 11px;
+      border-radius: 11px;
+      border: 2px solid var(--border-blue);
+      background: var(--ball-blue-soft);
+      color: #1e3a8a;
+      font-size: 17px;
+      font-weight: 700;
+      line-height: 1.32;
+    }
+    .feedback-bar.ok { background: var(--green-soft); border-color: var(--green); color: var(--green-dark); }
+    .feedback-bar.warn { background: var(--orange-soft); border-color: var(--orange); color: #9a3412; }
+    .feedback-bar.err { background: var(--ball-red-soft); border-color: var(--ball-red); color: #991b1b; }
+
+    /* ==========================================================================
+       4. CỘT TRÁI: HỘP RÚT BÓNG SVG & ĐIỀU KHIỂN THEO CHẾ ĐỘ
+       ========================================================================== */
+    .left-panel {
+      justify-content: space-between;
+    }
+
+    /* Khu vực sân khấu SVG hộp bóng */
+    .box-stage {
+      flex: 1;
+      min-height: 170px;
+      background: linear-gradient(180deg, #f8fafc 0%, #eff6ff 100%);
+      border: 2px solid var(--border-blue);
+      border-radius: 15px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      padding: 4px;
+    }
+
+    #boxSvg {
+      width: 100%;
+      height: 100%;
+      max-height: 250px;
+      display: block;
+    }
+
+    @keyframes shakeBox {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px) rotate(-1.5deg); }
+      40% { transform: translateX(6px) rotate(1.5deg); }
+      60% { transform: translateX(-4px) rotate(-1deg); }
+      80% { transform: translateX(4px) rotate(1deg); }
+    }
+
+    .box-shaking {
+      animation: shakeBox 0.32s ease-in-out;
+      transform-origin: center center;
+    }
+
+    @keyframes popBallUp {
+      0% { transform: translateY(95px) scale(0.45); opacity: 0; }
+      45% { transform: translateY(-6px) scale(1.12); opacity: 1; }
+      100% { transform: translateY(0) scale(1); opacity: 1; }
+    }
+
+    .drawn-ball-anim {
+      animation: popBallUp 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Hàng nút hành động lớn */
+    .action-bar {
+      display: grid;
+      grid-template-columns: 1.25fr 1.25fr 1fr 0.85fr;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+
+    .action-bar .btn {
+      font-size: 18px;
+      padding: 9px 8px;
+    }
+
+    /* Điều khiển số lượng bóng (Khám phá) */
+    .presets-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .preset-chip {
+      font-family: var(--font-main);
+      font-size: 15px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 2px solid var(--border-purple);
+      background: var(--purple-soft);
+      color: var(--purple-dark);
+      cursor: pointer;
+    }
+    .preset-chip:hover { background: #ede9fe; }
+
+    .steppers-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+    }
+
+    .ball-stepper {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 5px 8px;
+      border-radius: 11px;
+      background: var(--surface);
+      border: 2px solid var(--border-soft);
+    }
+
+    .ball-stepper.st-blue { border-color: var(--ball-blue-border); background: var(--ball-blue-soft); }
+    .ball-stepper.st-red { border-color: var(--ball-red-border); background: var(--ball-red-soft); }
+    .ball-stepper.st-yellow { border-color: var(--ball-yellow-border); background: var(--ball-yellow-soft); }
+
+    .st-label {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    .st-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .st-ctrl {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .st-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      border: 1.5px solid var(--border-soft);
+      background: #ffffff;
+      font-size: 20px;
+      font-weight: 900;
+      color: var(--text-main);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+    }
+    .st-btn:hover { background: var(--bg-cream-deep); }
+
+    .st-val {
+      min-width: 24px;
+      text-align: center;
+      font-size: 20px;
+      font-weight: 900;
+    }
+
+    /* Khung dự đoán Khả năng */
+    .predict-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .color-pick-btn {
+      font-family: var(--font-main);
+      font-size: 15px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 8px;
+      border: 2px solid var(--border-soft);
+      background: #ffffff;
+      cursor: pointer;
+    }
+    .color-pick-btn.active[data-c="blue"] { background: var(--ball-blue); color: #fff; border-color: var(--ball-blue); }
+    .color-pick-btn.active[data-c="red"] { background: var(--ball-red); color: #fff; border-color: var(--ball-red); }
+    .color-pick-btn.active[data-c="yellow"] { background: var(--ball-yellow); color: #422006; border-color: var(--ball-yellow-text); }
+
+    .prob-btns {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .prob-btn {
+      font-family: var(--font-main);
+      font-size: 17px;
+      font-weight: 800;
+      padding: 6px 8px;
+      border-radius: 10px;
+      border: 2px solid var(--border-purple);
+      background: #ffffff;
+      color: var(--purple-dark);
+      cursor: pointer;
+    }
+    .prob-btn:hover { background: var(--purple-soft); }
+    .prob-btn.correct { background: var(--green); color: #ffffff; border-color: var(--green-dark); }
+    .prob-btn.wrong { background: var(--orange-soft); color: var(--orange-dark); border-color: var(--orange); }
+
+    /* Chế độ Thực hành & Thử thách */
+    .scenario-box {
+      background: var(--teal-soft);
+      border: 2px solid var(--teal-border);
+      border-radius: 12px;
+      padding: 8px 10px;
+      font-size: 17px;
+      font-weight: 800;
+      color: #115e59;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .prac-q-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+    }
+
+    .prac-q-card {
+      background: #ffffff;
+      border: 2px solid var(--border-soft);
+      border-radius: 11px;
+      padding: 6px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .prac-q-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .mini-opts {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .mini-opt-btn {
+      font-family: var(--font-main);
+      font-size: 15px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 8px;
+      border: 2px solid var(--border-blue);
+      background: var(--ball-blue-soft);
+      color: var(--ball-blue);
+      cursor: pointer;
+      flex: 1;
+      text-align: center;
+    }
+    .mini-opt-btn.correct { background: var(--green); color: #fff; border-color: var(--green-dark); }
+    .mini-opt-btn.wrong { background: var(--ball-red-soft); color: var(--ball-red); border-color: var(--ball-red); }
+
+    /* Thanh tiến trình Thử thách */
+    .progress-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--purple-dark);
+    }
+
+    .progress-track {
+      flex: 1;
+      height: 14px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--purple) 0%, var(--ball-blue) 100%);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .deduct-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    .chip-check {
+      font-family: var(--font-main);
+      font-size: 15px;
+      font-weight: 800;
+      padding: 5px 11px;
+      border-radius: 9px;
+      border: 2px solid var(--border-soft);
+      background: #ffffff;
+      color: var(--text-main);
+      cursor: pointer;
+    }
+    .chip-check.selected[data-c="blue"] { background: var(--ball-blue); color: #fff; border-color: var(--ball-blue); }
+    .chip-check.selected[data-c="red"] { background: var(--ball-red); color: #fff; border-color: var(--ball-red); }
+    .chip-check.selected[data-c="yellow"] { background: var(--ball-yellow); color: #422006; border-color: var(--ball-yellow-text); }
+
+    /* ==========================================================================
+       5. CỘT PHẢI: BẢNG KIỂM ĐẾM (NHÓM 5) & BIỂU ĐỒ CỘT ĐỘNG
+       ========================================================================== */
+    .right-col {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-height: 0;
+    }
+
+    .tally-panel {
+      flex: 0 0 43%;
+      min-height: 0;
+      border-color: var(--border-purple);
+    }
+
+    .chart-panel {
+      flex: 1;
+      min-height: 0;
+      border-color: var(--border-blue);
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .panel-title {
+      font-size: 20px;
+      font-weight: 900;
+      color: var(--purple-dark);
+    }
+
+    .total-badge {
+      padding: 3px 14px;
+      border-radius: 999px;
+      background: var(--purple-soft);
+      border: 2px solid var(--border-purple);
+      color: var(--purple-dark);
+      font-size: 18px;
+      font-weight: 900;
+    }
+
+    /* Bảng kiểm đếm */
+    .tally-table {
+      width: 100%;
+      flex: 1;
+      border-collapse: separate;
+      border-spacing: 0 6px;
+    }
+
+    .tally-table th {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text-muted);
+      text-align: left;
+      padding: 0 8px 2px;
+    }
+
+    .tally-table td {
+      background: var(--bg-cream);
+      padding: 6px 10px;
+      vertical-align: middle;
+    }
+
+    .tally-table tr td:first-child {
+      border-radius: 11px 0 0 11px;
+      border: 2px solid var(--border-soft);
+      border-right: none;
+      width: 145px;
+      font-size: 18px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .tally-table tr td:nth-child(2) {
+      border-top: 2px solid var(--border-soft);
+      border-bottom: 2px solid var(--border-soft);
+    }
+
+    .tally-table tr td:last-child {
+      border-radius: 0 11px 11px 0;
+      border: 2px solid var(--border-soft);
+      border-left: none;
+      width: 78px;
+      text-align: center;
+      font-size: 28px;
+      font-weight: 900;
+    }
+
+    .tally-color-cell {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tally-svg-wrap {
+      display: flex;
+      align-items: center;
+      min-height: 36px;
+      overflow: hidden;
+    }
+
+    /* Biểu đồ cột SVG */
+    .chart-stage {
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #chartSvg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .chart-bar-rect {
+      transition: y 0.25s cubic-bezier(0.22, 1, 0.36, 1), height 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 1024px) {
+      html, body { overflow: auto; }
+      .app-shell { height: auto; min-height: 100vh; }
+      .app-header { height: auto; flex-wrap: wrap; }
+      .main-grid { grid-template-columns: 1fr; }
+      .box-stage { min-height: 220px; }
+      .chart-stage { min-height: 240px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ======================================================================
+         THANH TIÊU ĐỀ TRÊN CÙNG & 3 NÚT CHẾ ĐỘ PHÂN HÓA
+         ====================================================================== -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 40 40" width="32" height="32">
+            <rect x="6" y="14" width="28" height="20" rx="4" fill="#eff6ff" stroke="#6d28d9" stroke-width="2.6"/>
+            <circle cx="15" cy="25" r="5" fill="#2563eb"/>
+            <circle cx="25" cy="25" r="5" fill="#dc2626"/>
+            <circle cx="20" cy="9" r="5" fill="#eab308" stroke="#a16207" stroke-width="1.5"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>Hộp bóng xác suất &amp; Bảng kiểm đếm động</h1>
+        </div>
+      </div>
+
+      <nav class="mode-switcher" aria-label="Chọn chế độ phân hóa">
+        <button type="button" class="mode-btn active" data-mode="explore">1. Khám phá</button>
+        <button type="button" class="mode-btn" data-mode="practice">2. Thực hành</button>
+        <button type="button" class="mode-btn" data-mode="challenge">3. Thử thách</button>
+      </nav>
+    </header>
+
+    <!-- ======================================================================
+         BỐ CỤC CHÍNH HAI CỘT (52% HỘP BÓNG | 48% BẢNG KIỂM ĐẾM & BIỂU ĐỒ CỘT)
+         ====================================================================== -->
+    <main class="main-grid">
+      <!-- CỘT TRÁI (52%): HỘP RÚT BÓNG & ĐIỀU KHIỂN -->
+      <section class="panel left-panel">
+        <!-- 1. KHỐI TRÊN THEO CHẾ ĐỘ -->
+        <!-- 1A. Khám phá: 3 kịch bản mẫu + 3 bộ cộng trừ -->
+        <div id="topExplore" class="sub-card">
+          <div class="presets-row">
+            <span style="font-size:15px; font-weight:800; color:var(--text-muted);">Kịch bản mẫu:</span>
+            <button type="button" class="preset-chip" data-preset="allBlue">Toàn bóng xanh</button>
+            <button type="button" class="preset-chip" data-preset="allThree">Đủ cả 3 màu</button>
+            <button type="button" class="preset-chip" data-preset="blueRed">Chỉ xanh &amp; đỏ</button>
+          </div>
+          <div class="steppers-grid">
+            <div class="ball-stepper st-blue">
+              <span class="st-label" style="color:var(--ball-blue);"><span class="st-dot" style="background:var(--ball-blue);"></span>Xanh</span>
+              <div class="st-ctrl">
+                <button type="button" class="st-btn" data-color="blue" data-delta="-1">−</button>
+                <span id="cntBlue" class="st-val" style="color:var(--ball-blue);">4</span>
+                <button type="button" class="st-btn" data-color="blue" data-delta="1">+</button>
+              </div>
+            </div>
+            <div class="ball-stepper st-red">
+              <span class="st-label" style="color:var(--ball-red);"><span class="st-dot" style="background:var(--ball-red);"></span>Đỏ</span>
+              <div class="st-ctrl">
+                <button type="button" class="st-btn" data-color="red" data-delta="-1">−</button>
+                <span id="cntRed" class="st-val" style="color:var(--ball-red);">3</span>
+                <button type="button" class="st-btn" data-color="red" data-delta="1">+</button>
+              </div>
+            </div>
+            <div class="ball-stepper st-yellow">
+              <span class="st-label" style="color:var(--ball-yellow-text);"><span class="st-dot" style="background:var(--ball-yellow);"></span>Vàng</span>
+              <div class="st-ctrl">
+                <button type="button" class="st-btn" data-color="yellow" data-delta="-1">−</button>
+                <span id="cntYellow" class="st-val" style="color:var(--ball-yellow-text);">2</span>
+                <button type="button" class="st-btn" data-color="yellow" data-delta="1">+</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 1B. Thực hành: Mô tả tình huống bằng lời -->
+        <div id="topPractice" class="scenario-box hidden">
+          <span id="pracScenarioText"></span>
+          <button type="button" id="btnNewPrac" class="btn btn-teal" style="font-size:15px; padding:5px 10px;">Tình huống mới</button>
+        </div>
+
+        <!-- 1C. Thử thách: Hộp bí ẩn + Thanh tiến trình 20 lượt -->
+        <div id="topChallenge" class="sub-card hidden" style="background:var(--purple-soft); border-color:var(--border-purple);">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+            <span id="chalHeaderText" style="font-size:18px; font-weight:900; color:var(--purple-dark);">Hộp bí ẩn số 1/6 (Đã niêm phong kín)</span>
+            <button type="button" id="btnNewChal" class="btn btn-purple" style="font-size:15px; padding:5px 10px;">Hộp bí ẩn mới</button>
+          </div>
+          <div class="progress-wrap">
+            <span id="chalProgText">Đã rút: 0 / 20 lượt</span>
+            <div class="progress-track"><div id="chalProgFill" class="progress-fill" style="width:0%;"></div></div>
+          </div>
+        </div>
+
+        <!-- 2. SÂN KHẤU SVG CHIẾC HỘP RÚT BÓNG -->
+        <div class="box-stage">
+          <svg id="boxSvg" viewBox="0 0 540 245" preserveAspectRatio="xMidYMid meet" aria-label="Hộp rút bóng xác suất"></svg>
+        </div>
+
+        <!-- 3. HÀNG NÚT HÀNH ĐỘNG LỚN -->
+        <div class="action-bar">
+          <button type="button" id="btnDraw1" class="btn btn-blue">Rút thử 1 lần</button>
+          <button type="button" id="btnDraw10" class="btn btn-purple">Rút nhanh 10 lần</button>
+          <button type="button" id="btnToggleLid" class="btn btn-teal">Đóng nắp hộp</button>
+          <button type="button" id="btnResetStats" class="btn btn-soft">Làm mới</button>
+        </div>
+
+        <!-- 4. KHỐI DƯỚI THEO CHẾ ĐỘ -->
+        <!-- 4A. Khám phá: Dự đoán khả năng -->
+        <div id="bottomExplore" class="sub-card">
+          <div class="predict-row">
+            <span style="font-size:16px; font-weight:800; color:var(--purple-dark);">Dự đoán khả năng rút được:</span>
+            <div style="display:flex; gap:5px;" id="expColorPicker">
+              <button type="button" class="color-pick-btn active" data-c="blue">Bóng Xanh dương</button>
+              <button type="button" class="color-pick-btn" data-c="red">Bóng Đỏ</button>
+              <button type="button" class="color-pick-btn" data-c="yellow">Bóng Vàng</button>
+            </div>
+          </div>
+          <div class="prob-btns" id="expProbBtns">
+            <button type="button" class="prob-btn" data-p="certain">Chắc chắn</button>
+            <button type="button" class="prob-btn" data-p="possible">Có thể</button>
+            <button type="button" class="prob-btn" data-p="impossible">Không thể</button>
+          </div>
+          <div id="expFeedback" class="feedback-bar">Chọn một mức độ dự đoán rồi bấm "Rút thử 1 lần" để kiểm chứng nhé!</div>
+        </div>
+
+        <!-- 4B. Thực hành: Bước 1 (Dự đoán) & Bước 3 (Đọc bảng số liệu sau >= 10 lượt) -->
+        <div id="bottomPractice" class="sub-card hidden">
+          <div id="pracStep1Box" style="display:flex; flex-direction:column; gap:6px;">
+            <div id="pracStep1Prompt" style="font-size:16px; font-weight:800; color:var(--purple-dark);"></div>
+            <div class="prob-btns" id="pracProbBtns">
+              <button type="button" class="prob-btn" data-p="certain">Chắc chắn</button>
+              <button type="button" class="prob-btn" data-p="possible">Có thể</button>
+              <button type="button" class="prob-btn" data-p="impossible">Không thể</button>
+            </div>
+          </div>
+
+          <div id="pracStep3Box" class="prac-q-grid hidden">
+            <div class="prac-q-card">
+              <div id="pracQ1Title" class="prac-q-title"></div>
+              <div id="pracQ1Opts" class="mini-opts"></div>
+            </div>
+            <div class="prac-q-card">
+              <div id="pracQ2Title" class="prac-q-title"></div>
+              <div id="pracQ2Opts" class="mini-opts"></div>
+            </div>
+          </div>
+
+          <div id="pracFeedback" class="feedback-bar">Bước 1: Dự đoán khả năng → Bước 2: Bấm "Rút nhanh 10 lần" để mở câu hỏi đọc bảng số liệu!</div>
+        </div>
+
+        <!-- 4C. Thử thách: Phiếu suy luận ngược -->
+        <div id="bottomChallenge" class="sub-card hidden">
+          <div id="chalLockMsg" class="feedback-bar">
+            Hộp đang niêm phong kín! Hãy bấm <strong>Rút nhanh 10 lần</strong> (2 lần) để đạt đủ 20 lượt rút, sau đó mở khóa Phiếu suy luận ngược.
+          </div>
+
+          <div id="chalFormBox" class="hidden" style="display:flex; flex-direction:column; gap:6px;">
+            <div class="deduct-row">
+              <span>1. Trong hộp CÓ những màu nào?</span>
+              <div style="display:flex; gap:5px;" id="chalPresentPicker">
+                <button type="button" class="chip-check" data-c="blue">Xanh dương</button>
+                <button type="button" class="chip-check" data-c="red">Đỏ</button>
+                <button type="button" class="chip-check" data-c="yellow">Vàng</button>
+              </div>
+            </div>
+            <div class="deduct-row">
+              <span>2. Màu nào có NHIỀU NHẤT?</span>
+              <div style="display:flex; gap:5px;" id="chalMostPicker">
+                <button type="button" class="chip-check" data-c="blue">Xanh dương</button>
+                <button type="button" class="chip-check" data-c="red">Đỏ</button>
+                <button type="button" class="chip-check" data-c="yellow">Vàng</button>
+              </div>
+            </div>
+            <button type="button" id="btnRevealChallenge" class="btn btn-green" style="width:100%; font-size:18px; padding:8px;">
+              Mở nắp đối chiếu!
+            </button>
+          </div>
+
+          <div id="chalResultFeedback" class="feedback-bar hidden"></div>
+        </div>
+      </section>
+
+      <!-- CỘT PHẢI (48%): THỐNG KÊ TRỰC QUAN SONG SONG -->
+      <section class="right-col">
+        <!-- KHUNG TRÊN: BẢNG KIỂM ĐẾM (VẠCH GẠCH NHÓM 5) -->
+        <div class="panel tally-panel">
+          <div class="panel-head">
+            <div class="panel-title">Bảng kiểm đếm (Vạch gạch nhóm 5)</div>
+            <span id="totalDrawsBadge" class="total-badge">Tổng số lượt: 0</span>
+          </div>
+
+          <table class="tally-table" aria-label="Bảng kiểm đếm kết quả rút bóng">
+            <thead>
+              <tr>
+                <th>Màu bóng</th>
+                <th>Vạch kiểm đếm (mỗi bó 5 lượt)</th>
+                <th style="text-align:center;">Số lần</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><div class="tally-color-cell" style="color:var(--ball-blue);"><span class="st-dot" style="background:var(--ball-blue);"></span>Xanh dương</div></td>
+                <td><div id="tallyBlue" class="tally-svg-wrap"></div></td>
+                <td id="numBlue" style="color:var(--ball-blue);">0</td>
+              </tr>
+              <tr>
+                <td><div class="tally-color-cell" style="color:var(--ball-red);"><span class="st-dot" style="background:var(--ball-red);"></span>Màu Đỏ</div></td>
+                <td><div id="tallyRed" class="tally-svg-wrap"></div></td>
+                <td id="numRed" style="color:var(--ball-red);">0</td>
+              </tr>
+              <tr>
+                <td><div class="tally-color-cell" style="color:var(--ball-yellow-text);"><span class="st-dot" style="background:var(--ball-yellow);"></span>Màu Vàng</div></td>
+                <td><div id="tallyYellow" class="tally-svg-wrap"></div></td>
+                <td id="numYellow" style="color:var(--ball-yellow-text);">0</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- KHUNG DƯỚI: BIỂU ĐỒ CỘT ĐỘNG -->
+        <div class="panel chart-panel">
+          <div class="panel-head">
+            <div class="panel-title" style="color:var(--ball-blue);">Biểu đồ cột động</div>
+            <span style="font-size:15px; font-weight:700; color:var(--text-muted);">Cập nhật tức thời sau mỗi lượt rút</span>
+          </div>
+          <div class="chart-stage">
+            <svg id="chartSvg" viewBox="0 0 480 270" preserveAspectRatio="xMidYMid meet" aria-label="Biểu đồ cột số lần rút từng màu bóng"></svg>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ======================================================================
+         1. DỮ LIỆU MÀU SẮC, KỊCH BẢN THỰC HÀNH (8) & HỘP BÍ ẨN THỬ THÁCH (6)
+         ====================================================================== */
+      const COLOR_META = {
+        blue:   { name: 'Xanh dương', fill: '#2563eb', light: '#93c5fd', text: '#1d4ed8' },
+        red:    { name: 'Đỏ',         fill: '#dc2626', light: '#fca5a5', text: '#b91c1c' },
+        yellow: { name: 'Vàng',       fill: '#eab308', light: '#fef08a', text: '#a16207' }
+      };
+
+      const PRACTICE_SCENARIOS = [
+        { blue: 7, red: 3, yellow: 0, text: 'Trong hộp kín có 7 quả bóng xanh dương và 3 quả bóng đỏ, không có bóng vàng.', askColor: 'yellow' },
+        { blue: 0, red: 8, yellow: 0, text: 'Trong hộp kín chỉ có 8 quả bóng màu đỏ.', askColor: 'red' },
+        { blue: 3, red: 2, yellow: 5, text: 'Trong hộp kín có 5 quả bóng vàng, 3 quả bóng xanh dương và 2 quả bóng đỏ.', askColor: 'blue' },
+        { blue: 6, red: 0, yellow: 4, text: 'Trong hộp kín có 6 quả bóng xanh dương và 4 quả bóng vàng, không có bóng đỏ.', askColor: 'red' },
+        { blue: 9, red: 0, yellow: 0, text: 'Trong hộp kín toàn là 9 quả bóng màu xanh dương.', askColor: 'blue' },
+        { blue: 2, red: 6, yellow: 2, text: 'Trong hộp kín có 6 quả bóng đỏ, 2 quả bóng xanh dương và 2 quả bóng vàng.', askColor: 'yellow' },
+        { blue: 0, red: 5, yellow: 5, text: 'Trong hộp kín có 5 quả bóng đỏ và 5 quả bóng vàng, không có bóng xanh dương.', askColor: 'blue' },
+        { blue: 0, red: 0, yellow: 7, text: 'Trong hộp kín chỉ có 7 quả bóng màu vàng.', askColor: 'yellow' }
+      ];
+
+      const CHALLENGE_BOXES = [
+        { blue: 8, red: 2, yellow: 0 },
+        { blue: 0, red: 7, yellow: 3 },
+        { blue: 4, red: 0, yellow: 6 },
+        { blue: 0, red: 10, yellow: 0 },
+        { blue: 1, red: 1, yellow: 8 },
+        { blue: 7, red: 0, yellow: 3 }
+      ];
+
+      /* ======================================================================
+         2. TRẠNG THÁI ỨNG DỤNG
+         ====================================================================== */
+      const state = {
+        mode: 'explore', // 'explore' | 'practice' | 'challenge'
+        balls: { blue: 4, red: 3, yellow: 2 },
+        counts: { blue: 0, red: 0, yellow: 0 },
+        lidOpen: true,
+        isDrawing: false,
+        lastDrawn: null, // 'blue' | 'red' | 'yellow' | null
+        shaking: false,
+        timers: [],
+
+        // Chế độ Khám phá
+        expTargetColor: 'blue',
+
+        // Chế độ Thực hành
+        pracIdx: 0,
+        pracQData: null, // sinh động khi đạt >= 10 lượt
+
+        // Chế độ Thử thách
+        chalIdx: 0,
+        chalPresent: new Set(),
+        chalMost: null,
+        chalRevealed: false
+      };
+
+      /* ======================================================================
+         3. THAM CHIẾU DOM
+         ====================================================================== */
+      const els = {
+        modeBtns: document.querySelectorAll('.mode-btn'),
+        topExplore: document.getElementById('topExplore'),
+        topPractice: document.getElementById('topPractice'),
+        topChallenge: document.getElementById('topChallenge'),
+        bottomExplore: document.getElementById('bottomExplore'),
+        bottomPractice: document.getElementById('bottomPractice'),
+        bottomChallenge: document.getElementById('bottomChallenge'),
+
+        cntBlue: document.getElementById('cntBlue'),
+        cntRed: document.getElementById('cntRed'),
+        cntYellow: document.getElementById('cntYellow'),
+
+        boxSvg: document.getElementById('boxSvg'),
+        btnDraw1: document.getElementById('btnDraw1'),
+        btnDraw10: document.getElementById('btnDraw10'),
+        btnToggleLid: document.getElementById('btnToggleLid'),
+        btnResetStats: document.getElementById('btnResetStats'),
+
+        expColorPicker: document.getElementById('expColorPicker'),
+        expProbBtns: document.getElementById('expProbBtns'),
+        expFeedback: document.getElementById('expFeedback'),
+
+        pracScenarioText: document.getElementById('pracScenarioText'),
+        btnNewPrac: document.getElementById('btnNewPrac'),
+        pracStep1Prompt: document.getElementById('pracStep1Prompt'),
+        pracProbBtns: document.getElementById('pracProbBtns'),
+        pracStep3Box: document.getElementById('pracStep3Box'),
+        pracQ1Title: document.getElementById('pracQ1Title'),
+        pracQ1Opts: document.getElementById('pracQ1Opts'),
+        pracQ2Title: document.getElementById('pracQ2Title'),
+        pracQ2Opts: document.getElementById('pracQ2Opts'),
+        pracFeedback: document.getElementById('pracFeedback'),
+
+        chalHeaderText: document.getElementById('chalHeaderText'),
+        btnNewChal: document.getElementById('btnNewChal'),
+        chalProgText: document.getElementById('chalProgText'),
+        chalProgFill: document.getElementById('chalProgFill'),
+        chalLockMsg: document.getElementById('chalLockMsg'),
+        chalFormBox: document.getElementById('chalFormBox'),
+        chalPresentPicker: document.getElementById('chalPresentPicker'),
+        chalMostPicker: document.getElementById('chalMostPicker'),
+        btnRevealChallenge: document.getElementById('btnRevealChallenge'),
+        chalResultFeedback: document.getElementById('chalResultFeedback'),
+
+        totalDrawsBadge: document.getElementById('totalDrawsBadge'),
+        tallyBlue: document.getElementById('tallyBlue'),
+        tallyRed: document.getElementById('tallyRed'),
+        tallyYellow: document.getElementById('tallyYellow'),
+        numBlue: document.getElementById('numBlue'),
+        numRed: document.getElementById('numRed'),
+        numYellow: document.getElementById('numYellow'),
+        chartSvg: document.getElementById('chartSvg')
+      };
+
+      /* ======================================================================
+         4. HÀM TIỆN ÍCH XÁC SUẤT & QUẢN LÝ HIỆU ỨNG
+         ====================================================================== */
+      function clearTimers() {
+        state.timers.forEach(id => clearTimeout(id));
+        state.timers = [];
+        state.isDrawing = false;
+      }
+
+      function totalBalls() {
+        return state.balls.blue + state.balls.red + state.balls.yellow;
+      }
+
+      function totalDraws() {
+        return state.counts.blue + state.counts.red + state.counts.yellow;
+      }
+
+      function getTrueProbability(color) {
+        const tot = totalBalls();
+        const c = state.balls[color];
+        if (tot === 0 || c === 0) return 'impossible';
+        if (c === tot) return 'certain';
+        return 'possible';
+      }
+
+      function probLabel(p) {
+        if (p === 'certain') return 'CHẮC CHẮN';
+        if (p === 'possible') return 'CÓ THỂ';
+        return 'KHÔNG THỂ';
+      }
+
+      function pickRandomBall() {
+        const tot = totalBalls();
+        if (tot === 0) return null;
+        const r = Math.floor(Math.random() * tot);
+        if (r < state.balls.blue) return 'blue';
+        if (r < state.balls.blue + state.balls.red) return 'red';
+        return 'yellow';
+      }
+
+      /* ======================================================================
+         5. VẼ HỘP RÚT BÓNG SVG (SẮC NÉT, ĐÓNG MỞ NẮP MƯỢT, BÓNG SÁNG KHỐI 3D)
+         ====================================================================== */
+      function renderBoxSVG() {
+        const boxX = 70, boxY = 82, boxW = 248, boxH = 148;
+        const defs = `<defs>
+          <radialGradient id="gBlue" cx="35%" cy="30%" r="65%">
+            <stop offset="0%" stop-color="#93c5fd"/><stop offset="55%" stop-color="#2563eb"/><stop offset="100%" stop-color="#1e3a8a"/>
+          </radialGradient>
+          <radialGradient id="gRed" cx="35%" cy="30%" r="65%">
+            <stop offset="0%" stop-color="#fca5a5"/><stop offset="55%" stop-color="#dc2626"/><stop offset="100%" stop-color="#991b1b"/>
+          </radialGradient>
+          <radialGradient id="gYellow" cx="35%" cy="30%" r="65%">
+            <stop offset="0%" stop-color="#fef08a"/><stop offset="55%" stop-color="#eab308"/><stop offset="100%" stop-color="#a16207"/>
+          </radialGradient>
+        </defs>`;
+
+        // Danh sách quả bóng xếp gọn bên trong hộp (tối đa 30 quả = 3 hàng x 10 cột)
+        const list = [];
+        for (let i = 0; i < state.balls.blue; i++) list.push('blue');
+        for (let i = 0; i < state.balls.red; i++) list.push('red');
+        for (let i = 0; i < state.balls.yellow; i++) list.push('yellow');
+
+        let ballsHTML = '';
+        if (state.lidOpen) {
+          const cols = list.length <= 12 ? 6 : (list.length <= 21 ? 7 : 10);
+          const r = list.length <= 12 ? 15 : (list.length <= 21 ? 13 : 10.5);
+          const spacingX = (boxW - 28) / cols;
+          const rows = Math.ceil(list.length / cols);
+          const spacingY = r * 2.15;
+
+          list.forEach((col, idx) => {
+            const rowFromBottom = Math.floor(idx / cols);
+            const c = idx % cols;
+            const cx = boxX + 14 + spacingX * (c + 0.5);
+            const cy = boxY + boxH - 16 - rowFromBottom * spacingY;
+            const grad = col === 'blue' ? 'url(#gBlue)' : (col === 'red' ? 'url(#gRed)' : 'url(#gYellow)');
+            ballsHTML += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r}" fill="${grad}" stroke="#ffffff" stroke-width="1.2"/>`;
+          });
+          if (list.length === 0) {
+            ballsHTML = `<text x="${boxX + boxW / 2}" y="${boxY + boxH / 2 + 6}" text-anchor="middle" font-size="18" font-weight="800" fill="#94a3b8">Hộp đang trống</text>`;
+          }
+        }
+
+        // Tấm che mặt trước khi đóng nắp
+        const coverHTML = !state.lidOpen ? `
+          <rect x="${boxX + 3}" y="${boxY + 3}" width="${boxW - 6}" height="${boxH - 6}" rx="12" fill="#ede9fe" stroke="#6d28d9" stroke-width="2.5"/>
+          <circle cx="${boxX + boxW / 2}" cy="${boxY + boxH / 2 - 8}" r="28" fill="#ffffff" stroke="#6d28d9" stroke-width="3"/>
+          <text x="${boxX + boxW / 2}" y="${boxY + boxH / 2 + 4}" text-anchor="middle" font-size="34" font-weight="900" fill="#6d28d9">?</text>
+          <text x="${boxX + boxW / 2}" y="${boxY + boxH - 20}" text-anchor="middle" font-size="17" font-weight="800" fill="#5b21b6">
+            ${state.mode === 'challenge' ? 'Hộp bí ẩn đã niêm phong' : 'Hộp đã đóng nắp'}
+          </text>
+        ` : '';
+
+        // Nắp hộp có góc mở mượt
+        const lidTransform = state.lidOpen ? `translate(${boxX}, ${boxY}) rotate(-28)` : `translate(${boxX}, ${boxY}) rotate(0)`;
+        const lidHTML = `
+          <g style="transition: transform 0.35s cubic-bezier(0.22,1,0.36,1); transform: ${lidTransform};">
+            <rect x="-6" y="-14" width="${boxW + 12}" height="16" rx="7" fill="#6d28d9" stroke="#4c1d95" stroke-width="2"/>
+            <rect x="${boxW / 2 - 22}" y="-22" width="44" height="9" rx="4" fill="#8b5cf6"/>
+          </g>
+        `;
+
+        // Vòng tròn hiển thị quả bóng vừa rút ở bên phải hộp
+        const haloX = 432, haloY = 126;
+        let drawnHTML = `
+          <circle cx="${haloX}" cy="${haloY}" r="58" fill="#ffffff" stroke="#93c5fd" stroke-width="3" stroke-dasharray="7 5"/>
+          <text x="${haloX}" y="${haloY - 68}" text-anchor="middle" font-size="16" font-weight="800" fill="#475569">Kết quả lượt rút</text>
+        `;
+        if (state.lastDrawn) {
+          const m = COLOR_META[state.lastDrawn];
+          const grad = state.lastDrawn === 'blue' ? 'url(#gBlue)' : (state.lastDrawn === 'red' ? 'url(#gRed)' : 'url(#gYellow)');
+          drawnHTML += `
+            <g class="drawn-ball-anim">
+              <circle cx="${haloX}" cy="${haloY}" r="38" fill="${grad}" stroke="#ffffff" stroke-width="3"/>
+            </g>
+            <text x="${haloX}" y="${haloY + 84}" text-anchor="middle" font-size="18" font-weight="900" fill="${m.text}">
+              Vừa rút: Bóng ${m.name}
+            </text>
+          `;
+        } else {
+          drawnHTML += `
+            <text x="${haloX}" y="${haloY + 7}" text-anchor="middle" font-size="16" font-weight="700" fill="#94a3b8">Chưa rút</text>
+            <text x="${haloX}" y="${haloY + 84}" text-anchor="middle" font-size="16" font-weight="700" fill="#64748b">Bấm nút Rút thử bên dưới</text>
+          `;
+        }
+
+        els.boxSvg.innerHTML = `
+          ${defs}
+          <g class="${state.shaking ? 'box-shaking' : ''}">
+            <rect x="${boxX}" y="${boxY}" width="${boxW}" height="${boxH}" rx="14" fill="#ffffff" stroke="#2563eb" stroke-width="4"/>
+            ${ballsHTML}
+            ${coverHTML}
+            ${lidHTML}
+          </g>
+          ${drawnHTML}
+        `;
+      }
+
+      /* ======================================================================
+         6. VẼ BẢNG KIỂM ĐẾM SVG (VẠCH GẠCH NHÓM 5) & BIỂU ĐỒ CỘT ĐỘNG
+         ====================================================================== */
+      function buildTallySVG(count, colorHex) {
+        if (count === 0) {
+          return `<span style="font-size:15px; font-weight:600; color:#94a3b8;">Chưa có lượt nào</span>`;
+        }
+        const groups = Math.floor(count / 5);
+        const rem = count % 5;
+        const totalSlots = groups + (rem > 0 ? 1 : 0);
+        const groupW = 34;
+        const gap = 8;
+        const totalW = Math.max(40, totalSlots * (groupW + gap));
+        const h = 34;
+        let strokes = '';
+        let x = 4;
+
+        for (let g = 0; g < groups; g++) {
+          for (let i = 0; i < 4; i++) {
+            const lx = x + i * 7;
+            strokes += `<line x1="${lx}" y1="4" x2="${lx}" y2="30" stroke="${colorHex}" stroke-width="3.2" stroke-linecap="round"/>`;
+          }
+          // Nét gạch chéo thứ 5 tạo thành bó 5 chuẩn tiểu học Việt Nam
+          strokes += `<line x1="${x - 3}" y1="27" x2="${x + 25}" y2="7" stroke="${colorHex}" stroke-width="3.4" stroke-linecap="round"/>`;
+          x += groupW + gap;
+        }
+
+        for (let i = 0; i < rem; i++) {
+          const lx = x + i * 7;
+          strokes += `<line x1="${lx}" y1="4" x2="${lx}" y2="30" stroke="${colorHex}" stroke-width="3.2" stroke-linecap="round"/>`;
+        }
+
+        return `<svg viewBox="0 0 ${totalW} ${h}" width="${Math.min(totalW, 330)}" height="${h}" preserveAspectRatio="xMinYMid meet" style="max-width:100%; display:block;">${strokes}</svg>`;
+      }
+
+      function renderStats() {
+        const tot = totalDraws();
+        els.totalDrawsBadge.textContent = `Tổng số lượt: ${tot}`;
+
+        els.numBlue.textContent = String(state.counts.blue);
+        els.numRed.textContent = String(state.counts.red);
+        els.numYellow.textContent = String(state.counts.yellow);
+
+        els.tallyBlue.innerHTML = buildTallySVG(state.counts.blue, '#2563eb');
+        els.tallyRed.innerHTML = buildTallySVG(state.counts.red, '#dc2626');
+        els.tallyYellow.innerHTML = buildTallySVG(state.counts.yellow, '#ca8a04');
+
+        renderBarChartSVG();
+      }
+
+      function renderBarChartSVG() {
+        const maxVal = Math.max(state.counts.blue, state.counts.red, state.counts.yellow);
+        // Co giãn mốc trục tung tự động: 10, 15, 20, 25, 30...
+        const axisMax = Math.max(10, Math.ceil(maxVal / 5) * 5);
+        const step = axisMax <= 15 ? 5 : (axisMax <= 30 ? 5 : 10);
+
+        const left = 52, right = 456, top = 28, bot = 226;
+        const plotH = bot - top;
+
+        let grid = '';
+        for (let v = 0; v <= axisMax; v += step) {
+          const y = bot - (v / axisMax) * plotH;
+          grid += `<line x1="${left}" y1="${y.toFixed(1)}" x2="${right}" y2="${y.toFixed(1)}" stroke="${v === 0 ? '#64748b' : '#cbd5e1'}" stroke-width="${v === 0 ? 2.5 : 1.4}" stroke-dasharray="${v === 0 ? 'none' : '5 4'}"/>`;
+          grid += `<text x="${left - 10}" y="${(y + 5).toFixed(1)}" text-anchor="end" font-size="16" font-weight="800" fill="#475569">${v}</text>`;
+        }
+
+        const bars = [
+          { key: 'blue',   label: 'Xanh dương', color: '#2563eb', textCol: '#1d4ed8', cx: 128 },
+          { key: 'red',    label: 'Màu Đỏ',     color: '#dc2626', textCol: '#b91c1c', cx: 254 },
+          { key: 'yellow', label: 'Màu Vàng',   color: '#eab308', textCol: '#a16207', cx: 380 }
+        ];
+
+        const barW = 72;
+        let barsHTML = '';
+        bars.forEach(b => {
+          const val = state.counts[b.key];
+          const bh = (val / axisMax) * plotH;
+          const by = bot - bh;
+          barsHTML += `
+            <rect class="chart-bar-rect" x="${b.cx - barW / 2}" y="${by.toFixed(1)}" width="${barW}" height="${bh.toFixed(1)}" rx="8" fill="${b.color}"/>
+            <text x="${b.cx}" y="${(by - 8).toFixed(1)}" text-anchor="middle" font-size="22" font-weight="900" fill="${b.textCol}">${val}</text>
+            <text x="${b.cx}" y="${bot + 26}" text-anchor="middle" font-size="17" font-weight="800" fill="${b.textCol}">${b.label}</text>
+          `;
+        });
+
+        els.chartSvg.innerHTML = `
+          <line x1="${left}" y1="${top - 8}" x2="${left}" y2="${bot}" stroke="#64748b" stroke-width="2.5"/>
+          ${grid}
+          ${barsHTML}
+        `;
+      }
+
+      /* ======================================================================
+         7. HÀNH ĐỘNG RÚT BÓNG (1 LẦN & RÚT NHANH 10 LẦN)
+         ====================================================================== */
+      function drawOnce() {
+        if (state.isDrawing) return;
+        if (totalBalls() === 0) {
+          els.expFeedback.className = 'feedback-bar warn';
+          els.expFeedback.textContent = 'Trong hộp chưa có quả bóng nào! Hãy bấm dấu (+) để thêm ít nhất 1 quả bóng trước khi rút nhé.';
+          return;
+        }
+        state.isDrawing = true;
+        state.shaking = true;
+        renderBoxSVG();
+
+        const t1 = setTimeout(() => {
+          state.shaking = false;
+          const picked = pickRandomBall();
+          state.lastDrawn = picked;
+          state.counts[picked]++;
+          renderBoxSVG();
+          renderStats();
+          onAfterDrawsUpdated();
+
+          const t2 = setTimeout(() => {
+            state.isDrawing = false;
+            updateActionButtons();
+          }, 420);
+          state.timers.push(t2);
+        }, 260);
+        state.timers.push(t1);
+        updateActionButtons();
+      }
+
+      function drawTenFast() {
+        if (state.isDrawing) return;
+        if (totalBalls() === 0) {
+          els.expFeedback.className = 'feedback-bar warn';
+          els.expFeedback.textContent = 'Trong hộp chưa có quả bóng nào! Hãy bấm dấu (+) để thêm ít nhất 1 quả bóng trước khi rút nhé.';
+          return;
+        }
+        state.isDrawing = true;
+        updateActionButtons();
+
+        for (let i = 0; i < 10; i++) {
+          const t = setTimeout(() => {
+            const picked = pickRandomBall();
+            state.lastDrawn = picked;
+            state.counts[picked]++;
+            renderBoxSVG();
+            renderStats();
+            if (i === 9) {
+              state.isDrawing = false;
+              onAfterDrawsUpdated();
+              updateActionButtons();
+            }
+          }, i * 110);
+          state.timers.push(t);
+        }
+      }
+
+      function onAfterDrawsUpdated() {
+        const tot = totalDraws();
+        if (state.mode === 'practice' && tot >= 10 && !state.pracQData) {
+          buildPracticeDataQuestions();
+        }
+        if (state.mode === 'challenge') {
+          renderChallengeUI();
+        }
+      }
+
+      /* ======================================================================
+         8. LOGIC CHẾ ĐỘ 2 (THỰC HÀNH) & CHẾ ĐỘ 3 (THỬ THÁCH)
+         ====================================================================== */
+      function loadPracticeScenario() {
+        clearTimers();
+        const sc = PRACTICE_SCENARIOS[state.pracIdx];
+        state.balls = { blue: sc.blue, red: sc.red, yellow: sc.yellow };
+        state.counts = { blue: 0, red: 0, yellow: 0 };
+        state.lidOpen = false;
+        state.lastDrawn = null;
+        state.pracQData = null;
+
+        els.pracScenarioText.textContent = `Tình huống ${state.pracIdx + 1}/${PRACTICE_SCENARIOS.length}: ${sc.text}`;
+        els.pracStep1Prompt.textContent = `Bước 1: Khả năng rút được Bóng ${COLOR_META[sc.askColor].name} là gì?`;
+        els.pracProbBtns.querySelectorAll('.prob-btn').forEach(b => b.className = 'prob-btn');
+        els.pracStep3Box.classList.add('hidden');
+        els.pracFeedback.className = 'feedback-bar';
+        els.pracFeedback.textContent = 'Bước 1: Chọn dự đoán → Bước 2: Bấm "Rút nhanh 10 lần" để mở câu hỏi đọc bảng số liệu!';
+        renderAll();
+      }
+
+      function buildPracticeDataQuestions() {
+        const c = state.counts;
+        const tot = totalDraws();
+
+        // Câu 1: Màu nào rút được nhiều lần nhất? (Nếu hòa thì hỏi Tổng số lượt đã rút)
+        const entries = [
+          { key: 'blue', name: 'Xanh dương', val: c.blue },
+          { key: 'red', name: 'Đỏ', val: c.red },
+          { key: 'yellow', name: 'Vàng', val: c.yellow }
+        ].sort((a, b) => b.val - a.val);
+
+        let q1 = null;
+        if (entries[0].val > entries[1].val) {
+          q1 = {
+            title: 'Câu 1: Màu bóng nào rút được NHIỀU LẦN NHẤT?',
+            correct: entries[0].key,
+            opts: [
+              { val: 'blue', label: 'Xanh dương' },
+              { val: 'red', label: 'Đỏ' },
+              { val: 'yellow', label: 'Vàng' }
+            ]
+          };
+        } else {
+          q1 = {
+            title: 'Câu 1: Tổng số lượt đã rút là bao nhiêu?',
+            correct: String(tot),
+            opts: [
+              { val: String(tot), label: `${tot} lượt` },
+              { val: String(tot + 2), label: `${tot + 2} lượt` },
+              { val: String(Math.max(1, tot - 2)), label: `${Math.max(1, tot - 2)} lượt` }
+            ]
+          };
+        }
+
+        // Câu 2: Màu nhiều nhất nhiều hơn màu ít nhất bao nhiêu lần?
+        const diff = entries[0].val - entries[2].val;
+        const optVals = [...new Set([diff, diff + 2, Math.max(0, diff - 1), diff + 1])].slice(0, 3).sort((a, b) => a - b);
+        const q2 = {
+          title: `Câu 2: Bóng ${entries[0].name} nhiều hơn bóng ${entries[2].name} mấy lần?`,
+          correct: String(diff),
+          opts: optVals.map(v => ({ val: String(v), label: `${v} lần` }))
+        };
+
+        state.pracQData = { q1, q2 };
+        els.pracStep3Box.classList.remove('hidden');
+        renderPracticeQ(els.pracQ1Title, els.pracQ1Opts, q1);
+        renderPracticeQ(els.pracQ2Title, els.pracQ2Opts, q2);
+        els.pracFeedback.className = 'feedback-bar ok';
+        els.pracFeedback.textContent = 'Đã đủ 10 lượt! Hãy đọc Bảng kiểm đếm bên phải để trả lời 2 câu hỏi số liệu nhé!';
+      }
+
+      function renderPracticeQ(titleEl, optsEl, q) {
+        titleEl.textContent = q.title;
+        optsEl.innerHTML = q.opts.map(o => `<button type="button" class="mini-opt-btn" data-val="${o.val}">${o.label}</button>`).join('');
+        optsEl.querySelectorAll('.mini-opt-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            optsEl.querySelectorAll('.mini-opt-btn').forEach(b => b.classList.remove('correct', 'wrong'));
+            if (btn.dataset.val === q.correct) {
+              btn.classList.add('correct');
+              els.pracFeedback.className = 'feedback-bar ok';
+              els.pracFeedback.textContent = 'Chính xác! Con đọc bảng kiểm đếm và biểu đồ cột rất giỏi!';
+            } else {
+              btn.classList.add('wrong');
+              els.pracFeedback.className = 'feedback-bar warn';
+              els.pracFeedback.textContent = 'Chưa đúng rồi! Con hãy nhìn lại số liệu trên Bảng kiểm đếm bên phải và tính lại nhé!';
+            }
+          });
+        });
+      }
+
+      function loadChallengeBox() {
+        clearTimers();
+        const b = CHALLENGE_BOXES[state.chalIdx];
+        state.balls = { blue: b.blue, red: b.red, yellow: b.yellow };
+        state.counts = { blue: 0, red: 0, yellow: 0 };
+        state.lidOpen = false;
+        state.lastDrawn = null;
+        state.chalPresent = new Set();
+        state.chalMost = null;
+        state.chalRevealed = false;
+        els.chalResultFeedback.classList.add('hidden');
+        renderAll();
+      }
+
+      function renderChallengeUI() {
+        const tot = totalDraws();
+        const pct = Math.min(100, Math.round((tot / 20) * 100));
+        els.chalHeaderText.textContent = `Hộp bí ẩn số ${state.chalIdx + 1}/${CHALLENGE_BOXES.length} ${state.chalRevealed ? '(Đã mở nắp)' : '(Niêm phong kín)'}`;
+        els.chalProgText.textContent = `Đã rút: ${tot} / 20 lượt`;
+        els.chalProgFill.style.width = `${pct}%`;
+
+        const unlocked = tot >= 20;
+        els.chalLockMsg.classList.toggle('hidden', unlocked);
+        els.chalFormBox.classList.toggle('hidden', !unlocked);
+
+        els.chalPresentPicker.querySelectorAll('.chip-check').forEach(b => {
+          b.classList.toggle('selected', state.chalPresent.has(b.dataset.c));
+        });
+        els.chalMostPicker.querySelectorAll('.chip-check').forEach(b => {
+          b.classList.toggle('selected', state.chalMost === b.dataset.c);
+        });
+      }
+
+      function revealChallenge() {
+        if (state.chalPresent.size === 0 || !state.chalMost) {
+          els.chalResultFeedback.classList.remove('hidden');
+          els.chalResultFeedback.className = 'feedback-bar warn';
+          els.chalResultFeedback.textContent = 'Con hãy chọn cả "Những màu có trong hộp" và "Màu có nhiều nhất" trước khi mở nắp nhé!';
+          return;
+        }
+        state.lidOpen = true;
+        state.chalRevealed = true;
+
+        const actualPresent = ['blue', 'red', 'yellow'].filter(c => state.balls[c] > 0);
+        const maxCnt = Math.max(state.balls.blue, state.balls.red, state.balls.yellow);
+        const actualMostList = ['blue', 'red', 'yellow'].filter(c => state.balls[c] === maxCnt);
+
+        const presentOk = actualPresent.length === state.chalPresent.size && actualPresent.every(c => state.chalPresent.has(c));
+        const mostOk = actualMostList.includes(state.chalMost);
+
+        const realDesc = `Thực tế: ${state.balls.blue} Xanh dương, ${state.balls.red} Đỏ, ${state.balls.yellow} Vàng.`;
+        els.chalResultFeedback.classList.remove('hidden');
+        if (presentOk && mostOk) {
+          els.chalResultFeedback.className = 'feedback-bar ok';
+          els.chalResultFeedback.textContent = `XUẤT SẮC! Con suy luận đúng cả thành phần và màu nhiều nhất! ${realDesc} Rút lặp lại nhiều lần giúp ta đoán rất sát thực tế!`;
+        } else {
+          els.chalResultFeedback.className = 'feedback-bar warn';
+          els.chalResultFeedback.textContent = `${realDesc} ${mostOk ? 'Con đoán đúng màu nhiều nhất!' : 'Hãy so sánh biểu đồ cột với số bóng thật nhé – màu có càng nhiều bóng thì càng dễ rút trúng!'}`;
+        }
+        renderAll();
+      }
+
+      /* ======================================================================
+         9. CẬP NHẬT GIAO DIỆN TOÀN BỘ (RENDER ALL)
+         ====================================================================== */
+      function updateActionButtons() {
+        els.btnDraw1.disabled = state.isDrawing;
+        els.btnDraw10.disabled = state.isDrawing;
+
+        if (state.mode === 'challenge' && !state.chalRevealed) {
+          els.btnToggleLid.disabled = true;
+          els.btnToggleLid.textContent = 'Đang niêm phong';
+        } else {
+          els.btnToggleLid.disabled = state.isDrawing;
+          els.btnToggleLid.textContent = state.lidOpen ? 'Đóng nắp hộp' : 'Mở nắp hộp';
+        }
+      }
+
+      function renderAll() {
+        els.modeBtns.forEach(b => b.classList.toggle('active', b.dataset.mode === state.mode));
+
+        const isExp = state.mode === 'explore';
+        const isPrac = state.mode === 'practice';
+        const isChal = state.mode === 'challenge';
+
+        els.topExplore.classList.toggle('hidden', !isExp);
+        els.topPractice.classList.toggle('hidden', !isPrac);
+        els.topChallenge.classList.toggle('hidden', !isChal);
+
+        els.bottomExplore.classList.toggle('hidden', !isExp);
+        els.bottomPractice.classList.toggle('hidden', !isPrac);
+        els.bottomChallenge.classList.toggle('hidden', !isChal);
+
+        if (isExp) {
+          els.cntBlue.textContent = String(state.balls.blue);
+          els.cntRed.textContent = String(state.balls.red);
+          els.cntYellow.textContent = String(state.balls.yellow);
+          els.expColorPicker.querySelectorAll('.color-pick-btn').forEach(b => {
+            b.classList.toggle('active', b.dataset.c === state.expTargetColor);
+          });
+        } else if (isChal) {
+          renderChallengeUI();
+        }
+
+        updateActionButtons();
+        renderBoxSVG();
+        renderStats();
+      }
+
+      /* ======================================================================
+         10. GẮN SỰ KIỆN & KHỞI CHẠY
+         ====================================================================== */
+      function bindEvents() {
+        // Chuyển 3 chế độ
+        els.modeBtns.forEach(btn => btn.addEventListener('click', () => {
+          clearTimers();
+          state.mode = btn.dataset.mode;
+          if (state.mode === 'explore') {
+            state.balls = { blue: 4, red: 3, yellow: 2 };
+            state.counts = { blue: 0, red: 0, yellow: 0 };
+            state.lidOpen = true;
+            state.lastDrawn = null;
+            renderAll();
+          } else if (state.mode === 'practice') {
+            loadPracticeScenario();
+          } else {
+            loadChallengeBox();
+          }
+        }));
+
+        // Khám phá: 3 kịch bản mẫu
+        document.querySelectorAll('.preset-chip').forEach(btn => btn.addEventListener('click', () => {
+          const p = btn.dataset.preset;
+          if (p === 'allBlue') state.balls = { blue: 6, red: 0, yellow: 0 };
+          else if (p === 'allThree') state.balls = { blue: 4, red: 3, yellow: 2 };
+          else state.balls = { blue: 5, red: 5, yellow: 0 };
+          state.counts = { blue: 0, red: 0, yellow: 0 };
+          state.lastDrawn = null;
+          els.expProbBtns.querySelectorAll('.prob-btn').forEach(b => b.className = 'prob-btn');
+          renderAll();
+        }));
+
+        // Khám phá: Cộng trừ số lượng bóng (0..10)
+        document.querySelectorAll('.st-btn').forEach(btn => btn.addEventListener('click', () => {
+          const col = btn.dataset.color;
+          const delta = parseInt(btn.dataset.delta, 10);
+          state.balls[col] = Math.max(0, Math.min(10, state.balls[col] + delta));
+          els.expProbBtns.querySelectorAll('.prob-btn').forEach(b => b.className = 'prob-btn');
+          renderAll();
+        }));
+
+        // Khám phá: Chọn màu dự đoán & Kiểm tra dự đoán
+        els.expColorPicker.addEventListener('click', (e) => {
+          const btn = e.target.closest('.color-pick-btn');
+          if (!btn) return;
+          state.expTargetColor = btn.dataset.c;
+          els.expProbBtns.querySelectorAll('.prob-btn').forEach(b => b.className = 'prob-btn');
+          renderAll();
+        });
+
+        els.expProbBtns.addEventListener('click', (e) => {
+          const btn = e.target.closest('.prob-btn');
+          if (!btn) return;
+          const picked = btn.dataset.p;
+          const trueP = getTrueProbability(state.expTargetColor);
+          const colName = COLOR_META[state.expTargetColor].name;
+          els.expProbBtns.querySelectorAll('.prob-btn').forEach(b => b.className = 'prob-btn');
+
+          if (picked === trueP) {
+            btn.classList.add('correct');
+            els.expFeedback.className = 'feedback-bar ok';
+            if (trueP === 'certain') els.expFeedback.textContent = `Chính xác! Trong hộp chỉ toàn bóng ${colName} nên CHẮC CHẮN rút được bóng ${colName}.`;
+            else if (trueP === 'impossible') els.expFeedback.textContent = `Chính xác! Vì trong hộp không có bóng ${colName} nào nên KHÔNG THỂ rút được bóng ${colName}.`;
+            else els.expFeedback.textContent = `Chính xác! Trong hộp có bóng ${colName} cùng màu khác nên CÓ THỂ rút được bóng ${colName}.`;
+          } else {
+            btn.classList.add('wrong');
+            els.expFeedback.className = 'feedback-bar warn';
+            els.expFeedback.textContent = `Chưa đúng! Hãy nhìn vào hộp: có ${state.balls[state.expTargetColor]} quả bóng ${colName} trên tổng ${totalBalls()} quả → đáp án đúng là ${probLabel(trueP)}!`;
+          }
+        });
+
+        // Hàng nút hành động chính
+        els.btnDraw1.addEventListener('click', drawOnce);
+        els.btnDraw10.addEventListener('click', drawTenFast);
+        els.btnToggleLid.addEventListener('click', () => {
+          if (state.mode === 'challenge' && !state.chalRevealed) return;
+          state.lidOpen = !state.lidOpen;
+          renderAll();
+        });
+        els.btnResetStats.addEventListener('click', () => {
+          clearTimers();
+          state.counts = { blue: 0, red: 0, yellow: 0 };
+          state.lastDrawn = null;
+          if (state.mode === 'practice') {
+            state.pracQData = null;
+            els.pracStep3Box.classList.add('hidden');
+          }
+          renderAll();
+        });
+
+        // Thực hành: Dự đoán Bước 1 & Tình huống mới
+        els.btnNewPrac.addEventListener('click', () => {
+          state.pracIdx = (state.pracIdx + 1) % PRACTICE_SCENARIOS.length;
+          loadPracticeScenario();
+        });
+
+        els.pracProbBtns.addEventListener('click', (e) => {
+          const btn = e.target.closest('.prob-btn');
+          if (!btn) return;
+          const sc = PRACTICE_SCENARIOS[state.pracIdx];
+          const trueP = getTrueProbability(sc.askColor);
+          els.pracProbBtns.querySelectorAll('.prob-btn').forEach(b => b.className = 'prob-btn');
+          if (btn.dataset.p === trueP) {
+            btn.classList.add('correct');
+            els.pracFeedback.className = 'feedback-bar ok';
+            els.pracFeedback.textContent = `Chính xác (${probLabel(trueP)})! Bây giờ hãy bấm "Rút nhanh 10 lần" để thu thập số liệu nhé!`;
+          } else {
+            btn.classList.add('wrong');
+            els.pracFeedback.className = 'feedback-bar warn';
+            els.pracFeedback.textContent = `Chưa đúng rồi! Con hãy đọc kỹ lại câu mô tả thành phần bóng trong hộp nhé!`;
+          }
+        });
+
+        // Thử thách: Phiếu suy luận ngược & Hộp mới
+        els.btnNewChal.addEventListener('click', () => {
+          state.chalIdx = (state.chalIdx + 1) % CHALLENGE_BOXES.length;
+          loadChallengeBox();
+        });
+
+        els.chalPresentPicker.addEventListener('click', (e) => {
+          const btn = e.target.closest('.chip-check');
+          if (!btn || state.chalRevealed) return;
+          const c = btn.dataset.c;
+          if (state.chalPresent.has(c)) state.chalPresent.delete(c);
+          else state.chalPresent.add(c);
+          renderChallengeUI();
+        });
+
+        els.chalMostPicker.addEventListener('click', (e) => {
+          const btn = e.target.closest('.chip-check');
+          if (!btn || state.chalRevealed) return;
+          state.chalMost = btn.dataset.c;
+          renderChallengeUI();
+        });
+
+        els.btnRevealChallenge.addEventListener('click', revealChallenge);
+      }
+
+      bindEvents();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>

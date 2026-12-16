@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Thư viện Học cụ số Toán lớp 3 – Kết nối tri thức với cuộc sống</title>
+  <style>
+    /* ==========================================================================
+       1. BIẾN THIẾT KẾ CHUẨN SƯ PHẠM TIỂU HỌC (100% NGOẠI TUYẾN - DANH SÁCH DỌC)
+       ========================================================================== */
+    :root {
+      --bg-cream: #faf8f3;
+      --bg-cream-deep: #f2ece0;
+      --surface: #ffffff;
+      --border-soft: #e2dac9;
+      --text-main: #1e293b;
+      --text-muted: #475569;
+
+      --navy: #1e3a8a;
+      --blue: #2563eb;
+      --blue-dark: #1d4ed8;
+      --blue-soft: #eff6ff;
+      --blue-border: #93c5fd;
+
+      --teal: #0f766e;
+      --teal-soft: #f0fdfa;
+      --teal-border: #5eead4;
+
+      --purple: #6d28d9;
+      --purple-soft: #f5f3ff;
+      --purple-border: #c4b5fd;
+
+      --green: #15803d;
+      --green-bright: #16a34a;
+      --green-soft: #f0fdf4;
+      --green-border: #86efac;
+
+      --font-main: "Segoe UI", Roboto, Arial, sans-serif;
+      --sidebar-w: 355px;
+      --shadow-sm: 0 2px 8px rgba(30, 41, 59, 0.06);
+      --shadow-md: 0 6px 20px rgba(30, 41, 59, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      font-family: var(--font-main);
+      font-size: 16px;
+      line-height: 1.38;
+      color: var(--text-main);
+      background: var(--bg-cream);
+      overflow: hidden;
+    }
+
+    /* ==========================================================================
+       2. KHUNG BỐ CỤC 2 CỘT: SIDEBAR DANH SÁCH DỌC | KHUNG TRÌNH CHIẾU LỚN
+       ========================================================================== */
+    .app-layout {
+      display: flex;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* --- CỘT TRÁI: SIDEBAR DANH SÁCH HỌC CỤ DỌC --- */
+    .sidebar {
+      width: var(--sidebar-w);
+      min-width: var(--sidebar-w);
+      height: 100%;
+      background: var(--surface);
+      border-right: 2px solid var(--border-soft);
+      display: flex;
+      flex-direction: column;
+      transition: margin-left 0.24s cubic-bezier(0.22, 1, 0.36, 1), transform 0.24s ease;
+      z-index: 30;
+      box-shadow: 2px 0 12px rgba(30, 41, 59, 0.05);
+    }
+
+    .sidebar.collapsed {
+      margin-left: calc(var(--sidebar-w) * -1);
+    }
+
+    .sidebar-header {
+      background: linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 65%, #0f766e 100%);
+      color: #ffffff;
+      padding: 14px 14px 12px;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-logo {
+      width: 42px;
+      height: 42px;
+      border-radius: 11px;
+      background: rgba(255, 255, 255, 0.18);
+      border: 1.5px solid rgba(255, 255, 255, 0.36);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 18px;
+      font-weight: 900;
+      line-height: 1.2;
+    }
+
+    .brand-sub {
+      font-size: 12.5px;
+      font-weight: 600;
+      opacity: 0.92;
+      margin-top: 2px;
+    }
+
+    .status-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.26);
+      border-radius: 9px;
+      padding: 5px 10px;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .status-dot-live {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .status-dot-live::before {
+      content: "";
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #4ade80;
+      box-shadow: 0 0 6px #4ade80;
+    }
+
+    /* Khu vực tìm kiếm & lọc mạch trong sidebar */
+    .sidebar-controls {
+      padding: 10px 12px 8px;
+      background: var(--bg-cream);
+      border-bottom: 1.5px solid var(--border-soft);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .search-wrap {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      background: #ffffff;
+      border: 2px solid var(--border-soft);
+      border-radius: 10px;
+      padding: 5px 10px;
+    }
+
+    .search-wrap:focus-within {
+      border-color: var(--blue);
+    }
+
+    .search-wrap input {
+      width: 100%;
+      border: none;
+      background: transparent;
+      font-family: var(--font-main);
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--text-main);
+      outline: none;
+    }
+
+    .filter-pills {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 5px;
+    }
+
+    .filter-pill {
+      font-family: var(--font-main);
+      font-size: 13px;
+      font-weight: 800;
+      padding: 5px 8px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border-soft);
+      background: #ffffff;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.14s ease;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    .filter-pill:hover {
+      background: var(--bg-cream-deep);
+      color: var(--text-main);
+    }
+
+    .filter-pill.active[data-strand="all"] { background: var(--navy); color: #ffffff; border-color: var(--navy); }
+    .filter-pill.active[data-strand="so"] { background: var(--blue); color: #ffffff; border-color: var(--blue); }
+    .filter-pill.active[data-strand="hinh"] { background: var(--teal); color: #ffffff; border-color: var(--teal); }
+    .filter-pill.active[data-strand="xacsuat"] { background: var(--purple); color: #ffffff; border-color: var(--purple); }
+
+    /* Danh sách học cụ xếp DỌC */
+    .tool-list {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 8px 10px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .tool-list::-webkit-scrollbar {
+      width: 7px;
+    }
+    .tool-list::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 999px;
+    }
+
+    .group-heading {
+      font-size: 12.5px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 6px 8px 3px;
+      margin-top: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1.5px dashed var(--border-soft);
+    }
+    .group-heading.gh-so { color: var(--blue-dark); }
+    .group-heading.gh-hinh { color: var(--teal); }
+    .group-heading.gh-xacsuat { color: var(--purple); }
+
+    .tool-item {
+      width: 100%;
+      text-align: left;
+      font-family: var(--font-main);
+      background: #ffffff;
+      border: 2px solid var(--border-soft);
+      border-left: 5px solid var(--border-soft);
+      border-radius: 12px;
+      padding: 9px 10px;
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      transition: all 0.14s ease;
+    }
+
+    .tool-item:hover {
+      background: var(--bg-cream);
+      border-color: var(--blue-border);
+      transform: translateX(2px);
+    }
+
+    .tool-item.active {
+      background: var(--blue-soft);
+      border-color: var(--blue);
+      border-left-width: 6px;
+      box-shadow: 0 3px 10px rgba(37, 99, 235, 0.14);
+    }
+
+    .tool-item.active.strand-hinh {
+      background: var(--teal-soft);
+      border-color: var(--teal);
+    }
+
+    .tool-item.active.strand-xacsuat {
+      background: var(--purple-soft);
+      border-color: var(--purple);
+    }
+
+    .item-num {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: var(--bg-cream-deep);
+      color: var(--navy);
+      font-size: 14px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .tool-item.active .item-num {
+      background: var(--blue);
+      color: #ffffff;
+    }
+    .tool-item.active.strand-hinh .item-num { background: var(--teal); }
+    .tool-item.active.strand-xacsuat .item-num { background: var(--purple); }
+
+    .item-content {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .item-title-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .item-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text-main);
+      line-height: 1.25;
+    }
+
+    .ready-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--green-bright);
+      flex-shrink: 0;
+      margin-top: 5px;
+      title: "Sẵn sàng";
+    }
+
+    .item-lesson {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-top: 3px;
+      line-height: 1.3;
+    }
+
+    /* --- CỘT PHẢI: KHU VỰC TRÌNH CHIẾU CHÍNH --- */
+    .main-stage {
+      flex: 1;
+      min-width: 0;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-cream);
+    }
+
+    .stage-topbar {
+      height: 54px;
+      background: var(--surface);
+      border-bottom: 2px solid var(--border-soft);
+      padding: 0 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .active-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .active-code-pill {
+      font-size: 13.5px;
+      font-weight: 900;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--navy);
+      color: #ffffff;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .active-name {
+      font-size: 18px;
+      font-weight: 900;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .active-strand-pill {
+      font-size: 12.5px;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .sp-so { background: var(--blue-soft); color: var(--blue-dark); border: 1.5px solid var(--blue-border); }
+    .sp-hinh { background: var(--teal-soft); color: var(--teal); border: 1.5px solid var(--teal-border); }
+    .sp-xacsuat { background: var(--purple-soft); color: var(--purple); border: 1.5px solid var(--purple-border); }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .tb-btn {
+      font-family: var(--font-main);
+      font-size: 14.5px;
+      font-weight: 800;
+      padding: 6px 12px;
+      border-radius: 9px;
+      border: 2px solid var(--border-soft);
+      background: var(--bg-cream);
+      color: var(--text-main);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      text-decoration: none;
+      transition: all 0.14s ease;
+      white-space: nowrap;
+    }
+
+    .tb-btn:hover { background: var(--bg-cream-deep); border-color: #cbd5e1; }
+    .tb-btn:active { transform: scale(0.96); }
+    .tb-btn.primary {
+      background: var(--blue);
+      border-color: var(--blue);
+      color: #ffffff;
+    }
+    .tb-btn.primary:hover { background: var(--blue-dark); }
+
+    /* Khung iframe hiển thị học cụ */
+    .frame-container {
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      position: relative;
+      background: var(--bg-cream);
+    }
+
+    .tool-iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: block;
+      background: #faf8f3;
+    }
+
+    /* Lớp phủ mờ khi mở sidebar trên màn hình nhỏ */
+    .mobile-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      z-index: 25;
+    }
+
+    @media (max-width: 960px) {
+      .sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        margin-left: 0 !important;
+        transform: translateX(0);
+      }
+      .sidebar.collapsed {
+        transform: translateX(-105%);
+      }
+      .mobile-backdrop.show {
+        display: block;
+      }
+      .active-strand-pill, .hide-sm {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-layout" id="appLayout">
+    <!-- Lớp phủ cho thiết bị màn hình nhỏ -->
+    <div id="mobileBackdrop" class="mobile-backdrop"></div>
+
+    <!-- ======================================================================
+         CỘT TRÁI: DANH SÁCH DỌC 14 HỌC CỤ SỐ TOÁN LỚP 3
+         ====================================================================== -->
+    <aside id="sidebar" class="sidebar" aria-label="Danh sách dọc 14 học cụ số Toán lớp 3">
+      <div class="sidebar-header">
+        <div class="brand-row">
+          <div class="brand-logo" aria-hidden="true">
+            <svg viewBox="0 0 40 40" width="28" height="28">
+              <rect x="4" y="6" width="14" height="14" rx="3" fill="#93c5fd" stroke="#ffffff" stroke-width="2.2"/>
+              <circle cx="29" cy="13" r="7" fill="#5eead4" stroke="#ffffff" stroke-width="2.2"/>
+              <polygon points="11,23 18,35 4,35" fill="#fcd34d" stroke="#ffffff" stroke-width="2.2" stroke-linejoin="round"/>
+              <rect x="22" y="23" width="14" height="12" rx="3" fill="#c4b5fd" stroke="#ffffff" stroke-width="2.2"/>
+            </svg>
+          </div>
+          <div>
+            <div class="brand-title">Thư viện Học cụ số Toán 3</div>
+            <div class="brand-sub">Kết nối tri thức với cuộc sống • C-P-A</div>
+          </div>
+        </div>
+
+        <div class="status-strip">
+          <span class="status-dot-live">14 / 14 Học cụ Sẵn sàng</span>
+          <span>100% Ngoại tuyến</span>
+        </div>
+      </div>
+
+      <div class="sidebar-controls">
+        <div class="search-wrap">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#64748b" stroke-width="2.4" stroke-linecap="round">
+            <circle cx="11" cy="11" r="7"></circle>
+            <line x1="20" y1="20" x2="16.2" y2="16.2"></line>
+          </svg>
+          <input type="text" id="searchInput" placeholder="Tìm tên học cụ hoặc bài học..." aria-label="Tìm kiếm học cụ" />
+        </div>
+
+        <div class="filter-pills" id="filterPills">
+          <button type="button" class="filter-pill active" data-strand="all">Tất cả (14)</button>
+          <button type="button" class="filter-pill" data-strand="so">Số &amp; Phép tính (7)</button>
+          <button type="button" class="filter-pill" data-strand="hinh">Hình &amp; Đo lường (6)</button>
+          <button type="button" class="filter-pill" data-strand="xacsuat">Thống kê – XS (1)</button>
+        </div>
+      </div>
+
+      <!-- DANH SÁCH DỌC -->
+      <nav id="toolList" class="tool-list" aria-label="Chọn học cụ trình chiếu"></nav>
+    </aside>
+
+    <!-- ======================================================================
+         CỘT PHẢI: KHUNG TRÌNH CHIẾU TRỰC TIẾP HỌC CỤ
+         ====================================================================== -->
+    <main class="main-stage" id="mainStage">
+      <header class="stage-topbar">
+        <div class="topbar-left">
+          <button type="button" id="btnToggleSidebar" class="tb-btn" title="Ẩn hoặc hiện danh sách dọc">
+            ☰ <span id="toggleSidebarTxt" class="hide-sm">Ẩn danh sách</span>
+          </button>
+
+          <div class="active-meta">
+            <span id="activeCodePill" class="active-code-pill">Học cụ 01</span>
+            <h1 id="activeName" class="active-name">Khay chia có dư tương tác</h1>
+            <span id="activeStrandPill" class="active-strand-pill sp-so">Số &amp; Phép tính</span>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <button type="button" id="btnPrev" class="tb-btn" title="Học cụ trước">← <span class="hide-sm">Trước</span></button>
+          <button type="button" id="btnNext" class="tb-btn" title="Học cụ tiếp theo"><span class="hide-sm">Tiếp</span> →</button>
+          <button type="button" id="btnReload" class="tb-btn hide-sm" title="Tải lại học cụ hiện tại">↻ Tải lại</button>
+          <a id="btnOpenTab" href="HOC_CU/khay_chia_co_du.html" target="_blank" rel="noopener" class="tb-btn hide-sm" title="Mở học cụ ở tab riêng">Tab mới ↗</a>
+          <button type="button" id="btnFullscreen" class="tb-btn primary" title="Bật hoặc tắt chế độ toàn màn hình">⛶ Toàn màn hình</button>
+        </div>
+      </header>
+
+      <div class="frame-container">
+        <iframe id="toolFrame" class="tool-iframe" src="HOC_CU/khay_chia_co_du.html" title="Khu vực trình chiếu học cụ số Toán lớp 3"></iframe>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ======================================================================
+         1. DANH MỤC ĐẦY ĐỦ 14 HỌC CỤ SẴN SÀNG TRONG THƯ MỤC HOC_CU/
+         ====================================================================== */
+      const TOOLS = [
+        {
+          id: 1,
+          code: '01',
+          strand: 'so',
+          strandLabel: 'Số & Phép tính',
+          title: 'Khay chia có dư tương tác',
+          lesson: 'Phép chia hết và phép chia có dư',
+          file: 'HOC_CU/khay_chia_co_du.html'
+        },
+        {
+          id: 2,
+          code: '02',
+          strand: 'so',
+          strandLabel: 'Số & Phép tính',
+          title: 'Thanh sơ đồ hai bước tính kéo thả',
+          lesson: 'Giải bài toán có đến hai bước tính & Rút về đơn vị',
+          file: 'HOC_CU/so_do_hai_buoc_tinh.html'
+        },
+        {
+          id: 3,
+          code: '03',
+          strand: 'so',
+          strandLabel: 'Số & Phép tính',
+          title: 'Bảng đặt tính thông minh có đèn báo nhớ',
+          lesson: 'Nhân, chia số có đến 5 chữ số với số có 1 chữ số',
+          file: 'HOC_CU/bang_dat_tinh_thong_minh.html'
+        },
+        {
+          id: 4,
+          code: '04',
+          strand: 'so',
+          strandLabel: 'Số & Phép tính',
+          title: 'Bảng nhân chia trực quan gộp nhóm',
+          lesson: 'Bảng nhân và bảng chia 6, 7, 8, 9',
+          file: 'HOC_CU/bang_nhan_chia_truc_quan.html'
+        },
+        {
+          id: 5,
+          code: '05',
+          strand: 'so',
+          strandLabel: 'Số & Phép tính',
+          title: 'Mô hình bánh chia phần phân số đơn vị',
+          lesson: 'Một phần hai, một phần ba, ..., một phần chín',
+          file: 'HOC_CU/phan_so_don_vi.html'
+        },
+        {
+          id: 6,
+          code: '06',
+          strand: 'so',
+          strandLabel: 'Số & Phép tính',
+          title: 'Thang thứ tự tính giá trị biểu thức số',
+          lesson: 'Tính giá trị biểu thức số có & không có dấu ngoặc',
+          file: 'HOC_CU/thu_tu_bieu_thuc.html'
+        },
+        {
+          id: 7,
+          code: '07',
+          strand: 'so',
+          strandLabel: 'Số & Phép tính',
+          title: 'Tia số làm tròn số (Phạm vi 100 000)',
+          lesson: 'Làm tròn đến chục, trăm, nghìn, chục nghìn',
+          file: 'HOC_CU/lam_tron_so_tia_so.html'
+        },
+        {
+          id: 8,
+          code: '08',
+          strand: 'hinh',
+          strandLabel: 'Hình học & Đo lường',
+          title: 'Phòng thí nghiệm Chu vi và Diện tích',
+          lesson: 'Chu vi, Diện tích hình chữ nhật & hình vuông',
+          file: 'HOC_CU/chu_vi_dien_tich.html'
+        },
+        {
+          id: 9,
+          code: '09',
+          strand: 'hinh',
+          strandLabel: 'Hình học & Đo lường',
+          title: 'Đồng hồ tương tác giờ hơn và giờ kém',
+          lesson: 'Thực hành xem đồng hồ: giây, phút, giờ',
+          file: 'HOC_CU/dong_ho_gio_kem.html'
+        },
+        {
+          id: 10,
+          code: '10',
+          strand: 'hinh',
+          strandLabel: 'Hình học & Đo lường',
+          title: 'Bình chia vạch mi-li-lít & Cân đo khối lượng',
+          lesson: 'Mi-li-lít, Gam, Quy đổi g ↔ kg và Nhiệt độ °C',
+          file: 'HOC_CU/binh_ml_can_gam.html'
+        },
+        {
+          id: 11,
+          code: '11',
+          strand: 'hinh',
+          strandLabel: 'Hình học & Đo lường',
+          title: 'Thước thẳng và Ê-ke số kiểm tra góc vuông',
+          lesson: 'Điểm ở giữa, Trung điểm, Góc vuông & Hình tròn (O, OM, AB)',
+          file: 'HOC_CU/thuoc_eke_goc_vuong.html'
+        },
+        {
+          id: 12,
+          code: '12',
+          strand: 'hinh',
+          strandLabel: 'Hình học & Đo lường',
+          title: 'Siêu thị mini _ Thực hành Tiền Việt Nam',
+          lesson: 'Tiền Việt Nam & bài toán mua bán trong phạm vi 100 000 đồng',
+          file: 'HOC_CU/sieu_thi_tien_viet_nam.html'
+        },
+        {
+          id: 13,
+          code: '13',
+          strand: 'hinh',
+          strandLabel: 'Hình học & Đo lường',
+          title: 'Mô hình xoay 3D Khối lập phương & Khối hộp chữ nhật',
+          lesson: 'Khối lập phương & Khối hộp chữ nhật (Đỉnh – Cạnh – Mặt)',
+          file: 'HOC_CU/khoi_lap_phuong_hop_chu_nhat.html'
+        },
+        {
+          id: 14,
+          code: '14',
+          strand: 'xacsuat',
+          strandLabel: 'Thống kê & Xác suất',
+          title: 'Hộp bóng xác suất và Bảng kiểm đếm động',
+          lesson: 'Thu thập, ghi chép bảng số liệu & Khả năng xảy ra của sự kiện',
+          file: 'HOC_CU/hop_bong_xac_suat.html'
+        }
+      ];
+
+      const STRAND_GROUPS = [
+        { key: 'so', title: 'Mạch 1: Số và Phép tính (7)', cls: 'gh-so' },
+        { key: 'hinh', title: 'Mạch 2: Hình học và Đo lường (6)', cls: 'gh-hinh' },
+        { key: 'xacsuat', title: 'Mạch 3: Thống kê và Xác suất (1)', cls: 'gh-xacsuat' }
+      ];
+
+      /* ======================================================================
+         2. TRẠNG THÁI & THAM CHIẾU DOM
+         ====================================================================== */
+      const state = {
+        strand: 'all',
+        query: '',
+        activeId: 1,
+        sidebarCollapsed: false
+      };
+
+      const els = {
+        appLayout: document.getElementById('appLayout'),
+        sidebar: document.getElementById('sidebar'),
+        mobileBackdrop: document.getElementById('mobileBackdrop'),
+        searchInput: document.getElementById('searchInput'),
+        filterPills: document.getElementById('filterPills'),
+        toolList: document.getElementById('toolList'),
+
+        btnToggleSidebar: document.getElementById('btnToggleSidebar'),
+        toggleSidebarTxt: document.getElementById('toggleSidebarTxt'),
+        activeCodePill: document.getElementById('activeCodePill'),
+        activeName: document.getElementById('activeName'),
+        activeStrandPill: document.getElementById('activeStrandPill'),
+        btnPrev: document.getElementById('btnPrev'),
+        btnNext: document.getElementById('btnNext'),
+        btnReload: document.getElementById('btnReload'),
+        btnOpenTab: document.getElementById('btnOpenTab'),
+        btnFullscreen: document.getElementById('btnFullscreen'),
+        toolFrame: document.getElementById('toolFrame')
+      };
+
+      function normalizeVi(str) {
+        return str.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+      }
+
+      /* ======================================================================
+         3. KẾT XUẤT DANH SÁCH DỌC & MỞ HỌC CỤ
+         ====================================================================== */
+      function buildItemHTML(t) {
+        const isActive = t.id === state.activeId;
+        const strandCls = t.strand === 'hinh' ? 'strand-hinh' : (t.strand === 'xacsuat' ? 'strand-xacsuat' : 'strand-so');
+        return `
+          <button type="button" class="tool-item ${strandCls} ${isActive ? 'active' : ''}" data-id="${t.id}">
+            <span class="item-num">${t.code}</span>
+            <span class="item-content">
+              <span class="item-title-row">
+                <span class="item-title">${t.title}</span>
+                <span class="ready-dot" title="Sẵn sàng"></span>
+              </span>
+              <span class="item-lesson" style="display:block;">${t.lesson}</span>
+            </span>
+          </button>
+        `;
+      }
+
+      function renderList() {
+        const q = normalizeVi(state.query.trim());
+        const filtered = TOOLS.filter(t => {
+          const matchStrand = state.strand === 'all' || t.strand === state.strand;
+          const matchQ = !q || normalizeVi(`${t.code} ${t.title} ${t.lesson}`).includes(q);
+          return matchStrand && matchQ;
+        });
+
+        if (filtered.length === 0) {
+          els.toolList.innerHTML = `<div style="padding:20px 10px; text-align:center; font-size:14.5px; font-weight:700; color:var(--text-muted);">
+            Không tìm thấy học cụ nào khớp với "${state.query}".
+          </div>`;
+          return;
+        }
+
+        let html = '';
+        if (state.strand === 'all' && !q) {
+          STRAND_GROUPS.forEach(grp => {
+            const items = filtered.filter(t => t.strand === grp.key);
+            if (items.length === 0) return;
+            html += `<div class="group-heading ${grp.cls}"><span>${grp.title}</span></div>`;
+            html += items.map(buildItemHTML).join('');
+          });
+        } else {
+          html = filtered.map(buildItemHTML).join('');
+        }
+
+        els.toolList.innerHTML = html;
+
+        els.toolList.querySelectorAll('.tool-item').forEach(btn => {
+          btn.addEventListener('click', () => {
+            selectTool(parseInt(btn.dataset.id, 10));
+            if (window.innerWidth <= 960) {
+              setSidebarCollapsed(true);
+            }
+          });
+        });
+      }
+
+      function selectTool(id) {
+        const tool = TOOLS.find(t => t.id === id);
+        if (!tool) return;
+        state.activeId = tool.id;
+
+        els.activeCodePill.textContent = `Học cụ ${tool.code}`;
+        els.activeName.textContent = tool.title;
+        els.activeStrandPill.textContent = tool.strandLabel;
+        els.activeStrandPill.className = 'active-strand-pill ' + (tool.strand === 'so' ? 'sp-so' : (tool.strand === 'hinh' ? 'sp-hinh' : 'sp-xacsuat'));
+        els.btnOpenTab.href = tool.file;
+        els.toolFrame.src = tool.file;
+
+        renderList();
+      }
+
+      function setSidebarCollapsed(collapsed) {
+        state.sidebarCollapsed = collapsed;
+        els.sidebar.classList.toggle('collapsed', collapsed);
+        els.toggleSidebarTxt.textContent = collapsed ? 'Hiện danh sách' : 'Ẩn danh sách';
+        els.mobileBackdrop.classList.toggle('show', !collapsed && window.innerWidth <= 960);
+      }
+
+      /* ======================================================================
+         4. GẮN SỰ KIỆN
+         ====================================================================== */
+      els.filterPills.addEventListener('click', (e) => {
+        const btn = e.target.closest('.filter-pill');
+        if (!btn) return;
+        els.filterPills.querySelectorAll('.filter-pill').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.strand = btn.dataset.strand;
+        renderList();
+      });
+
+      els.searchInput.addEventListener('input', (e) => {
+        state.query = e.target.value;
+        renderList();
+      });
+
+      els.btnToggleSidebar.addEventListener('click', () => {
+        setSidebarCollapsed(!state.sidebarCollapsed);
+      });
+
+      els.mobileBackdrop.addEventListener('click', () => {
+        setSidebarCollapsed(true);
+      });
+
+      els.btnPrev.addEventListener('click', () => {
+        const idx = TOOLS.findIndex(t => t.id === state.activeId);
+        const prev = TOOLS[(idx - 1 + TOOLS.length) % TOOLS.length];
+        selectTool(prev.id);
+      });
+
+      els.btnNext.addEventListener('click', () => {
+        const idx = TOOLS.findIndex(t => t.id === state.activeId);
+        const next = TOOLS[(idx + 1) % TOOLS.length];
+        selectTool(next.id);
+      });
+
+      els.btnReload.addEventListener('click', () => {
+        const tool = TOOLS.find(t => t.id === state.activeId);
+        if (tool) els.toolFrame.src = tool.file;
+      });
+
+      els.btnFullscreen.addEventListener('click', () => {
+        if (!document.fullscreenElement) {
+          if (els.appLayout.requestFullscreen) {
+            els.appLayout.requestFullscreen().catch(() => {});
+          }
+        } else {
+          document.exitFullscreen().catch(() => {});
+        }
+      });
+
+      document.addEventListener('fullscreenchange', () => {
+        els.btnFullscreen.textContent = document.fullscreenElement ? '⛶ Thoát toàn màn hình' : '⛶ Toàn màn hình';
+      });
+
+      // Khởi tạo trạng thái ban đầu (trên mobile mặc định thu gọn sidebar để thấy rõ học cụ)
+      if (window.innerWidth <= 960) {
+        setSidebarCollapsed(true);
+      }
+      selectTool(1);
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,2490 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bình chia vạch mi-li-lít &amp; Cân đo khối lượng – Toán lớp 3</title>
+  <style>
+    /* ==========================================================================
+       1. BIẾN THIẾT KẾ CHUẨN SƯ PHẠM TIỂU HỌC (100% NGOẠI TUYẾN - 16:9)
+       ========================================================================== */
+    :root {
+      --bg-cream: #fdfbf7;
+      --bg-cream-deep: #f3ede0;
+      --surface: #ffffff;
+      --border-soft: #dfd7c6;
+      --text-main: #1e293b;
+      --text-muted: #475569;
+
+      --navy: #1e3a8a;
+      --blue: #2563eb;
+      --blue-dark: #1d4ed8;
+      --blue-soft: #eff6ff;
+      --blue-border: #93c5fd;
+
+      --teal: #0d9488;
+      --teal-dark: #0f766e;
+      --teal-soft: #f0fdfa;
+      --teal-border: #5eead4;
+
+      --purple: #6d28d9;
+      --purple-dark: #5b21b6;
+      --purple-soft: #f5f3ff;
+      --purple-border: #c4b5fd;
+
+      --orange: #ea580c;
+      --orange-dark: #c2410c;
+      --orange-soft: #fff7ed;
+      --orange-border: #fdba74;
+
+      --green: #16a34a;
+      --green-dark: #15803d;
+      --green-soft: #f0fdf4;
+      --green-border: #86efac;
+
+      --red: #dc2626;
+      --red-soft: #fef2f2;
+      --red-border: #fca5a5;
+
+      --font-main: "Segoe UI", Roboto, Arial, sans-serif;
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 20px;
+      --shadow-sm: 0 2px 8px rgba(30, 41, 59, 0.06);
+      --shadow-md: 0 6px 18px rgba(30, 41, 59, 0.09);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      font-family: var(--font-main);
+      font-size: 20px;
+      line-height: 1.35;
+      color: var(--text-main);
+      background: var(--bg-cream);
+      overflow: hidden;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* ==========================================================================
+       2. BỐ CỤC TỔNG THỂ 100VW x 100VH (VỪA KHÍT TIVI 16:9 KHÔNG CUỘN TRANG)
+       ========================================================================== */
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      width: 100vw;
+      height: 100vh;
+      max-width: 1920px;
+      margin: 0 auto;
+      padding: 8px 14px 10px;
+      gap: 8px;
+    }
+
+    /* --- HEADER --- */
+    .app-header {
+      min-height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--surface);
+      border: 2px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      padding: 6px 12px;
+      box-shadow: var(--shadow-sm);
+      flex-shrink: 0;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex-wrap: wrap;
+    }
+
+    .brand-title {
+      font-size: 20px;
+      font-weight: 900;
+      color: var(--navy);
+      white-space: nowrap;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tab-switcher {
+      display: flex;
+      gap: 5px;
+      background: var(--blue-soft);
+      padding: 4px;
+      border-radius: 12px;
+      border: 2px solid var(--blue-border);
+    }
+
+    .tab-btn {
+      font-family: var(--font-main);
+      font-size: 17px;
+      font-weight: 800;
+      padding: 6px 12px;
+      border: none;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--navy);
+      cursor: pointer;
+      transition: all 0.16s ease;
+      white-space: nowrap;
+    }
+
+    .tab-btn:hover { background: rgba(255, 255, 255, 0.72); }
+    .tab-btn.active {
+      background: var(--navy);
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(30, 58, 138, 0.25);
+    }
+
+    .mode-switcher {
+      display: flex;
+      gap: 5px;
+      background: var(--bg-cream-deep);
+      padding: 4px;
+      border-radius: 12px;
+      border: 2px solid var(--border-soft);
+      flex-shrink: 0;
+    }
+
+    .mode-btn {
+      font-family: var(--font-main);
+      font-size: 17px;
+      font-weight: 800;
+      padding: 6px 14px;
+      border: none;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.16s ease;
+      white-space: nowrap;
+    }
+
+    .mode-btn:hover { background: rgba(255, 255, 255, 0.75); color: var(--text-main); }
+    .mode-btn.active[data-mode="explore"] { background: var(--blue); color: #ffffff; }
+    .mode-btn.active[data-mode="practice"] { background: var(--teal); color: #ffffff; }
+    .mode-btn.active[data-mode="challenge"] { background: var(--purple); color: #ffffff; }
+
+    /* ==========================================================================
+       3. THÀNH PHẦN DÙNG CHUNG (PANEL, NÚT BẤM, CÔNG TẮC, BÀN PHÍM SỐ ẢO)
+       ========================================================================== */
+    .tab-view {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      gap: 10px;
+    }
+
+    .tab-mass-wrap {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .mass-subnav {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      background: var(--surface);
+      border: 2px solid var(--border-soft);
+      border-radius: 14px;
+      padding: 6px 12px;
+      flex-shrink: 0;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .subnav-btn {
+      font-family: var(--font-main);
+      font-size: 19px;
+      font-weight: 800;
+      padding: 7px 22px;
+      border-radius: 11px;
+      border: 2px solid var(--border-soft);
+      background: var(--bg-cream);
+      color: var(--text-main);
+      cursor: pointer;
+      transition: all 0.16s ease;
+      white-space: nowrap;
+    }
+
+    .subnav-btn:hover { background: var(--blue-soft); border-color: var(--blue-border); }
+    .subnav-btn.active {
+      background: var(--teal);
+      color: #ffffff;
+      border-color: var(--teal-dark);
+      box-shadow: 0 3px 8px rgba(13, 148, 136, 0.28);
+    }
+    .subnav-btn.active[data-sub="convert"] {
+      background: var(--purple);
+      border-color: var(--purple-dark);
+      box-shadow: 0 3px 8px rgba(109, 40, 217, 0.28);
+    }
+
+    .grid-vol { grid-template-columns: 47fr 53fr; }
+    .grid-mass { grid-template-columns: 51fr 49fr; }
+    .grid-conv { grid-template-columns: 48fr 52fr; }
+    .grid-temp { grid-template-columns: 44fr 56fr; }
+
+    .panel {
+      background: var(--surface);
+      border: 2px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      padding: 10px 14px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      overflow: hidden;
+      gap: 8px;
+    }
+
+    .panel-title-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+      flex-wrap: wrap;
+    }
+
+    .panel-title {
+      font-size: 20px;
+      font-weight: 900;
+      color: var(--navy);
+    }
+
+    .card-box {
+      background: var(--bg-cream);
+      border: 2px solid var(--border-soft);
+      border-radius: 14px;
+      padding: 9px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+
+    .btn {
+      font-family: var(--font-main);
+      font-size: 18px;
+      font-weight: 800;
+      padding: 8px 14px;
+      border-radius: 11px;
+      border: 2px solid transparent;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.1s ease, background 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn:active { transform: scale(0.96); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-blue { background: var(--blue); color: #ffffff; }
+    .btn-blue:hover:not(:disabled) { background: var(--blue-dark); }
+    .btn-teal { background: var(--teal); color: #ffffff; }
+    .btn-teal:hover:not(:disabled) { background: var(--teal-dark); }
+    .btn-purple { background: var(--purple); color: #ffffff; }
+    .btn-purple:hover:not(:disabled) { background: var(--purple-dark); }
+    .btn-green { background: var(--green); color: #ffffff; }
+    .btn-green:hover:not(:disabled) { background: var(--green-dark); }
+    .btn-orange { background: var(--orange); color: #ffffff; }
+    .btn-orange:hover:not(:disabled) { background: var(--orange-dark); }
+    .btn-soft {
+      background: var(--surface);
+      color: var(--text-main);
+      border-color: var(--border-soft);
+    }
+    .btn-soft:hover:not(:disabled) { background: var(--bg-cream-deep); }
+    .btn-soft.active {
+      background: var(--blue-soft);
+      color: var(--blue-dark);
+      border-color: var(--blue);
+    }
+
+    .toggle-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 2px solid var(--border-soft);
+      background: var(--surface);
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text-main);
+      cursor: pointer;
+    }
+
+    .toggle-pill.is-on {
+      background: var(--blue-soft);
+      border-color: var(--blue);
+      color: var(--blue-dark);
+    }
+
+    .toggle-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #cbd5e1;
+    }
+
+    .toggle-pill.is-on .toggle-dot { background: var(--blue); }
+
+    .badge-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 14px;
+      border-radius: 999px;
+      font-size: 18px;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
+    .badge-green { background: var(--green-soft); border: 2px solid var(--green); color: var(--green-dark); }
+    .badge-blue { background: var(--blue-soft); border: 2px solid var(--blue); color: var(--blue-dark); }
+    .badge-purple { background: var(--purple-soft); border: 2px solid var(--purple); color: var(--purple-dark); }
+    .badge-orange { background: var(--orange-soft); border: 2px solid var(--orange); color: var(--orange-dark); }
+
+    .feedback-box {
+      padding: 9px 12px;
+      border-radius: 12px;
+      border: 2px solid var(--border-soft);
+      background: var(--bg-cream);
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text-main);
+      line-height: 1.35;
+      flex-shrink: 0;
+    }
+
+    .feedback-box.ok { background: var(--green-soft); border-color: var(--green); color: var(--green-dark); }
+    .feedback-box.warn { background: var(--orange-soft); border-color: var(--orange); color: #9a3412; }
+    .feedback-box.err { background: var(--red-soft); border-color: var(--red); color: #991b1b; }
+
+    /* Bàn phím số ảo gọn gàng */
+    .numpad-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .input-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 20px;
+      font-weight: 800;
+      flex-wrap: wrap;
+    }
+
+    .ans-input {
+      width: 132px;
+      padding: 5px 10px;
+      border-radius: 11px;
+      border: 3px solid var(--blue);
+      font-family: var(--font-main);
+      font-size: 26px;
+      font-weight: 900;
+      text-align: center;
+      color: var(--navy);
+      background: #ffffff;
+      outline: none;
+    }
+
+    .ans-input.active-focus {
+      border-color: var(--purple);
+      box-shadow: 0 0 0 3px rgba(109, 40, 217, 0.22);
+    }
+
+    .mini-numpad {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 6px;
+    }
+
+    .nkey {
+      height: 44px;
+      border-radius: 10px;
+      border: 2px solid var(--blue-border);
+      background: var(--blue-soft);
+      color: var(--navy);
+      font-family: var(--font-main);
+      font-size: 22px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .nkey:hover { background: #dbeafe; }
+    .nkey:active { transform: scale(0.95); }
+    .nkey.del {
+      grid-column: span 2;
+      font-size: 17px;
+      background: var(--orange-soft);
+      border-color: var(--orange-border);
+      color: var(--orange-dark);
+    }
+
+    .svg-stage {
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #fcfbf7;
+      border: 2px solid #e5e7eb;
+      border-radius: 16px;
+      position: relative;
+      overflow: hidden;
+      padding: 6px;
+    }
+
+    .svg-stage svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* ==========================================================================
+       4. STYLE RIÊNG THẺ 1: ĐO DUNG TÍCH (ml, l)
+       ========================================================================== */
+    .cups-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .cup-btn {
+      background: var(--surface);
+      border: 2.5px solid var(--blue-border);
+      border-radius: 14px;
+      padding: 7px 6px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      transition: transform 0.14s ease, background 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .cup-btn:hover { background: var(--blue-soft); transform: translateY(-2px); box-shadow: var(--shadow-sm); }
+    .cup-btn:active { transform: scale(0.96); }
+
+    .cup-label { font-size: 19px; font-weight: 900; color: var(--blue-dark); }
+
+    .readout-big {
+      font-size: 32px;
+      font-weight: 900;
+      color: var(--navy);
+      background: var(--blue-soft);
+      border: 2.5px solid var(--blue);
+      border-radius: 14px;
+      padding: 7px 14px;
+      text-align: center;
+    }
+
+    .history-box {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text-muted);
+      background: var(--surface);
+      border: 2px solid var(--border-soft);
+      border-radius: 12px;
+      padding: 8px 12px;
+      min-height: 44px;
+    }
+
+    @keyframes waterWave {
+      0%, 100% { transform: translateX(0); }
+      50% { transform: translateX(-10px); }
+    }
+    .water-wave-path { animation: waterWave 2.4s ease-in-out infinite; }
+
+    @keyframes pourFlow {
+      0% { stroke-dashoffset: 24; }
+      100% { stroke-dashoffset: 0; }
+    }
+    .pour-stream { stroke-dasharray: 12 6; animation: pourFlow 0.35s linear infinite; }
+
+    /* ==========================================================================
+       5. STYLE RIÊNG THẺ 2: CÂN HAI ĐĨA, CÂN ĐỒNG HỒ & QUY ĐỔI g ↔ kg
+       ========================================================================== */
+    .items-shelf {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+    }
+
+    .weights-shelf {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .item-card-btn {
+      background: var(--surface);
+      border: 2px solid var(--border-soft);
+      border-radius: 12px;
+      padding: 6px 4px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      transition: all 0.14s ease;
+    }
+
+    .item-card-btn:hover { border-color: var(--blue); background: var(--blue-soft); transform: translateY(-2px); }
+    .item-card-name { font-size: 14px; font-weight: 800; color: var(--text-main); text-align: center; line-height: 1.15; }
+    .item-card-mass { font-size: 15px; font-weight: 900; color: var(--blue-dark); }
+
+    .pan-totals-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .pan-total-card {
+      padding: 7px 10px;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 2px solid var(--blue-border);
+      text-align: center;
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    .pan-total-val { font-size: 22px; font-weight: 900; color: var(--navy); }
+
+    /* Style riêng Mục con 2C: Quy đổi g ↔ kg */
+    .conv-display-board {
+      background: var(--surface);
+      border: 3px solid var(--purple-border);
+      border-radius: 16px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      text-align: center;
+    }
+
+    .conv-eq-line {
+      font-size: 32px;
+      font-weight: 900;
+      letter-spacing: 0.02em;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .kg-color { color: var(--teal-dark); }
+    .g-color { color: var(--blue-dark); }
+
+    .conv-sub-eq {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--text-muted);
+    }
+
+    .sample-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .sample-chip {
+      font-family: var(--font-main);
+      font-size: 15px;
+      font-weight: 800;
+      padding: 5px 10px;
+      border-radius: 9px;
+      border: 2px solid var(--purple-border);
+      background: var(--purple-soft);
+      color: var(--purple-dark);
+      cursor: pointer;
+    }
+
+    .sample-chip:hover { background: #ede9fe; }
+
+    .stepper-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .stepper-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface);
+      border: 2px solid var(--teal-border);
+      border-radius: 12px;
+      padding: 4px 8px;
+    }
+
+    .step-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 9px;
+      border: none;
+      background: var(--teal-soft);
+      color: var(--teal-dark);
+      font-size: 24px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .step-btn:hover { background: #ccfbf1; }
+
+    .cmp-btn-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .cmp-sign-btn {
+      height: 64px;
+      font-family: var(--font-main);
+      font-size: 38px;
+      font-weight: 900;
+      border-radius: 14px;
+      border: 3px solid var(--purple-border);
+      background: var(--surface);
+      color: var(--purple-dark);
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .cmp-sign-btn:hover { background: var(--purple-soft); transform: translateY(-2px); }
+    .cmp-sign-btn.correct { background: var(--green-soft); border-color: var(--green); color: var(--green-dark); }
+    .cmp-sign-btn.wrong { background: var(--red-soft); border-color: var(--red); color: var(--red); }
+
+    /* ==========================================================================
+       6. STYLE RIÊNG THẺ 3: ĐỌC NHIỆT KẾ (°C)
+       ========================================================================== */
+    .temp-adjust-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .weather-card {
+      flex: 1;
+      min-height: 0;
+      border-radius: 16px;
+      border: 2px solid var(--border-soft);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-around;
+      text-align: center;
+      gap: 8px;
+      transition: background 0.3s ease;
+    }
+
+    .weather-svg-wrap {
+      width: 220px;
+      height: 150px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .temp-big-num { font-size: 52px; font-weight: 900; color: var(--red); line-height: 1; }
+    .temp-desc { font-size: 22px; font-weight: 800; color: var(--navy); }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 1024px) {
+      html, body { overflow: auto; }
+      .app-shell { height: auto; min-height: 100vh; }
+      .app-header { flex-direction: column; align-items: stretch; }
+      .tab-view { grid-template-columns: 1fr !important; }
+      .svg-stage { min-height: 300px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ======================================================================
+         HEADER: TÊN HỌC CỤ + 3 THẺ THỰC HÀNH + 3 CHẾ ĐỘ PHÂN HÓA
+         ====================================================================== -->
+    <header class="app-header">
+      <div class="header-left">
+        <div class="brand-title">
+          <svg viewBox="0 0 36 36" width="32" height="32" aria-hidden="true">
+            <rect x="6" y="4" width="24" height="28" rx="4" fill="#eff6ff" stroke="#1e3a8a" stroke-width="2.6"/>
+            <rect x="8" y="16" width="20" height="14" rx="2" fill="#38bdf8"/>
+            <line x1="8" y1="12" x2="15" y2="12" stroke="#1e3a8a" stroke-width="2"/>
+            <line x1="8" y1="20" x2="15" y2="20" stroke="#1e3a8a" stroke-width="2"/>
+            <line x1="8" y1="26" x2="15" y2="26" stroke="#1e3a8a" stroke-width="2"/>
+          </svg>
+          <span>Bình chia vạch mi-li-lít &amp; Cân đo khối lượng</span>
+        </div>
+
+        <div class="tab-switcher" role="tablist">
+          <button type="button" class="tab-btn active" data-tab="vol">1. Đo dung tích (ml, l)</button>
+          <button type="button" class="tab-btn" data-tab="mass">2. Đo khối lượng (g, kg)</button>
+          <button type="button" class="tab-btn" data-tab="temp">3. Đọc nhiệt kế (°C)</button>
+        </div>
+      </div>
+
+      <nav class="mode-switcher" aria-label="Chọn chế độ phân hóa">
+        <button type="button" class="mode-btn active" data-mode="explore">Khám phá</button>
+        <button type="button" class="mode-btn" data-mode="practice">Thực hành</button>
+        <button type="button" class="mode-btn" data-mode="challenge">Thử thách</button>
+      </nav>
+    </header>
+
+    <!-- ======================================================================
+         THẺ 1: ĐO DUNG TÍCH (ml, l)
+         ====================================================================== -->
+    <main id="tabVol" class="tab-view grid-vol">
+      <section class="panel">
+        <div class="panel-title-bar">
+          <span class="panel-title">Bình chia vạch 1 000 ml (1 l)</span>
+          <span id="volFullBadge" class="badge-pill badge-green hidden">★ 1 000 ml = 1 l!</span>
+        </div>
+        <div id="volSvgStage" class="svg-stage" aria-label="Bình chia vạch 1 000 ml"></div>
+      </section>
+
+      <section class="panel" style="justify-content: space-between; overflow-y: auto;">
+        <!-- 1A. KHÁM PHÁ -->
+        <div id="volExplorePanel" style="display:flex; flex-direction:column; gap:10px; flex:1;">
+          <div class="card-box">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+              <span style="font-weight:800; color:var(--navy);">Bấm cốc để rót nước vào bình:</span>
+              <button type="button" id="volToggleStepA" class="toggle-pill is-on">
+                <span>Hiện số đo (Bước A)</span><span class="toggle-dot"></span>
+              </button>
+            </div>
+            <div class="cups-grid" id="volExploreCups"></div>
+            <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px;">
+              <button type="button" id="volSub100" class="btn btn-soft">Đổ bớt 100 ml</button>
+              <button type="button" id="volUndo" class="btn btn-soft">Hoàn tác</button>
+              <button type="button" id="volEmpty" class="btn btn-orange">Làm trống</button>
+            </div>
+          </div>
+
+          <div id="volStepABox" style="display:flex; flex-direction:column; gap:8px;">
+            <div id="volBigReadout" class="readout-big">0 ml</div>
+            <div id="volHistoryBox" class="history-box">Chưa rót nước vào bình. Hãy chọn một cốc đong phía trên!</div>
+          </div>
+
+          <div id="volExploreFeedback" class="feedback-box">
+            Ghi nhớ: <strong>1 l = 1 000 ml</strong>. Quan sát kính lúp bên trái để đọc chính xác từng vạch 50 ml!
+          </div>
+        </div>
+
+        <!-- 1B. THỰC HÀNH -->
+        <div id="volPracticePanel" class="hidden" style="display:flex; flex-direction:column; gap:10px; flex:1;">
+          <div class="card-box">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+              <span style="font-weight:800; color:var(--teal-dark);">Đọc lượng nước trong bình:</span>
+              <button type="button" id="volNewPractice" class="btn btn-teal">Tạo mới</button>
+            </div>
+            <div class="numpad-wrap">
+              <div class="input-row">
+                <label for="volPracInput">Lượng nước là:</label>
+                <input type="number" id="volPracInput" class="ans-input" placeholder="?" />
+                <span>ml</span>
+              </div>
+              <div class="mini-numpad" data-target="volPracInput"></div>
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                <button type="button" id="volCheckPrac" class="btn btn-green">Kiểm tra</button>
+                <button type="button" id="volRevealPrac" class="btn btn-soft">Hiện đáp án</button>
+              </div>
+            </div>
+          </div>
+          <div id="volPracFeedback" class="feedback-box">
+            Hãy nhìn kỹ mực nước ngang vạch nào trên bình rồi nhập số mi-li-lít nhé!
+          </div>
+        </div>
+
+        <!-- 1C. THỬ THÁCH -->
+        <div id="volChallengePanel" class="hidden" style="display:flex; flex-direction:column; gap:10px; flex:1;">
+          <div class="card-box" style="background:var(--purple-soft); border-color:var(--purple-border);">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+              <span id="volChalTitle" style="font-size:21px; font-weight:900; color:var(--purple-dark);">Nhiệm vụ 1/8: Đong đúng 750 ml</span>
+              <span id="volChalCount" class="badge-pill badge-purple">Số lần rót: 0</span>
+            </div>
+            <div class="cups-grid" id="volChalCups"></div>
+            <div style="display:grid; grid-template-columns:1fr 1fr 1.2fr; gap:8px;">
+              <button type="button" id="volChalSub100" class="btn btn-soft">Đổ bớt 100 ml</button>
+              <button type="button" id="volChalReset" class="btn btn-orange">Làm trống</button>
+              <button type="button" id="volChalNext" class="btn btn-purple">Nhiệm vụ tiếp →</button>
+            </div>
+          </div>
+          <div id="volChalReadout" class="readout-big">Hiện tại: 0 ml</div>
+          <div id="volChalFeedback" class="feedback-box">
+            Hãy kết hợp các cốc 100 ml, 200 ml, 250 ml, 500 ml để đong đúng lượng nước mục tiêu!
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ======================================================================
+         THẺ 2: ĐO KHỐI LƯỢNG (g, kg) – 3 MỤC CON RÕ RÀNG
+         ====================================================================== -->
+    <section id="tabMass" class="tab-mass-wrap hidden">
+      <!-- THANH CHUYỂN 3 MỤC CON -->
+      <div class="mass-subnav" role="tablist">
+        <button type="button" class="subnav-btn active" data-sub="balance">Cân hai đĩa</button>
+        <button type="button" class="subnav-btn" data-sub="dial">Cân đồng hồ (0 – 2 kg)</button>
+        <button type="button" class="subnav-btn" data-sub="convert">Quy đổi g ↔ kg</button>
+      </div>
+
+      <!-- MỤC CON 2A & 2B: CÂN HAI ĐĨA VÀ CÂN ĐỒNG HỒ -->
+      <div id="massScaleView" class="tab-view grid-mass">
+        <section class="panel">
+          <div class="panel-title-bar">
+            <span class="panel-title" id="massScaleTitle">Cân hai đĩa thăng bằng</span>
+            <span id="massBalanceBadge" class="badge-pill badge-green hidden">★ THĂNG BẰNG!</span>
+          </div>
+          <div id="massSvgStage" class="svg-stage" aria-label="Mô phỏng cân đo khối lượng"></div>
+        </section>
+
+        <section class="panel" style="justify-content: space-between; overflow-y: auto;">
+          <!-- KHÁM PHÁ (Cân hai đĩa & Cân đồng hồ) -->
+          <div id="massExplorePanel" style="display:flex; flex-direction:column; gap:8px; flex:1;">
+            <div class="card-box" style="gap:6px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+                <span id="massItemShelfLabel" style="font-size:17px; font-weight:800; color:var(--navy);">Đồ vật (bấm đặt lên đĩa trái):</span>
+                <button type="button" id="massToggleStepA" class="toggle-pill is-on" style="font-size:15px; padding:4px 10px;">
+                  <span>Hiện số đo (Bước A)</span><span class="toggle-dot"></span>
+                </button>
+              </div>
+              <div class="items-shelf" id="massItemsShelf"></div>
+            </div>
+
+            <div id="massWeightsCard" class="card-box" style="gap:6px;">
+              <span style="font-size:17px; font-weight:800; color:var(--purple-dark);">Quả cân chuẩn (bấm đặt lên đĩa phải):</span>
+              <div class="weights-shelf" id="massWeightsShelf"></div>
+            </div>
+
+            <div class="pan-totals-row" id="massTotalsRow">
+              <div class="pan-total-card">
+                <div id="massLeftLabel">Đĩa trái (Đồ vật)</div>
+                <div id="massLeftVal" class="pan-total-val">0 g</div>
+              </div>
+              <div class="pan-total-card" id="massRightCard">
+                <div>Đĩa phải (Quả cân)</div>
+                <div id="massRightVal" class="pan-total-val">0 g</div>
+              </div>
+            </div>
+
+            <button type="button" id="massClearAll" class="btn btn-orange" style="width:100%;">Xóa sạch đĩa cân</button>
+            <div id="massExploreFeedback" class="feedback-box">
+              Nhấp trực tiếp vào vật trên đĩa cân để nhấc ra. Ghi nhớ: <strong>1 kg = 1 000 g</strong>.
+            </div>
+          </div>
+
+          <!-- THỰC HÀNH (Cân hai đĩa: cân túi hàng | Cân đồng hồ: đọc kim) -->
+          <div id="massPracticePanel" class="hidden" style="display:flex; flex-direction:column; gap:8px; flex:1;">
+            <div class="card-box">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+                <span id="massPracHeader" style="font-weight:800; color:var(--teal-dark);">Đặt quả cân đĩa phải để cân thăng bằng:</span>
+                <button type="button" id="massNewPrac" class="btn btn-teal" style="font-size:16px; padding:6px 12px;">Túi hàng mới</button>
+              </div>
+
+              <!-- Quả cân chỉ hiện khi Thực hành ở Cân hai đĩa -->
+              <div id="massPracBalanceWeights" class="hidden" style="display:flex; flex-direction:column; gap:6px;">
+                <div class="weights-shelf" id="massPracWeightsShelf"></div>
+                <button type="button" id="massPracClearWeights" class="btn btn-soft" style="font-size:15px; padding:5px 10px;">Xóa quả cân đĩa phải</button>
+              </div>
+
+              <div class="numpad-wrap">
+                <div class="input-row">
+                  <label for="massPracInput">Túi hàng nặng:</label>
+                  <input type="number" id="massPracInput" class="ans-input" placeholder="?" />
+                  <span>g</span>
+                </div>
+                <div class="mini-numpad" data-target="massPracInput"></div>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                  <button type="button" id="massCheckPrac" class="btn btn-green">Kiểm tra</button>
+                  <button type="button" id="massRevealPrac" class="btn btn-soft">Hiện đáp án</button>
+                </div>
+              </div>
+            </div>
+            <div id="massPracFeedback" class="feedback-box">
+              Hãy cân hoặc đọc khối lượng túi hàng rồi nhập kết quả theo đơn vị gam nhé!
+            </div>
+          </div>
+
+          <!-- THỬ THÁCH (Cân hai đĩa: Hộp bí ẩn | Cân đồng hồ: Thêm bao nhiêu g để tròn 1 kg / 2 kg) -->
+          <div id="massChallengePanel" class="hidden" style="display:flex; flex-direction:column; gap:8px; flex:1;">
+            <div class="card-box" style="background:var(--purple-soft); border-color:var(--purple-border);">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+                <span id="massChalTitle" style="font-size:19px; font-weight:900; color:var(--purple-dark);">Câu 1/8: Tìm khối lượng Hộp bí ẩn</span>
+                <button type="button" id="massChalNext" class="btn btn-purple" style="font-size:16px; padding:6px 12px;">Câu tiếp →</button>
+              </div>
+              <div id="massChalDesc" style="font-size:18px; font-weight:700; color:#4c1d95;"></div>
+              <div class="numpad-wrap">
+                <div class="input-row">
+                  <label id="massChalLabel" for="massChalInput">Hộp bí ẩn nặng:</label>
+                  <input type="number" id="massChalInput" class="ans-input" placeholder="?" />
+                  <span>g</span>
+                </div>
+                <div class="mini-numpad" data-target="massChalInput"></div>
+                <button type="button" id="massCheckChal" class="btn btn-green" style="width:100%;">Kiểm tra kết quả</button>
+              </div>
+            </div>
+            <div id="massChalFeedback" class="feedback-box">
+              Hãy đổi <strong>1 kg = 1 000 g</strong> để tính thật chính xác nhé!
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- MỤC CON 2C: QUY ĐỔI ĐƠN VỊ g ↔ kg (TRỌNG TÂM MỚI TOÁN LỚP 3 KNTT) -->
+      <div id="massConvertView" class="tab-view grid-conv hidden">
+        <!-- BÊN TRÁI: MÔ HÌNH TRỰC QUAN SVG (C-P) -->
+        <section class="panel">
+          <div class="panel-title-bar">
+            <span class="panel-title" id="convVisualTitle">Mô hình trực quan: 1 kg = 1 000 g</span>
+            <button type="button" id="convSplitBtn" class="btn btn-teal" style="font-size:16px; padding:6px 12px;">
+              Tách 1 kg thành gam
+            </button>
+          </div>
+          <div id="convSvgStage" class="svg-stage" aria-label="Mô hình trực quan quy đổi gam và ki-lô-gam"></div>
+        </section>
+
+        <!-- BÊN PHẢI: ĐIỀU KHIỂN QUY ĐỔI THEO 3 CHẾ ĐỘ PHÂN HÓA -->
+        <section class="panel" style="justify-content: space-between; overflow-y: auto;">
+          <!-- 2C-1: KHÁM PHÁ (Phòng thí nghiệm quy đổi C-P-A) -->
+          <div id="convExplorePanel" style="display:flex; flex-direction:column; gap:8px; flex:1;">
+            <div class="card-box" style="gap:7px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+                <span style="font-weight:800; color:var(--navy);">Tự tạo khối lượng để quan sát quy đổi:</span>
+                <button type="button" id="convToggleStepA" class="toggle-pill is-on" style="font-size:15px; padding:4px 10px;">
+                  <span>Hiện kết quả (Bước A)</span><span class="toggle-dot"></span>
+                </button>
+              </div>
+
+              <div class="stepper-row">
+                <div class="stepper-box">
+                  <span style="font-weight:800; color:var(--teal-dark);">Số kg (0–5):</span>
+                  <button type="button" class="step-btn" id="convKgMinus">−</button>
+                  <span id="convKgVal" style="font-size:24px; font-weight:900; min-width:30px; text-align:center; color:var(--teal-dark);">1</span>
+                  <button type="button" class="step-btn" id="convKgPlus">+</button>
+                </div>
+
+                <div style="display:flex; gap:5px; flex-wrap:wrap; align-items:center;">
+                  <button type="button" class="btn btn-soft conv-add-g" data-g="50" style="font-size:16px; padding:6px 10px;">+50 g</button>
+                  <button type="button" class="btn btn-soft conv-add-g" data-g="100" style="font-size:16px; padding:6px 10px;">+100 g</button>
+                  <button type="button" class="btn btn-soft conv-add-g" data-g="200" style="font-size:16px; padding:6px 10px;">+200 g</button>
+                  <button type="button" class="btn btn-soft conv-add-g" data-g="500" style="font-size:16px; padding:6px 10px;">+500 g</button>
+                  <button type="button" id="convResetG" class="btn btn-orange" style="font-size:15px; padding:6px 10px;">Xóa lẻ</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Bảng quy đổi 2 chiều mã hóa màu theo hàng -->
+            <div id="convResultBoard" class="conv-display-board">
+              <div id="convEqForward" class="conv-eq-line"></div>
+              <div id="convEqReverse" class="conv-sub-eq"></div>
+            </div>
+
+            <!-- 5 ví dụ mẫu chuẩn SGK lớp 3 -->
+            <div class="card-box" style="gap:6px;">
+              <span style="font-size:16px; font-weight:800; color:var(--purple-dark);":</span>
+              <div class="sample-chips" id="convSampleChips">
+                <button type="button" class="sample-chip" data-kg="1" data-g="0">1 kg = 1 000 g</button>
+                <button type="button" class="sample-chip" data-kg="3" data-g="0">3 kg = 3 000 g</button>
+                <button type="button" class="sample-chip" data-kg="1" data-g="500">1 kg 500 g = 1 500 g</button>
+                <button type="button" class="sample-chip" data-kg="2" data-g="200">2 kg 200 g = 2 200 g</button>
+                <button type="button" class="sample-chip" data-kg="1" data-g="50">1 kg 50 g = 1 050 g (Chú ý số 0!)</button>
+              </div>
+            </div>
+
+            <div id="convExploreFeedback" class="feedback-box">
+              Mẹo nhớ: Chữ số <strong class="kg-color">hàng nghìn</strong> là số <strong>kg</strong>, ba chữ số <strong class="g-color">hàng trăm, chục, đơn vị</strong> là số <strong>g</strong>!
+            </div>
+          </div>
+
+          <!-- 2C-2: THỰC HÀNH (Luyện quy đổi 4 tiểu dạng) -->
+          <div id="convPracticePanel" class="hidden" style="display:flex; flex-direction:column; gap:8px; flex:1;">
+            <div class="card-box" style="gap:8px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+                <div style="display:flex; gap:5px;" id="convPracFilterRow">
+                  <button type="button" class="btn btn-soft active" data-f="all" style="font-size:15px; padding:5px 10px;">Tất cả</button>
+                  <button type="button" class="btn btn-soft" data-f="kg2g" style="font-size:15px; padding:5px 10px;">Đổi kg → g</button>
+                  <button type="button" class="btn btn-soft" data-f="g2kg" style="font-size:15px; padding:5px 10px;">Đổi g → kg</button>
+                </div>
+                <button type="button" id="convNewPrac" class="btn btn-teal" style="font-size:16px; padding:6px 12px;">Câu mới</button>
+              </div>
+
+              <div id="convPracQuestion" class="conv-display-board" style="padding:10px;"></div>
+
+              <div class="numpad-wrap">
+                <div class="mini-numpad" id="convPracNumpad"></div>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                  <button type="button" id="convToggleHint" class="btn btn-purple">Xem mô hình gợi ý</button>
+                  <button type="button" id="convCheckPrac" class="btn btn-green">Kiểm tra</button>
+                </div>
+              </div>
+            </div>
+            <div id="convPracFeedback" class="feedback-box">
+              Hãy nhập số thích hợp vào ô trống rồi bấm Kiểm tra nhé!
+            </div>
+          </div>
+
+          <!-- 2C-3: THỬ THÁCH (So sánh & Tính toán khác đơn vị) -->
+          <div id="convChallengePanel" class="hidden" style="display:flex; flex-direction:column; gap:8px; flex:1;">
+            <div class="card-box" style="background:var(--purple-soft); border-color:var(--purple-border); gap:8px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+                <div style="display:flex; gap:6px;" id="convChalTypeRow">
+                  <button type="button" class="btn btn-soft active" data-ct="compare" style="font-size:15px; padding:5px 11px;">1. So sánh (&gt;, &lt;, =)</button>
+                  <button type="button" class="btn btn-soft" data-ct="calc" style="font-size:15px; padding:5px 11px;">2. Tính toán khác đơn vị</button>
+                </div>
+                <button type="button" id="convNextChal" class="btn btn-purple" style="font-size:16px; padding:6px 12px;">Câu tiếp →</button>
+              </div>
+
+              <div id="convChalQuestion" class="conv-display-board" style="padding:12px;"></div>
+
+              <!-- Nút chọn dấu >, <, = -->
+              <div id="convCmpBtns" class="cmp-btn-row">
+                <button type="button" class="cmp-sign-btn" data-sign=">">&gt;</button>
+                <button type="button" class="cmp-sign-btn" data-sign="<">&lt;</button>
+                <button type="button" class="cmp-sign-btn" data-sign="=">=</button>
+              </div>
+
+              <!-- Bàn phím nhập đáp án cho Tính toán khác đơn vị -->
+              <div id="convCalcInputArea" class="numpad-wrap hidden">
+                <div class="mini-numpad" data-target="convChalCalcInput"></div>
+                <button type="button" id="convCheckChalCalc" class="btn btn-green" style="width:100%;">Kiểm tra kết quả</button>
+              </div>
+            </div>
+            <div id="convChalFeedback" class="feedback-box">
+              Mẹo: Hãy đổi cả hai vế về cùng đơn vị <strong>gam (g)</strong> trước khi so sánh hoặc tính toán!
+            </div>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         THẺ 3: ĐỌC NHIỆT KẾ (°C)
+         ====================================================================== -->
+    <main id="tabTemp" class="tab-view grid-temp hidden">
+      <section class="panel">
+        <div class="panel-title-bar">
+          <span class="panel-title">Nhiệt kế đo nhiệt độ (0 °C – 50 °C)</span>
+          <span style="font-size:15px; font-weight:700; color:var(--text-muted);">Kéo cột đỏ trực tiếp</span>
+        </div>
+        <div id="tempSvgStage" class="svg-stage" aria-label="Nhiệt kế tương tác 0 đến 50 độ C"></div>
+        <div class="temp-adjust-bar" id="tempAdjustBar">
+          <button type="button" class="btn btn-soft" data-tdelta="-5">−5 °C</button>
+          <button type="button" class="btn btn-soft" data-tdelta="-1">−1 °C</button>
+          <button type="button" class="btn btn-blue" data-tdelta="1">+1 °C</button>
+          <button type="button" class="btn btn-blue" data-tdelta="5">+5 °C</button>
+        </div>
+      </section>
+
+      <section class="panel" style="justify-content: space-between; overflow-y: auto;">
+        <!-- 3A. KHÁM PHÁ -->
+        <div id="tempExplorePanel" style="display:flex; flex-direction:column; gap:10px; flex:1;">
+          <div style="display:flex; justify-content:flex-end;">
+            <button type="button" id="tempToggleStepA" class="toggle-pill is-on">
+              <span>Hiện số đo (Bước A)</span><span class="toggle-dot"></span>
+            </button>
+          </div>
+          <div id="weatherCard" class="weather-card">
+            <div id="weatherSvgWrap" class="weather-svg-wrap"></div>
+            <div id="tempBigNum" class="temp-big-num">25 °C</div>
+            <div id="tempDesc" class="temp-desc">Trời mát mẻ, dễ chịu</div>
+            <div id="tempSubDesc" style="font-size:17px; font-weight:700; color:var(--text-muted);">
+              Nhiệt độ lý tưởng cho các hoạt động ngoài trời.
+            </div>
+          </div>
+          <div class="feedback-box">
+            Kéo cột thủy ngân màu đỏ lên xuống để quan sát sự thay đổi của thời tiết và đọc chính xác từng vạch <strong>1 °C</strong>!
+          </div>
+        </div>
+
+        <!-- 3B. THỰC HÀNH -->
+        <div id="tempPracticePanel" class="hidden" style="display:flex; flex-direction:column; gap:10px; flex:1;">
+          <div class="card-box">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+              <span style="font-weight:800; color:var(--teal-dark);">Quan sát vạch chia và đọc nhiệt độ trên nhiệt kế:</span>
+              <button type="button" id="tempNewPrac" class="btn btn-teal">Tạo nhiệt độ mới</button>
+            </div>
+            <div class="numpad-wrap">
+              <div class="input-row">
+                <label for="tempPracInput">Nhiệt độ là:</label>
+                <input type="number" id="tempPracInput" class="ans-input" placeholder="?" />
+                <span>°C</span>
+              </div>
+              <div class="mini-numpad" data-target="tempPracInput"></div>
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                <button type="button" id="tempCheckPrac" class="btn btn-green">Kiểm tra</button>
+                <button type="button" id="tempRevealPrac" class="btn btn-soft">Hiện đáp án</button>
+              </div>
+            </div>
+          </div>
+          <div id="tempPracFeedback" class="feedback-box">
+            Đếm kỹ từng vạch nhỏ 1 °C tính từ mốc chia 5 gần nhất nhé!
+          </div>
+        </div>
+
+        <!-- 3C. THỬ THÁCH -->
+        <div id="tempChallengePanel" class="hidden" style="display:flex; flex-direction:column; gap:10px; flex:1;">
+          <div class="card-box" style="background:var(--purple-soft); border-color:var(--purple-border); flex:1; justify-content:space-between;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+              <span id="tempChalTitle" style="font-size:20px; font-weight:900; color:var(--purple-dark);">Thử thách 1/8</span>
+              <button type="button" id="tempChalNext" class="btn btn-purple" style="font-size:16px; padding:6px 12px;">Tình huống tiếp →</button>
+            </div>
+            <div id="tempChalScenario" style="font-size:21px; font-weight:800; color:var(--text-main); line-height:1.45; background:#fff; padding:12px; border-radius:12px; border:2px solid var(--purple-border);"></div>
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+              <span id="tempChalCurrentBadge" class="badge-pill badge-blue">Cột thủy ngân đang chỉ: 19 °C</span>
+              <button type="button" id="tempCheckChal" class="btn btn-green" style="padding:10px 22px; font-size:20px;">Kiểm tra kết quả</button>
+            </div>
+          </div>
+          <div id="tempChalFeedback" class="feedback-box">
+            Hãy kéo cột thủy ngân (hoặc bấm nút −5, −1, +1, +5 °C) đến đúng nhiệt độ cần tìm rồi bấm Kiểm tra!
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ======================================================================
+         1. DỮ LIỆU CHUNG & NGÂN HÀNG BÀI TẬP CHUẨN TOÁN LỚP 3 (KNTT)
+         ====================================================================== */
+      const CUPS = [100, 200, 250, 500];
+      const VOL_CHALLENGES = [
+        { target: 750, label: '750 ml' },
+        { target: 850, label: '850 ml' },
+        { target: 1000, label: '1 l (= 1 000 ml)' },
+        { target: 650, label: '650 ml' },
+        { target: 950, label: '950 ml' },
+        { target: 450, label: '450 ml' },
+        { target: 350, label: '350 ml' },
+        { target: 800, label: '800 ml' }
+      ];
+
+      const HOUSEHOLD_ITEMS = [
+        { id: 'candy', name: 'Gói kẹo', mass: 200, label: '200 g' },
+        { id: 'milk', name: 'Hộp sữa', mass: 250, label: '250 g' },
+        { id: 'sugar', name: 'Túi đường', mass: 500, label: '500 g' },
+        { id: 'pomelo', name: 'Quả bưởi', mass: 1000, label: '1 kg' },
+        { id: 'melon', name: 'Dưa hấu', mass: 1500, label: '1 kg 500 g' }
+      ];
+
+      const STD_WEIGHTS = [
+        { id: 'w100', mass: 100, label: '100 g' },
+        { id: 'w200', mass: 200, label: '200 g' },
+        { id: 'w500', mass: 500, label: '500 g' },
+        { id: 'w1000', mass: 1000, label: '1 kg' }
+      ];
+
+      const MASS_BALANCE_CHALLENGES = [
+        { leftExtra: [200], rightWeights: [1000], ans: 800, desc: 'Đĩa trái có Hộp bí ẩn và quả cân 200 g. Đĩa phải có quả cân 1 kg.', explain: 'Đổi 1 kg = 1 000 g. Hộp bí ẩn nặng: 1 000 − 200 = 800 g.' },
+        { leftExtra: [500], rightWeights: [1000], ans: 500, desc: 'Đĩa trái có Hộp bí ẩn và quả cân 500 g. Đĩa phải có quả cân 1 kg.', explain: 'Đổi 1 kg = 1 000 g. Hộp bí ẩn nặng: 1 000 − 500 = 500 g.' },
+        { leftExtra: [100], rightWeights: [500, 200], ans: 600, desc: 'Đĩa trái có Hộp bí ẩn và quả cân 100 g. Đĩa phải có quả cân 500 g và 200 g.', explain: 'Đĩa phải nặng 700 g. Hộp bí ẩn nặng: 700 − 100 = 600 g.' },
+        { leftExtra: [200], rightWeights: [500, 500, 200], ans: 1000, desc: 'Đĩa trái có Hộp bí ẩn và quả cân 200 g. Đĩa phải có hai quả 500 g và một quả 200 g.', explain: 'Đĩa phải nặng 1 200 g. Hộp bí ẩn nặng: 1 200 − 200 = 1 000 g (= 1 kg).' },
+        { leftExtra: [200, 100], rightWeights: [1000], ans: 700, desc: 'Đĩa trái có Hộp bí ẩn, quả cân 200 g và 100 g. Đĩa phải có quả cân 1 kg.', explain: '1 kg = 1 000 g. Hộp bí ẩn nặng: 1 000 − 300 = 700 g.' },
+        { leftExtra: [500], rightWeights: [1000, 200], ans: 700, desc: 'Đĩa trái có Hộp bí ẩn và quả cân 500 g. Đĩa phải có quả cân 1 kg và 200 g.', explain: 'Đĩa phải nặng 1 200 g. Hộp bí ẩn nặng: 1 200 − 500 = 700 g.' },
+        { leftExtra: [100], rightWeights: [1000], ans: 900, desc: 'Đĩa trái có Hộp bí ẩn và quả cân 100 g. Đĩa phải có quả cân 1 kg.', explain: '1 kg = 1 000 g. Hộp bí ẩn nặng: 1 000 − 100 = 900 g.' },
+        { leftExtra: [200, 200], rightWeights: [1000], ans: 600, desc: 'Đĩa trái có Hộp bí ẩn và hai quả cân 200 g. Đĩa phải có quả cân 1 kg.', explain: '1 kg = 1 000 g. Hộp bí ẩn nặng: 1 000 − 400 = 600 g.' }
+      ];
+
+      const MASS_DIAL_CHALLENGES = [
+        { currentG: 700, targetKg: 1, ans: 300, desc: 'Trên cân đồng hồ đang có túi gạo nặng 700 g. Cần thêm bao nhiêu gam gạo nữa để được tròn 1 kg?', explain: 'Đổi 1 kg = 1 000 g. Cần thêm: 1 000 − 700 = 300 g.' },
+        { currentG: 400, targetKg: 1, ans: 600, desc: 'Trên cân có túi đường 400 g. Cần thêm bao nhiêu gam nữa để được tròn 1 kg?', explain: 'Đổi 1 kg = 1 000 g. Cần thêm: 1 000 − 400 = 600 g.' },
+        { currentG: 1300, targetKg: 2, ans: 700, desc: 'Trên cân có quả mít nặng 1 300 g. Cần thêm bao nhiêu gam nữa để được tròn 2 kg?', explain: 'Đổi 2 kg = 2 000 g. Cần thêm: 2 000 − 1 300 = 700 g.' },
+        { currentG: 1600, targetKg: 2, ans: 400, desc: 'Trên cân có giỏ cam nặng 1 kg 600 g. Cần thêm bao nhiêu gam nữa để được tròn 2 kg?', explain: '2 kg = 2 000 g; 1 kg 600 g = 1 600 g. Cần thêm: 2 000 − 1 600 = 400 g.' },
+        { currentG: 800, targetKg: 1, ans: 200, desc: 'Trên cân có túi táo nặng 800 g. Cần thêm bao nhiêu gam nữa để được tròn 1 kg?', explain: '1 kg = 1 000 g. Cần thêm: 1 000 − 800 = 200 g.' },
+        { currentG: 1500, targetKg: 2, ans: 500, desc: 'Trên cân có quả dưa hấu nặng 1 kg 500 g. Cần thêm bao nhiêu gam nữa để được tròn 2 kg?', explain: '2 kg = 2 000 g. Cần thêm: 2 000 − 1 500 = 500 g.' }
+      ];
+
+      const CONV_COMPARE_LIST = [
+        { leftTxt: '1 kg', leftG: 1000, rightTxt: '950 g', rightG: 950, sign: '>', exp: 'Đổi 1 kg = 1 000 g. Vì 1 000 g > 950 g nên 1 kg > 950 g.' },
+        { leftTxt: '1 kg 200 g', leftG: 1200, rightTxt: '1 200 g', rightG: 1200, sign: '=', exp: 'Đổi 1 kg 200 g = 1 000 g + 200 g = 1 200 g. Vậy hai vế bằng nhau (=).' },
+        { leftTxt: '2 kg 50 g', leftG: 2050, rightTxt: '2 500 g', rightG: 2500, sign: '<', exp: 'Đổi 2 kg 50 g = 2 050 g. Vì 2 050 g < 2 500 g nên 2 kg 50 g < 2 500 g.' },
+        { leftTxt: '3 000 g', leftG: 3000, rightTxt: '3 kg', rightG: 3000, sign: '=', exp: 'Đổi 3 kg = 3 000 g. Vậy 3 000 g = 3 kg.' },
+        { leftTxt: '1 kg 500 g', leftG: 1500, rightTxt: '1 050 g', rightG: 1050, sign: '>', exp: 'Đổi 1 kg 500 g = 1 500 g. Vì 1 500 g > 1 050 g nên 1 kg 500 g > 1 050 g.' },
+        { leftTxt: '2 kg 300 g', leftG: 2300, rightTxt: '2 030 g', rightG: 2030, sign: '>', exp: 'Đổi 2 kg 300 g = 2 300 g > 2 030 g.' },
+        { leftTxt: '4 000 g', leftG: 4000, rightTxt: '4 kg 100 g', rightG: 4100, sign: '<', exp: 'Đổi 4 kg 100 g = 4 100 g. Vì 4 000 g < 4 100 g nên 4 000 g < 4 kg 100 g.' }
+      ];
+
+      const CONV_CALC_LIST = [
+        { expr: '1 kg − 300 g', unit: 'g', ans: 700, exp: 'Đổi 1 kg = 1 000 g. Ta có: 1 000 g − 300 g = 700 g.' },
+        { expr: '600 g + 400 g', unit: 'kg', ans: 1, exp: '600 g + 400 g = 1 000 g = 1 kg.' },
+        { expr: '1 kg + 250 g', unit: 'g', ans: 1250, exp: 'Đổi 1 kg = 1 000 g. Ta có: 1 000 g + 250 g = 1 250 g.' },
+        { expr: '2 kg − 500 g', unit: 'g', ans: 1500, exp: 'Đổi 2 kg = 2 000 g. Ta có: 2 000 g − 500 g = 1 500 g.' },
+        { expr: '1 kg 200 g + 800 g', unit: 'kg', ans: 2, exp: 'Đổi 1 kg 200 g = 1 200 g. 1 200 g + 800 g = 2 000 g = 2 kg.' },
+        { expr: '1 kg − 50 g', unit: 'g', ans: 950, exp: 'Đổi 1 kg = 1 000 g. Ta có: 1 000 g − 50 g = 950 g.' },
+        { expr: '2 kg + 350 g', unit: 'g', ans: 2350, exp: 'Đổi 2 kg = 2 000 g. Ta có: 2 000 g + 350 g = 2 350 g.' }
+      ];
+
+      const TEMP_CHALLENGES = [
+        { start: 19, delta: 8, text: 'Buổi sáng Hà Nội có nhiệt độ 19 °C. Đến trưa, nhiệt độ tăng thêm 8 °C. Hãy kéo cột thủy ngân đến đúng nhiệt độ buổi trưa!' },
+        { start: 34, delta: -6, text: 'Buổi trưa trời nắng 34 °C. Đến chiều có cơn mưa rào làm nhiệt độ giảm đi 6 °C. Hãy kéo cột thủy ngân đến nhiệt độ buổi chiều!' },
+        { start: 12, delta: 9, text: 'Sáng sớm mùa đông nhiệt độ là 12 °C. Đến 10 giờ sáng, trời hửng nắng nên tăng thêm 9 °C. Hãy chỉnh đúng nhiệt độ lúc 10 giờ!' },
+        { start: 28, delta: 7, text: 'Trong phòng học nhiệt độ là 28 °C. Ngoài sân trường nóng hơn trong phòng 7 °C. Hãy chỉnh đúng nhiệt độ ngoài sân trường!' },
+        { start: 42, delta: -15, text: 'Cốc nước ấm ban đầu có nhiệt độ 42 °C. Sau một lúc để nguội, nhiệt độ giảm đi 15 °C. Hãy chỉnh đúng nhiệt độ cốc nước lúc này!' },
+        { start: 22, delta: -9, text: 'Chiều nay nhiệt độ là 22 °C. Đêm có gió mùa về làm nhiệt độ giảm đi 9 °C. Hãy chỉnh đúng nhiệt độ ban đêm!' },
+        { start: 36, delta: 2, text: 'Nhiệt độ cơ thể bình thường của bạn Nam là 36 °C. Hôm nay bạn bị sốt tăng thêm 2 °C. Hãy chỉnh đúng nhiệt độ cơ thể bạn Nam!' },
+        { start: 15, delta: 14, text: 'Nhiệt độ buổi sáng ở Sa Pa là 15 °C, còn ở Hà Nội cao hơn 14 °C. Hãy kéo cột thủy ngân đến đúng nhiệt độ của Hà Nội!' }
+      ];
+
+      /* ======================================================================
+         2. TRẠNG THÁI ỨNG DỤNG
+         ====================================================================== */
+      const state = {
+        tab: 'vol',            // 'vol' | 'mass' | 'temp'
+        mode: 'explore',       // 'explore' | 'practice' | 'challenge'
+        massSub: 'balance',    // 'balance' | 'dial' | 'convert'
+
+        // Thẻ 1: Dung tích
+        waterMl: 0,
+        volHistory: [],
+        volShowStepA: true,
+        volPouring: false,
+        volPracTarget: 450,
+        volChalIdx: 0,
+        volChalPours: 0,
+
+        // Thẻ 2A & 2B: Cân hai đĩa & Cân đồng hồ
+        leftItems: [],
+        rightWeights: [],
+        massShowStepA: true,
+        massPracTarget: 700,
+        massPracWeights: [],
+        massChalIdx: 0,
+        massDialChalIdx: 0,
+        massChalSolved: false,
+
+        // Thẻ 2C: Quy đổi g ↔ kg
+        convSplitStage: 0,     // 0: 1 kg | 1: 2x500g | 2: 10x100g
+        convKg: 1,
+        convG: 500,
+        convShowStepA: true,
+        convPracFilter: 'all', // 'all' | 'kg2g' | 'g2kg'
+        convPracItem: null,    // { kind, kg, g, totalG }
+        convPracShowHint: false,
+        convActiveInput: 'convPracIn1',
+        convChalType: 'compare', // 'compare' | 'calc'
+        convCmpIdx: 0,
+        convCalcIdx: 0,
+        convChalChecked: false,
+
+        // Thẻ 3: Nhiệt kế
+        tempC: 25,
+        tempShowStepA: true,
+        tempPracTarget: 32,
+        tempChalIdx: 0
+      };
+
+      /* ======================================================================
+         3. HÀM TIỆN ÍCH ĐỊNH DẠNG SỐ CHUẨN TIỂU HỌC VIỆT NAM
+         ====================================================================== */
+      function randInt(min, max) {
+        return Math.floor(Math.random() * (max - min + 1)) + min;
+      }
+
+      function fmtNum(n) {
+        return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+      }
+
+      function formatVol(ml) {
+        return ml === 1000 ? '1 000 ml (= 1 l)' : `${fmtNum(ml)} ml`;
+      }
+
+      function formatMass(g, withEq = true) {
+        if (g < 1000 || !withEq) return `${fmtNum(g)} g`;
+        const kg = Math.floor(g / 1000);
+        const rem = g % 1000;
+        const kgStr = rem === 0 ? `${kg} kg` : `${kg} kg ${rem} g`;
+        return `${fmtNum(g)} g (= ${kgStr})`;
+      }
+
+      function buildStaticNumpads() {
+        document.querySelectorAll('.mini-numpad[data-target]').forEach(pad => {
+          const targetId = pad.dataset.target;
+          const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0', 'del'];
+          pad.innerHTML = keys.map(k =>
+            k === 'del'
+              ? `<button type="button" class="nkey del" data-k="del">Xóa</button>`
+              : `<button type="button" class="nkey" data-k="${k}">${k}</button>`
+          ).join('');
+          pad.addEventListener('click', (e) => {
+            const btn = e.target.closest('.nkey');
+            if (!btn) return;
+            const inp = document.getElementById(targetId);
+            if (!inp) return;
+            const k = btn.dataset.k;
+            if (k === 'del') inp.value = inp.value.slice(0, -1);
+            else if (inp.value.length < 5) inp.value += k;
+          });
+        });
+
+        // Numpad riêng cho Thực hành Quy đổi (hỗ trợ 1 hoặc 2 ô nhập)
+        const cPad = document.getElementById('convPracNumpad');
+        const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0', 'del'];
+        cPad.innerHTML = keys.map(k =>
+          k === 'del'
+            ? `<button type="button" class="nkey del" data-k="del">Xóa</button>`
+            : `<button type="button" class="nkey" data-k="${k}">${k}</button>`
+        ).join('');
+        cPad.addEventListener('click', (e) => {
+          const btn = e.target.closest('.nkey');
+          if (!btn) return;
+          const inp = document.getElementById(state.convActiveInput);
+          if (!inp) return;
+          const k = btn.dataset.k;
+          if (k === 'del') inp.value = inp.value.slice(0, -1);
+          else if (inp.value.length < 5) inp.value += k;
+        });
+      }
+
+      /* ======================================================================
+         4. THẺ 1: ĐO DUNG TÍCH (ml, l)
+         ====================================================================== */
+      function buildCupMiniSVG(ml) {
+        const fillH = Math.round((ml / 500) * 28) + 8;
+        return `<svg viewBox="0 0 60 54" width="52" height="46" aria-hidden="true">
+          <path d="M12 10 L16 46 Q17 49 20 49 L40 49 Q43 49 44 46 L48 10 Z" fill="#eff6ff" stroke="#1e3a8a" stroke-width="2.6"/>
+          <path d="M15 ${48 - fillH} L16.5 46 Q17 48 20 48 L40 48 Q43 48 43.5 46 L45 ${48 - fillH} Z" fill="#38bdf8"/>
+          <path d="M47 16 Q56 16 56 26 Q56 36 45 36" fill="none" stroke="#1e3a8a" stroke-width="2.6" stroke-linecap="round"/>
+        </svg>`;
+      }
+
+      function renderVolSVG() {
+        const stage = document.getElementById('volSvgStage');
+        const ml = state.mode === 'practice' ? state.volPracTarget : state.waterMl;
+        const showLoupe = state.mode === 'explore';
+        const showNum = state.mode === 'explore' && state.volShowStepA;
+
+        const cylX = showLoupe ? 75 : 140;
+        const cylW = 160;
+        const cylTop = 62;
+        const cylBot = 422;
+        const cylH = cylBot - cylTop;
+        const waterH = (ml / 1000) * cylH;
+        const waterY = cylBot - waterH;
+
+        let ticks = '';
+        for (let v = 50; v <= 1000; v += 50) {
+          const y = cylBot - (v / 1000) * cylH;
+          const isMajor = v % 100 === 0;
+          ticks += `<line x1="${cylX + 6}" y1="${y.toFixed(1)}" x2="${cylX + (isMajor ? 34 : 20)}" y2="${y.toFixed(1)}"
+            stroke="#1e3a8a" stroke-width="${isMajor ? 2.6 : 1.6}" stroke-linecap="round"/>`;
+          if (isMajor) {
+            const txt = v === 1000 ? '1 000 ml (1 l)' : `${v}`;
+            ticks += `<text x="${cylX + 40}" y="${(y + 6).toFixed(1)}" font-size="${v === 1000 ? 15 : 16}" font-weight="800" fill="#1e3a8a">${txt}</text>`;
+          }
+        }
+
+        const pourHTML = state.volPouring
+          ? `<line class="pour-stream" x1="${cylX + cylW / 2}" y1="16" x2="${cylX + cylW / 2}" y2="${Math.max(cylTop + 10, waterY)}"
+              stroke="#0ea5e9" stroke-width="10" stroke-linecap="round"/>`
+          : '';
+
+        let loupeHTML = '';
+        if (showLoupe) {
+          const lx = 335, ly = 215, lr = 78;
+          let lTicks = '';
+          for (let d = -100; d <= 100; d += 50) {
+            const val = ml + d;
+            if (val < 0 || val > 1000) continue;
+            const ty = ly - (d / 50) * 32;
+            const maj = val % 100 === 0;
+            lTicks += `<line x1="${lx - 52}" y1="${ty}" x2="${lx - (maj ? 16 : 30)}" y2="${ty}" stroke="#1e3a8a" stroke-width="${maj ? 3 : 2}"/>`;
+            if (maj) lTicks += `<text x="${lx - 10}" y="${ty + 6}" font-size="17" font-weight="900" fill="#1e3a8a">${val}</text>`;
+          }
+          loupeHTML = `
+            <defs><clipPath id="loupeClip"><circle cx="${lx}" cy="${ly}" r="${lr - 4}"/></clipPath></defs>
+            <line x1="${cylX + cylW}" y1="${waterY.toFixed(1)}" x2="${lx - lr}" y2="${ly}" stroke="#6d28d9" stroke-width="2.5" stroke-dasharray="6 4"/>
+            <g clip-path="url(#loupeClip)">
+              <rect x="${lx - lr}" y="${ly - lr}" width="${lr * 2}" height="${lr * 2}" fill="#ffffff"/>
+              ${ml > 0 ? `<rect x="${lx - lr}" y="${ly}" width="${lr * 2}" height="${lr}" fill="rgba(56, 189, 248, 0.45)"/>` : ''}
+              <line x1="${lx - lr}" y1="${ly}" x2="${lx + lr}" y2="${ly}" stroke="#0284c7" stroke-width="3.5"/>
+              ${lTicks}
+            </g>
+            <circle cx="${lx}" cy="${ly}" r="${lr}" fill="none" stroke="#6d28d9" stroke-width="5"/>
+            <text x="${lx}" y="${ly + lr + 24}" text-anchor="middle" font-size="16" font-weight="800" fill="#5b21b6">Kính lúp soi vạch</text>
+            ${showNum ? `<text x="${lx}" y="${ly - lr - 12}" text-anchor="middle" font-size="22" font-weight="900" fill="#1d4ed8">${fmtNum(ml)} ml</text>` : ''}
+          `;
+        }
+
+        stage.innerHTML = `<svg viewBox="0 0 440 465">
+          <defs><clipPath id="cylClip"><rect x="${cylX + 3}" y="${cylTop}" width="${cylW - 6}" height="${cylH}" rx="8"/></clipPath></defs>
+          ${pourHTML}
+          <rect x="${cylX}" y="${cylTop - 10}" width="${cylW}" height="${cylH + 14}" rx="12" fill="#f8fafc" stroke="#1e3a8a" stroke-width="4"/>
+          <g clip-path="url(#cylClip)">
+            <rect x="${cylX}" y="${waterY.toFixed(1)}" width="${cylW}" height="${(waterH + 10).toFixed(1)}" fill="rgba(56, 189, 248, 0.55)" style="transition: all 0.35s ease;"/>
+            ${ml > 0 ? `<path class="water-wave-path" d="M ${cylX - 10} ${waterY.toFixed(1)} Q ${cylX + 35} ${(waterY - 6).toFixed(1)} ${cylX + 80} ${waterY.toFixed(1)} T ${cylX + 180} ${waterY.toFixed(1)} L ${cylX + 180} ${(waterY + 14).toFixed(1)} L ${cylX - 10} ${(waterY + 14).toFixed(1)} Z" fill="#0ea5e9" opacity="0.75"/>` : ''}
+          </g>
+          ${ticks}
+          <rect x="${cylX - 14}" y="${cylBot + 4}" width="${cylW + 28}" height="14" rx="7" fill="#1e3a8a"/>
+          ${loupeHTML}
+        </svg>`;
+
+        document.getElementById('volFullBadge').classList.toggle('hidden', ml !== 1000 || state.mode === 'practice');
+      }
+
+      function pourCup(ml) {
+        if (state.waterMl + ml > 1000) {
+          const fb = state.mode === 'challenge'
+            ? document.getElementById('volChalFeedback')
+            : document.getElementById('volExploreFeedback');
+          fb.className = 'feedback-box warn';
+          fb.textContent = `Bình chỉ chứa tối đa 1 000 ml (= 1 l)! Hiện bình đã có ${fmtNum(state.waterMl)} ml, rót thêm ${ml} ml sẽ bị tràn.`;
+          return;
+        }
+        state.volPouring = true;
+        state.waterMl += ml;
+        if (state.mode === 'explore') state.volHistory.push(ml);
+        else if (state.mode === 'challenge') state.volChalPours++;
+        renderVolUI();
+        setTimeout(() => { state.volPouring = false; renderVolSVG(); }, 420);
+      }
+
+      function renderVolUI() {
+        const isExp = state.mode === 'explore';
+        const isPrac = state.mode === 'practice';
+        const isChal = state.mode === 'challenge';
+
+        document.getElementById('volExplorePanel').classList.toggle('hidden', !isExp);
+        document.getElementById('volPracticePanel').classList.toggle('hidden', !isPrac);
+        document.getElementById('volChallengePanel').classList.toggle('hidden', !isChal);
+
+        if (isExp) {
+          document.getElementById('volToggleStepA').classList.toggle('is-on', state.volShowStepA);
+          document.getElementById('volStepABox').classList.toggle('hidden', !state.volShowStepA);
+          document.getElementById('volBigReadout').textContent = formatVol(state.waterMl);
+          const hBox = document.getElementById('volHistoryBox');
+          hBox.textContent = state.volHistory.length === 0
+            ? 'Chưa rót nước vào bình. Hãy chọn một cốc đong phía trên!'
+            : state.volHistory.map(v => `${v} ml`).join(' + ') + ` = ${formatVol(state.waterMl)}`;
+          const fb = document.getElementById('volExploreFeedback');
+          if (state.waterMl === 1000) {
+            fb.className = 'feedback-box ok';
+            fb.innerHTML = 'Tuyệt vời! Bình đã đầy đúng <strong>1 000 ml = 1 l</strong>!';
+          } else {
+            fb.className = 'feedback-box';
+            fb.innerHTML = 'Ghi nhớ: <strong>1 l = 1 000 ml</strong>. Quan sát kính lúp bên trái để đọc chính xác từng vạch 50 ml!';
+          }
+        } else if (isChal) {
+          const ch = VOL_CHALLENGES[state.volChalIdx];
+          document.getElementById('volChalTitle').textContent = `Nhiệm vụ ${state.volChalIdx + 1}/${VOL_CHALLENGES.length}: Đong đúng ${ch.label}`;
+          document.getElementById('volChalCount').textContent = `Số lần rót: ${state.volChalPours}`;
+          document.getElementById('volChalReadout').textContent = `Hiện tại: ${formatVol(state.waterMl)}`;
+          const fb = document.getElementById('volChalFeedback');
+          if (state.waterMl === ch.target) {
+            fb.className = 'feedback-box ok';
+            fb.textContent = `Chúc mừng! Con đã đong chính xác ${ch.label} sau ${state.volChalPours} lần rót!`;
+          } else if (state.waterMl > ch.target) {
+            fb.className = 'feedback-box warn';
+            fb.textContent = `Con đã rót vượt quá ${ch.label} (${fmtNum(state.waterMl)} ml). Hãy bấm "Đổ bớt 100 ml" hoặc "Làm trống" nhé!`;
+          } else {
+            fb.className = 'feedback-box';
+            fb.textContent = `Cần thêm ${fmtNum(ch.target - state.waterMl)} ml nữa để đạt mục tiêu ${ch.label}.`;
+          }
+        }
+        renderVolSVG();
+      }
+
+      function initVolCups() {
+        const html = CUPS.map(ml => `
+          <button type="button" class="cup-btn" data-ml="${ml}">
+            ${buildCupMiniSVG(ml)}
+            <span class="cup-label">${ml} ml</span>
+          </button>
+        `).join('');
+        ['volExploreCups', 'volChalCups'].forEach(id => {
+          const el = document.getElementById(id);
+          el.innerHTML = html;
+          el.addEventListener('click', (e) => {
+            const btn = e.target.closest('.cup-btn');
+            if (btn) pourCup(parseInt(btn.dataset.ml, 10));
+          });
+        });
+      }
+
+      /* ======================================================================
+         5. THẺ 2A & 2B: CÂN HAI ĐĨA VÀ CÂN ĐỒNG HỒ
+         ====================================================================== */
+      function buildItemSVG(id, size = 34) {
+        if (id === 'candy') {
+          return `<svg viewBox="0 0 40 40" width="${size}" height="${size}"><polygon points="5,13 13,20 5,27" fill="#f59e0b" stroke="#b45309" stroke-width="1.6"/><polygon points="35,13 27,20 35,27" fill="#f59e0b" stroke="#b45309" stroke-width="1.6"/><ellipse cx="20" cy="20" rx="10" ry="8" fill="#ec4899" stroke="#9d174d" stroke-width="2"/></svg>`;
+        }
+        if (id === 'milk') {
+          return `<svg viewBox="0 0 40 40" width="${size}" height="${size}"><rect x="10" y="12" width="20" height="24" rx="3" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2.2"/><polygon points="10,12 20,5 30,12" fill="#93c5fd" stroke="#1d4ed8" stroke-width="2"/><rect x="13" y="19" width="14" height="9" rx="2" fill="#3b82f6"/></svg>`;
+        }
+        if (id === 'sugar') {
+          return `<svg viewBox="0 0 40 40" width="${size}" height="${size}"><path d="M10 13 L30 13 L33 35 L7 35 Z" fill="#e0f2fe" stroke="#0369a1" stroke-width="2.2"/><path d="M13 13 L11 7 L29 7 L27 13 Z" fill="#7dd3fc" stroke="#0369a1" stroke-width="2"/></svg>`;
+        }
+        if (id === 'pomelo') {
+          return `<svg viewBox="0 0 40 40" width="${size}" height="${size}"><circle cx="20" cy="22" r="13" fill="#4ade80" stroke="#15803d" stroke-width="2.2"/><path d="M20 8 Q25 3 29 7 Q25 11 20 8 Z" fill="#16a34a"/></svg>`;
+        }
+        // melon (dưa hấu)
+        return `<svg viewBox="0 0 40 40" width="${size}" height="${size}"><ellipse cx="20" cy="22" rx="15" ry="12" fill="#16a34a" stroke="#14532d" stroke-width="2.2"/><path d="M13 11 Q16 22 13 33 M20 10 Q20 22 20 34 M27 11 Q24 22 27 33" fill="none" stroke="#86efac" stroke-width="2"/></svg>`;
+      }
+
+      function buildWeightSVG(label, size = 34, isKg = false) {
+        const stroke = isKg ? '#0f766e' : '#5b21b6';
+        const fill = isKg ? '#ccfbf1' : '#ede9fe';
+        const txt = isKg ? '#115e59' : '#4c1d95';
+        return `<svg viewBox="0 0 44 40" width="${size}" height="${size}">
+          <circle cx="22" cy="8" r="5" fill="none" stroke="${stroke}" stroke-width="3"/>
+          <path d="M10 14 L34 14 L38 36 L6 36 Z" fill="${fill}" stroke="${stroke}" stroke-width="2.4" stroke-linejoin="round"/>
+          <text x="22" y="29" text-anchor="middle" font-size="11" font-weight="900" fill="${txt}">${label}</text>
+        </svg>`;
+      }
+
+      function renderMassSVG() {
+        const stage = document.getElementById('massSvgStage');
+
+        if (state.massSub === 'balance') {
+          let leftTotal = 0, rightTotal = 0;
+          let leftHTML = '', rightHTML = '';
+
+          if (state.mode === 'challenge') {
+            const ch = MASS_BALANCE_CHALLENGES[state.massChalIdx];
+            leftTotal = 1000; rightTotal = 1000;
+            leftHTML += `<g transform="translate(-54, -44)">
+              <rect x="0" y="0" width="46" height="42" rx="7" fill="${state.massChalSolved ? '#dcfce7' : '#f5f3ff'}" stroke="#6d28d9" stroke-width="3"/>
+              <text x="23" y="27" text-anchor="middle" font-size="${state.massChalSolved ? 13 : 20}" font-weight="900" fill="#5b21b6">${state.massChalSolved ? ch.ans + 'g' : '?'}</text>
+            </g>`;
+            ch.leftExtra.forEach((w, idx) => {
+              const lbl = w === 1000 ? '1 kg' : `${w} g`;
+              leftHTML += `<g transform="translate(${2 + idx * 38}, -38)">${buildWeightSVG(lbl, 36, w === 1000)}</g>`;
+            });
+            ch.rightWeights.forEach((w, idx) => {
+              const lbl = w === 1000 ? '1 kg' : `${w} g`;
+              const ox = -((ch.rightWeights.length * 40) / 2) + idx * 40;
+              rightHTML += `<g transform="translate(${ox}, -38)">${buildWeightSVG(lbl, 36, w === 1000)}</g>`;
+            });
+          } else if (state.mode === 'practice') {
+            leftTotal = state.massPracTarget;
+            rightTotal = state.massPracWeights.reduce((s, w) => s + w.mass, 0);
+            leftHTML = `<g transform="translate(-28, -50)">
+              <path d="M8 14 L48 14 L54 50 L2 50 Z" fill="#fef3c7" stroke="#b45309" stroke-width="2.8"/>
+              <path d="M18 14 Q28 2 38 14" fill="none" stroke="#b45309" stroke-width="2.8"/>
+              <text x="28" y="38" text-anchor="middle" font-size="16" font-weight="900" fill="#92400e">? g</text>
+            </g>`;
+            state.massPracWeights.forEach((w, idx) => {
+              const col = idx % 3, row = Math.floor(idx / 3);
+              rightHTML += `<g class="pan-prac-w" data-idx="${idx}" transform="translate(${-54 + col * 36}, ${-38 - row * 30})" style="cursor:pointer;">${buildWeightSVG(w.label, 34, w.mass === 1000)}</g>`;
+            });
+          } else {
+            leftTotal = state.leftItems.reduce((s, it) => s + it.mass, 0);
+            rightTotal = state.rightWeights.reduce((s, w) => s + w.mass, 0);
+            state.leftItems.forEach((it, idx) => {
+              const col = idx % 3, row = Math.floor(idx / 3);
+              leftHTML += `<g class="pan-obj" data-side="left" data-idx="${idx}" transform="translate(${-54 + col * 36}, ${-38 - row * 30})" style="cursor:pointer;">${buildItemSVG(it.id, 34)}</g>`;
+            });
+            state.rightWeights.forEach((w, idx) => {
+              const col = idx % 3, row = Math.floor(idx / 3);
+              rightHTML += `<g class="pan-obj" data-side="right" data-idx="${idx}" transform="translate(${-54 + col * 36}, ${-38 - row * 30})" style="cursor:pointer;">${buildWeightSVG(w.label, 34, w.mass === 1000)}</g>`;
+            });
+          }
+
+          const diff = rightTotal - leftTotal;
+          const angle = Math.max(-14, Math.min(14, diff / 45));
+          const rad = angle * Math.PI / 180;
+          const cx = 260, cy = 165, arm = 148;
+          const lx = cx - arm * Math.cos(rad);
+          const ly = cy - arm * Math.sin(rad);
+          const rx = cx + arm * Math.cos(rad);
+          const ry = cy + arm * Math.sin(rad);
+          const isBalanced = (leftTotal === rightTotal) && (leftTotal > 0);
+
+          document.getElementById('massBalanceBadge').classList.toggle('hidden', !isBalanced);
+          document.getElementById('massScaleTitle').textContent = 'Cân hai đĩa thăng bằng';
+
+          stage.innerHTML = `<svg viewBox="0 0 520 380">
+            <rect x="170" y="332" width="180" height="22" rx="10" fill="#1e3a8a"/>
+            <path d="M235 332 L252 165 L268 165 L285 332 Z" fill="#93c5fd" stroke="#1e3a8a" stroke-width="3"/>
+            <path d="M230 122 Q260 106 290 122" fill="none" stroke="${isBalanced ? '#16a34a' : '#94a3b8'}" stroke-width="4" stroke-linecap="round"/>
+            <line x1="260" y1="110" x2="260" y2="122" stroke="#16a34a" stroke-width="4"/>
+            <g style="transition: transform 0.35s ease; transform-origin: ${cx}px ${cy}px; transform: rotate(${angle.toFixed(1)}deg);">
+              <line x1="${cx - arm}" y1="${cy}" x2="${cx + arm}" y2="${cy}" stroke="#1e3a8a" stroke-width="9" stroke-linecap="round"/>
+              <line x1="${cx}" y1="${cy}" x2="${cx}" y2="${cy - 42}" stroke="${isBalanced ? '#16a34a' : '#dc2626'}" stroke-width="4.5" stroke-linecap="round"/>
+            </g>
+            <circle cx="${cx}" cy="${cy}" r="11" fill="#ffffff" stroke="#1e3a8a" stroke-width="4"/>
+            <g transform="translate(${lx.toFixed(1)}, ${(ly + 80).toFixed(1)})">
+              <line x1="0" y1="-80" x2="-46" y2="0" stroke="#64748b" stroke-width="2.5"/>
+              <line x1="0" y1="-80" x2="46" y2="0" stroke="#64748b" stroke-width="2.5"/>
+              <path d="M-64 0 L64 0 Q56 16 0 16 Q-56 16 -64 0 Z" fill="#dbeafe" stroke="#1e3a8a" stroke-width="3"/>
+              ${leftHTML}
+            </g>
+            <g transform="translate(${rx.toFixed(1)}, ${(ry + 80).toFixed(1)})">
+              <line x1="0" y1="-80" x2="-46" y2="0" stroke="#64748b" stroke-width="2.5"/>
+              <line x1="0" y1="-80" x2="46" y2="0" stroke="#64748b" stroke-width="2.5"/>
+              <path d="M-64 0 L64 0 Q56 16 0 16 Q-56 16 -64 0 Z" fill="#ede9fe" stroke="#5b21b6" stroke-width="3"/>
+              ${rightHTML}
+            </g>
+          </svg>`;
+
+          if (state.mode === 'explore') {
+            stage.querySelectorAll('.pan-obj').forEach(el => {
+              el.addEventListener('click', () => {
+                const idx = parseInt(el.dataset.idx, 10);
+                if (el.dataset.side === 'left') state.leftItems.splice(idx, 1);
+                else state.rightWeights.splice(idx, 1);
+                renderMassUI();
+              });
+            });
+          } else if (state.mode === 'practice') {
+            stage.querySelectorAll('.pan-prac-w').forEach(el => {
+              el.addEventListener('click', () => {
+                state.massPracWeights.splice(parseInt(el.dataset.idx, 10), 1);
+                renderMassUI();
+              });
+            });
+          }
+        } else {
+          // CÂN ĐỒNG HỒ (0 – 2 kg)
+          document.getElementById('massBalanceBadge').classList.add('hidden');
+          document.getElementById('massScaleTitle').textContent = 'Cân đồng hồ (0 – 2 kg)';
+          const totalG = state.mode === 'practice'
+            ? state.massPracTarget
+            : (state.mode === 'challenge'
+              ? MASS_DIAL_CHALLENGES[state.massDialChalIdx].currentG
+              : Math.min(2000, state.leftItems.reduce((s, it) => s + it.mass, 0)));
+
+          const cx = 220, cy = 240, r = 130;
+          const needleDeg = (totalG / 2000) * 360;
+
+          let ticks = '';
+          for (let g = 0; g < 2000; g += 100) {
+            const deg = (g / 2000) * 360;
+            const rad = (deg - 90) * Math.PI / 180;
+            const isHalfKg = g % 500 === 0;
+            const x1 = cx + (r - 4) * Math.cos(rad);
+            const y1 = cy + (r - 4) * Math.sin(rad);
+            const x2 = cx + (r - (isHalfKg ? 22 : 12)) * Math.cos(rad);
+            const y2 = cy + (r - (isHalfKg ? 22 : 12)) * Math.sin(rad);
+            ticks += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}"
+              stroke="${isHalfKg ? '#1e3a8a' : '#64748b'}" stroke-width="${isHalfKg ? 3.8 : 2}" stroke-linecap="round"/>`;
+            if (isHalfKg) {
+              const lx = cx + (r - 46) * Math.cos(rad);
+              const ly = cy + (r - 46) * Math.sin(rad) + 5;
+              const lbl = g === 0 ? '2 kg' : (g === 500 ? '500 g' : (g === 1000 ? '1 kg' : '1kg500g'));
+              ticks += `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" font-size="14" font-weight="900" fill="#1e3a8a">${lbl}</text>`;
+            }
+          }
+
+          let topItemsHTML = '';
+          if (state.mode === 'practice' || state.mode === 'challenge') {
+            const bagLabel = state.mode === 'practice' ? '? g' : `${fmtNum(totalG)} g`;
+            topItemsHTML = `<g transform="translate(185, 20)">
+              <path d="M12 18 L58 18 L64 62 L6 62 Z" fill="#fef3c7" stroke="#b45309" stroke-width="3"/>
+              <path d="M22 18 Q35 2 48 18" fill="none" stroke="#b45309" stroke-width="3"/>
+              <text x="35" y="46" text-anchor="middle" font-size="16" font-weight="900" fill="#92400e">${bagLabel}</text>
+            </g>`;
+          } else {
+            state.leftItems.forEach((it, idx) => {
+              const ox = 155 + (idx % 4) * 32;
+              const oy = 44 - Math.floor(idx / 4) * 26;
+              topItemsHTML += `<g class="pan-obj" data-idx="${idx}" transform="translate(${ox}, ${oy})" style="cursor:pointer;">${buildItemSVG(it.id, 34)}</g>`;
+            });
+          }
+
+          stage.innerHTML = `<svg viewBox="0 0 440 400">
+            <rect x="206" y="86" width="28" height="24" fill="#64748b"/>
+            <path d="M120 80 L320 80 Q310 94 220 94 Q130 94 120 80 Z" fill="#dbeafe" stroke="#1e3a8a" stroke-width="3.5"/>
+            ${topItemsHTML}
+            <rect x="100" y="362" width="240" height="22" rx="10" fill="#1e3a8a"/>
+            <circle cx="${cx}" cy="${cy}" r="${r + 12}" fill="#1e3a8a"/>
+            <circle cx="${cx}" cy="${cy}" r="${r}" fill="#ffffff" stroke="#93c5fd" stroke-width="3"/>
+            ${ticks}
+            <g style="transition: transform 0.4s cubic-bezier(0.22,1,0.36,1); transform-origin: ${cx}px ${cy}px; transform: rotate(${needleDeg.toFixed(1)}deg);">
+              <line x1="${cx}" y1="${cy + 18}" x2="${cx}" y2="${cy - r + 24}" stroke="#dc2626" stroke-width="6" stroke-linecap="round"/>
+            </g>
+            <circle cx="${cx}" cy="${cy}" r="10" fill="#1e3a8a" stroke="#ffffff" stroke-width="3"/>
+          </svg>`;
+
+          if (state.mode === 'explore') {
+            stage.querySelectorAll('.pan-obj').forEach(el => {
+              el.addEventListener('click', () => {
+                state.leftItems.splice(parseInt(el.dataset.idx, 10), 1);
+                renderMassUI();
+              });
+            });
+          }
+        }
+      }
+
+      function renderMassUI() {
+        document.querySelectorAll('.subnav-btn').forEach(b => b.classList.toggle('active', b.dataset.sub === state.massSub));
+        const isConv = state.massSub === 'convert';
+        document.getElementById('massScaleView').classList.toggle('hidden', isConv);
+        document.getElementById('massConvertView').classList.toggle('hidden', !isConv);
+
+        if (isConv) {
+          renderConvertUI();
+          return;
+        }
+
+        const isExp = state.mode === 'explore';
+        const isPrac = state.mode === 'practice';
+        const isChal = state.mode === 'challenge';
+        const isBal = state.massSub === 'balance';
+
+        document.getElementById('massExplorePanel').classList.toggle('hidden', !isExp);
+        document.getElementById('massPracticePanel').classList.toggle('hidden', !isPrac);
+        document.getElementById('massChallengePanel').classList.toggle('hidden', !isChal);
+
+        if (isExp) {
+          document.getElementById('massWeightsCard').classList.toggle('hidden', !isBal);
+          document.getElementById('massRightCard').classList.toggle('hidden', !isBal);
+          document.getElementById('massItemShelfLabel').textContent = isBal ? 'Đồ vật (bấm đặt lên đĩa trái):' : 'Đồ vật (bấm đặt lên mặt cân):';
+          document.getElementById('massLeftLabel').textContent = isBal ? 'Đĩa trái (Đồ vật)' : 'Tổng khối lượng trên mặt cân';
+          document.getElementById('massToggleStepA').classList.toggle('is-on', state.massShowStepA);
+          document.getElementById('massTotalsRow').classList.toggle('hidden', !state.massShowStepA);
+
+          const leftG = state.leftItems.reduce((s, it) => s + it.mass, 0);
+          const rightG = state.rightWeights.reduce((s, w) => s + w.mass, 0);
+          document.getElementById('massLeftVal').textContent = formatMass(leftG, true);
+          document.getElementById('massRightVal').textContent = formatMass(rightG, true);
+        } else if (isPrac) {
+          document.getElementById('massPracBalanceWeights').classList.toggle('hidden', !isBal);
+          document.getElementById('massPracHeader').textContent = isBal
+            ? 'Đặt quả cân đĩa phải cho cân thăng bằng rồi đọc khối lượng:'
+            : 'Quan sát kim cân đồng hồ và đọc khối lượng túi hàng:';
+        } else if (isChal) {
+          if (isBal) {
+            const ch = MASS_BALANCE_CHALLENGES[state.massChalIdx];
+            document.getElementById('massChalTitle').textContent = `Câu ${state.massChalIdx + 1}/${MASS_BALANCE_CHALLENGES.length}: Tìm khối lượng Hộp bí ẩn`;
+            document.getElementById('massChalDesc').textContent = ch.desc;
+            document.getElementById('massChalLabel').textContent = 'Hộp bí ẩn nặng:';
+          } else {
+            const ch = MASS_DIAL_CHALLENGES[state.massDialChalIdx];
+            document.getElementById('massChalTitle').textContent = `Câu ${state.massDialChalIdx + 1}/${MASS_DIAL_CHALLENGES.length}: Đong cho tròn ki-lô-gam`;
+            document.getElementById('massChalDesc').textContent = ch.desc;
+            document.getElementById('massChalLabel').textContent = 'Cần thêm:';
+          }
+        }
+
+        renderMassSVG();
+      }
+
+      /* ======================================================================
+         6. THẺ 2C: QUY ĐỔI ĐƠN VỊ g ↔ kg (KHÁM PHÁ – THỰC HÀNH – THỬ THÁCH)
+         ====================================================================== */
+      function renderConvertSVG() {
+        const stage = document.getElementById('convSvgStage');
+
+        // 1. Ở chế độ Khám phá: Mô hình tách 1 kg ↔ 2×500 g ↔ 10×100 g + biểu diễn số kg và g đang chọn
+        if (state.mode === 'explore') {
+          let topVisual = '';
+          if (state.convSplitStage === 0) {
+            topVisual = `
+              <g transform="translate(170, 26)">
+                <circle cx="50" cy="18" r="14" fill="none" stroke="#0f766e" stroke-width="6"/>
+                <path d="M18 32 L82 32 L92 104 L8 104 Z" fill="#ccfbf1" stroke="#0f766e" stroke-width="4" stroke-linejoin="round"/>
+                <text x="50" y="76" text-anchor="middle" font-size="28" font-weight="900" fill="#115e59">1 kg</text>
+              </g>
+              <text x="220" y="156" text-anchor="middle" font-size="18" font-weight="800" fill="#0f766e">1 quả cân 1 kg = 1 000 g</text>
+            `;
+          } else if (state.convSplitStage === 1) {
+            topVisual = `
+              <g transform="translate(86, 36)">
+                <circle cx="42" cy="14" r="11" fill="none" stroke="#1d4ed8" stroke-width="5"/>
+                <path d="M14 25 L70 25 L78 88 L6 88 Z" fill="#dbeafe" stroke="#1d4ed8" stroke-width="3.5" stroke-linejoin="round"/>
+                <text x="42" y="64" text-anchor="middle" font-size="20" font-weight="900" fill="#1e3a8a">500 g</text>
+              </g>
+              <text x="220" y="92" text-anchor="middle" font-size="30" font-weight="900" fill="#2563eb">+</text>
+              <g transform="translate(270, 36)">
+                <circle cx="42" cy="14" r="11" fill="none" stroke="#1d4ed8" stroke-width="5"/>
+                <path d="M14 25 L70 25 L78 88 L6 88 Z" fill="#dbeafe" stroke="#1d4ed8" stroke-width="3.5" stroke-linejoin="round"/>
+                <text x="42" y="64" text-anchor="middle" font-size="20" font-weight="900" fill="#1e3a8a">500 g</text>
+              </g>
+              <text x="220" y="156" text-anchor="middle" font-size="18" font-weight="800" fill="#1d4ed8">1 kg = 500 g + 500 g = 1 000 g</text>
+            `;
+          } else {
+            let blocks = '';
+            for (let i = 0; i < 10; i++) {
+              const col = i % 5, row = Math.floor(i / 5);
+              const bx = 46 + col * 72, by = 24 + row * 56;
+              blocks += `<rect x="${bx}" y="${by}" width="62" height="46" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="2.5"/>
+                <text x="${bx + 31}" y="${by + 29}" text-anchor="middle" font-size="15" font-weight="900" fill="#1e3a8a">100 g</text>`;
+            }
+            topVisual = `${blocks}
+              <text x="220" y="156" text-anchor="middle" font-size="18" font-weight="800" fill="#1d4ed8">1 kg = 10 khối 100 g = 1 000 g</text>
+            `;
+          }
+
+          // Phần dưới: Minh họa khối lượng học sinh đang tự tạo (state.convKg và state.convG)
+          let kgRow = '';
+          for (let i = 0; i < state.convKg; i++) {
+            const x = 36 + i * 74;
+            kgRow += `<g transform="translate(${x}, 212)">
+              <circle cx="30" cy="10" r="8" fill="none" stroke="#0f766e" stroke-width="4"/>
+              <path d="M10 18 L50 18 L56 64 L4 64 Z" fill="#ccfbf1" stroke="#0f766e" stroke-width="3" stroke-linejoin="round"/>
+              <text x="30" y="48" text-anchor="middle" font-size="16" font-weight="900" fill="#115e59">1 kg</text>
+            </g>`;
+          }
+          if (state.convKg === 0) {
+            kgRow = `<text x="220" y="250" text-anchor="middle" font-size="17" font-weight="700" fill="#94a3b8">(0 kg)</text>`;
+          }
+
+          const gBox = state.convG > 0
+            ? `<rect x="130" y="294" width="180" height="46" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="3"/>
+               <text x="220" y="324" text-anchor="middle" font-size="22" font-weight="900" fill="#1d4ed8">+ ${state.convG} g</text>`
+            : `<text x="220" y="322" text-anchor="middle" font-size="17" font-weight="700" fill="#94a3b8">(Không có phần gam lẻ)</text>`;
+
+          stage.innerHTML = `<svg viewBox="0 0 440 365">
+            <rect x="14" y="10" width="412" height="162" rx="14" fill="#f0fdfa" stroke="#5eead4" stroke-width="2.5"/>
+            ${topVisual}
+            <line x1="24" y1="186" x2="416" y2="186" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="6 4"/>
+            <text x="220" y="204" text-anchor="middle" font-size="16" font-weight="800" fill="#475569">Mô hình khối lượng đang chọn:</text>
+            ${kgRow}
+            ${gBox}
+          </svg>`;
+          return;
+        }
+
+        // 2. Ở chế độ Thực hành: Hiện mô hình gợi ý khi bấm nút
+        if (state.mode === 'practice') {
+          const item = state.convPracItem;
+          if (!state.convPracShowHint || !item) {
+            stage.innerHTML = `<div style="text-align:center; padding:20px; color:var(--text-muted); font-weight:700;">
+              <div style="font-size:22px; color:var(--purple-dark); margin-bottom:8px;">Mô hình gợi ý đang ẩn</div>
+              <div>Hãy tự quy đổi rồi bấm <strong>Kiểm tra</strong>, hoặc bấm <strong>Xem mô hình gợi ý</strong> để quan sát các quả cân 1 kg và gam!</div>
+            </div>`;
+            return;
+          }
+          let kgVisual = '';
+          for (let i = 0; i < item.kg; i++) {
+            const x = 36 + i * 74;
+            kgVisual += `<g transform="translate(${x}, 72)">
+              <circle cx="30" cy="10" r="8" fill="none" stroke="#0f766e" stroke-width="4"/>
+              <path d="M10 18 L50 18 L56 66 L4 66 Z" fill="#ccfbf1" stroke="#0f766e" stroke-width="3"/>
+              <text x="30" y="48" text-anchor="middle" font-size="16" font-weight="900" fill="#115e59">1 kg</text>
+              <text x="30" y="84" text-anchor="middle" font-size="14" font-weight="800" fill="#0f766e">1 000 g</text>
+            </g>`;
+          }
+          const remVisual = item.g > 0
+            ? `<rect x="120" y="190" width="200" height="54" rx="14" fill="#eff6ff" stroke="#2563eb" stroke-width="3"/>
+               <text x="220" y="224" text-anchor="middle" font-size="24" font-weight="900" fill="#1d4ed8">+ ${item.g} g</text>`
+            : '';
+          stage.innerHTML = `<svg viewBox="0 0 440 300">
+            <text x="220" y="40" text-anchor="middle" font-size="20" font-weight="900" fill="#5b21b6">Gợi ý trực quan (1 kg = 1 000 g)</text>
+            ${kgVisual}
+            ${remVisual}
+          </svg>`;
+          return;
+        }
+
+        // 3. Ở chế độ Thử thách: Minh họa quy đổi về cùng đơn vị gam
+        if (state.convChalType === 'compare') {
+          const item = CONV_COMPARE_LIST[state.convCmpIdx];
+          stage.innerHTML = `<svg viewBox="0 0 440 310">
+            <text x="220" y="38" text-anchor="middle" font-size="20" font-weight="900" fill="#5b21b6">Quy đổi về cùng đơn vị gam để so sánh</text>
+            <rect x="26" y="72" width="166" height="90" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="3"/>
+            <text x="109" y="112" text-anchor="middle" font-size="24" font-weight="900" fill="#115e59">${item.leftTxt}</text>
+            <text x="109" y="146" text-anchor="middle" font-size="19" font-weight="800" fill="#2563eb">${state.convChalChecked ? '= ' + fmtNum(item.leftG) + ' g' : '= ? g'}</text>
+
+            <circle cx="220" cy="117" r="24" fill="#f5f3ff" stroke="#6d28d9" stroke-width="3"/>
+            <text x="220" y="126" text-anchor="middle" font-size="28" font-weight="900" fill="#5b21b6">${state.convChalChecked ? item.sign : '?'}</text>
+
+            <rect x="248" y="72" width="166" height="90" rx="14" fill="#eff6ff" stroke="#2563eb" stroke-width="3"/>
+            <text x="331" y="112" text-anchor="middle" font-size="24" font-weight="900" fill="#1e3a8a">${item.rightTxt}</text>
+            <text x="331" y="146" text-anchor="middle" font-size="19" font-weight="800" fill="#2563eb">${state.convChalChecked ? '= ' + fmtNum(item.rightG) + ' g' : '= ? g'}</text>
+
+            <rect x="44" y="200" width="352" height="68" rx="14" fill="#fffbeb" stroke="#fcd34d" stroke-width="2.5"/>
+            <text x="220" y="230" text-anchor="middle" font-size="17" font-weight="800" fill="#92400e">Quy tắc vàng lớp 3:</text>
+            <text x="220" y="254" text-anchor="middle" font-size="18" font-weight="900" fill="#0f766e">1 kg = 1 000 g  •  2 kg = 2 000 g</text>
+          </svg>`;
+        } else {
+          const item = CONV_CALC_LIST[state.convCalcIdx];
+          stage.innerHTML = `<svg viewBox="0 0 440 310">
+            <text x="220" y="42" text-anchor="middle" font-size="20" font-weight="900" fill="#5b21b6">Bước quy đổi trước khi tính</text>
+            <rect x="34" y="74" width="372" height="84" rx="16" fill="#f5f3ff" stroke="#6d28d9" stroke-width="3"/>
+            <text x="220" y="126" text-anchor="middle" font-size="28" font-weight="900" fill="#4c1d95">${item.expr} = ? ${item.unit}</text>
+            <rect x="34" y="186" width="372" height="84" rx="16" fill="${state.convChalChecked ? '#f0fdf4' : '#f8fafc'}" stroke="${state.convChalChecked ? '#16a34a' : '#cbd5e1'}" stroke-width="2.5"/>
+            <text x="220" y="224" text-anchor="middle" font-size="18" font-weight="800" fill="#1e293b">${state.convChalChecked ? 'Kết quả đúng: ' + fmtNum(item.ans) + ' ' + item.unit : 'Đổi số kg về gam (1 kg = 1 000 g)'}</text>
+            <text x="220" y="252" text-anchor="middle" font-size="16" font-weight="700" fill="#475569">${state.convChalChecked ? 'Đã kiểm chứng chính xác!' : 'rồi cộng hoặc trừ như số tự nhiên.'}</text>
+          </svg>`;
+        }
+      }
+
+      function generateConvPractice() {
+        const f = state.convPracFilter;
+        // 4 tiểu dạng: 'roundKg2g', 'roundG2kg', 'mix2g', 'g2mix'
+        let pool = ['roundKg2g', 'roundG2kg', 'mix2g', 'g2mix'];
+        if (f === 'kg2g') pool = ['roundKg2g', 'mix2g'];
+        if (f === 'g2kg') pool = ['roundG2kg', 'g2mix'];
+        const kind = pool[randInt(0, pool.length - 1)];
+
+        const kg = randInt(1, 5);
+        const gChoices = [50, 100, 150, 200, 250, 300, 400, 500, 650, 750, 800, 50]; // tăng xác suất 50 g để luyện số 0 hàng trăm
+        const g = (kind === 'roundKg2g' || kind === 'roundG2kg') ? 0 : gChoices[randInt(0, gChoices.length - 1)];
+        const totalG = kg * 1000 + g;
+
+        state.convPracItem = { kind, kg, g, totalG };
+        state.convPracShowHint = false;
+        state.convActiveInput = 'convPracIn1';
+        const fb = document.getElementById('convPracFeedback');
+        fb.className = 'feedback-box';
+        fb.textContent = 'Hãy nhập số thích hợp vào ô trống rồi bấm Kiểm tra nhé!';
+        renderConvertUI();
+      }
+
+      function renderConvertUI() {
+        const isExp = state.mode === 'explore';
+        const isPrac = state.mode === 'practice';
+        const isChal = state.mode === 'challenge';
+
+        document.getElementById('convExplorePanel').classList.toggle('hidden', !isExp);
+        document.getElementById('convPracticePanel').classList.toggle('hidden', !isPrac);
+        document.getElementById('convChallengePanel').classList.toggle('hidden', !isChal);
+        document.getElementById('convSplitBtn').classList.toggle('hidden', !isExp);
+
+        if (isExp) {
+          document.getElementById('convVisualTitle').textContent = 'Mô hình trực quan: 1 kg = 1 000 g';
+          const splitLabels = ['Tách 1 kg → 2 × 500 g', 'Tách tiếp → 10 × 100 g', 'Gộp lại thành 1 kg'];
+          document.getElementById('convSplitBtn').textContent = splitLabels[state.convSplitStage];
+          document.getElementById('convKgVal').textContent = String(state.convKg);
+          document.getElementById('convToggleStepA').classList.toggle('is-on', state.convShowStepA);
+          document.getElementById('convResultBoard').classList.toggle('hidden', !state.convShowStepA);
+
+          const totalG = state.convKg * 1000 + state.convG;
+          const gPadded = String(state.convG).padStart(3, '0');
+          const kgPartTxt = state.convKg > 0 ? `<span class="kg-color">${state.convKg} kg</span>` : '';
+          const gPartTxt = state.convG > 0 ? `<span class="g-color">${state.convG} g</span>` : (state.convKg === 0 ? `<span class="g-color">0 g</span>` : '');
+          const totalColored = state.convKg > 0
+            ? `<span class="kg-color">${state.convKg}</span> <span class="g-color">${gPadded}</span> g`
+            : `<span class="g-color">${state.convG}</span> g`;
+
+          document.getElementById('convEqForward').innerHTML = `${kgPartTxt} ${gPartTxt} = ${totalColored}`;
+          document.getElementById('convEqReverse').innerHTML = `Đổi ngược lại: ${fmtNum(totalG)} g = ${state.convKg > 0 ? state.convKg + ' kg' : ''} ${state.convG > 0 ? state.convG + ' g' : (state.convKg === 0 ? '0 g' : '')}`;
+        } else if (isPrac) {
+          document.getElementById('convVisualTitle').textContent = 'Gợi ý trực quan (Bước C – P)';
+          document.querySelectorAll('#convPracFilterRow button').forEach(b => b.classList.toggle('active', b.dataset.f === state.convPracFilter));
+          if (!state.convPracItem) generateConvPractice();
+          const it = state.convPracItem;
+          const qBox = document.getElementById('convPracQuestion');
+
+          if (it.kind === 'roundKg2g') {
+            qBox.innerHTML = `<div class="conv-eq-line"><span class="kg-color">${it.kg} kg</span> = <input type="number" id="convPracIn1" class="ans-input active-focus" placeholder="?"> <span class="g-color">g</span></div>`;
+          } else if (it.kind === 'roundG2kg') {
+            qBox.innerHTML = `<div class="conv-eq-line"><span class="g-color">${fmtNum(it.totalG)} g</span> = <input type="number" id="convPracIn1" class="ans-input active-focus" placeholder="?"> <span class="kg-color">kg</span></div>`;
+          } else if (it.kind === 'mix2g') {
+            qBox.innerHTML = `<div class="conv-eq-line"><span class="kg-color">${it.kg} kg</span> <span class="g-color">${it.g} g</span> = <input type="number" id="convPracIn1" class="ans-input active-focus" placeholder="?"> <span class="g-color">g</span></div>`;
+          } else {
+            qBox.innerHTML = `<div class="conv-eq-line"><span class="g-color">${fmtNum(it.totalG)} g</span> = <input type="number" id="convPracIn1" class="ans-input active-focus" style="width:82px;" placeholder="?"> <span class="kg-color">kg</span> <input type="number" id="convPracIn2" class="ans-input" style="width:105px;" placeholder="?"> <span class="g-color">g</span></div>`;
+          }
+
+          // Gắn focus để bàn phím ảo nhập đúng ô
+          const in1 = document.getElementById('convPracIn1');
+          const in2 = document.getElementById('convPracIn2');
+          if (in1) in1.addEventListener('focus', () => { state.convActiveInput = 'convPracIn1'; in1.classList.add('active-focus'); if (in2) in2.classList.remove('active-focus'); });
+          if (in2) in2.addEventListener('focus', () => { state.convActiveInput = 'convPracIn2'; in2.classList.add('active-focus'); if (in1) in1.classList.remove('active-focus'); });
+        } else if (isChal) {
+          document.getElementById('convVisualTitle').textContent = 'Minh họa quy đổi giải bài toán';
+          document.querySelectorAll('#convChalTypeRow button').forEach(b => b.classList.toggle('active', b.dataset.ct === state.convChalType));
+          const isCmp = state.convChalType === 'compare';
+          document.getElementById('convCmpBtns').classList.toggle('hidden', !isCmp);
+          document.getElementById('convCalcInputArea').classList.toggle('hidden', isCmp);
+
+          const qBox = document.getElementById('convChalQuestion');
+          if (isCmp) {
+            const item = CONV_COMPARE_LIST[state.convCmpIdx];
+            qBox.innerHTML = `<div class="conv-eq-line"><span>${item.leftTxt}</span> <span style="padding:2px 14px; border:3px dashed var(--purple); border-radius:10px; color:var(--purple);">${state.convChalChecked ? item.sign : '?'}</span> <span>${item.rightTxt}</span></div>`;
+          } else {
+            const item = CONV_CALC_LIST[state.convCalcIdx];
+            qBox.innerHTML = `<div class="conv-eq-line"><span>${item.expr} =</span> <input type="number" id="convChalCalcInput" class="ans-input active-focus" placeholder="?"> <span>${item.unit}</span></div>`;
+          }
+        }
+
+        renderConvertSVG();
+      }
+
+      function checkConvPractice() {
+        const it = state.convPracItem;
+        if (!it) return;
+        const fb = document.getElementById('convPracFeedback');
+        const v1 = parseInt(document.getElementById('convPracIn1').value, 10);
+
+        if (it.kind === 'g2mix') {
+          const v2 = parseInt(document.getElementById('convPracIn2').value, 10);
+          if (isNaN(v1) || isNaN(v2)) {
+            fb.className = 'feedback-box warn';
+            fb.textContent = 'Con hãy nhập đầy đủ cả số kg và số g nhé!';
+            return;
+          }
+          if (v1 === it.kg && v2 === it.g) {
+            state.convPracShowHint = true;
+            fb.className = 'feedback-box ok';
+            fb.textContent = `Chính xác! Vì ${fmtNum(it.totalG)} g = ${fmtNum(it.kg * 1000)} g + ${it.g} g = ${it.kg} kg ${it.g} g.`;
+            renderConvertSVG();
+          } else {
+            fb.className = 'feedback-box err';
+            fb.textContent = `Chưa đúng rồi! Gợi ý: Chữ số hàng nghìn (${it.kg}) là số kg, phần còn lại (${it.g}) là số g.`;
+          }
+          return;
+        }
+
+        if (isNaN(v1)) {
+          fb.className = 'feedback-box warn';
+          fb.textContent = 'Con hãy nhập số trước khi bấm Kiểm tra nhé!';
+          return;
+        }
+
+        const expected = it.kind === 'roundG2kg' ? it.kg : it.totalG;
+        if (v1 === expected) {
+          state.convPracShowHint = true;
+          fb.className = 'feedback-box ok';
+          if (it.kind === 'mix2g') {
+            fb.textContent = `Xuất sắc! Vì 1 kg = 1 000 g nên ${it.kg} kg ${it.g} g = ${fmtNum(it.kg * 1000)} g + ${it.g} g = ${fmtNum(it.totalG)} g.`;
+          } else if (it.kind === 'roundKg2g') {
+            fb.textContent = `Chính xác! Vì 1 kg = 1 000 g nên ${it.kg} kg = ${fmtNum(it.totalG)} g.`;
+          } else {
+            fb.textContent = `Chính xác! Vì 1 000 g = 1 kg nên ${fmtNum(it.totalG)} g = ${it.kg} kg.`;
+          }
+          renderConvertSVG();
+        } else {
+          // Phát hiện lỗi kinh điển thiếu chữ số 0 hàng trăm (ví dụ: 2 kg 50 g nhập 250)
+          if (it.kind === 'mix2g' && it.g < 100 && v1 === parseInt(`${it.kg}${it.g}`, 10)) {
+            fb.className = 'feedback-box warn';
+            fb.textContent = `Cẩn thận nhé! ${it.kg} kg là ${fmtNum(it.kg * 1000)} g, thêm ${it.g} g phải là ${fmtNum(it.totalG)} g (có chữ số 0 ở hàng trăm)!`;
+          } else {
+            fb.className = 'feedback-box err';
+            fb.textContent = 'Chưa chính xác! Con hãy bấm "Xem mô hình gợi ý" và nhớ 1 kg = 1 000 g nhé!';
+          }
+        }
+      }
+
+      /* ======================================================================
+         7. THẺ 3: ĐỌC NHIỆT KẾ (°C)
+         ====================================================================== */
+      const THERMO_TOP = 50, THERMO_BOT = 370;
+
+      function getWeatherMeta(t) {
+        if (t <= 10) return { bg: '#e0f2fe', title: 'Trời rét đậm', sub: 'Cần mặc áo khoác dày, quàng khăn giữ ấm.', type: 'cold' };
+        if (t <= 19) return { bg: '#f0f9ff', title: 'Trời lạnh / Se lạnh', sub: 'Thời tiết mát lạnh, nên mặc thêm áo dài tay.', type: 'cool' };
+        if (t <= 28) return { bg: '#f0fdf4', title: 'Trời mát mẻ, dễ chịu', sub: 'Nhiệt độ lý tưởng cho việc học tập và vui chơi.', type: 'mild' };
+        if (t <= 35) return { bg: '#fffbeb', title: 'Trời nắng nóng', sub: 'Cần đội mũ và uống đủ nước khi ra ngoài.', type: 'hot' };
+        if (t <= 37) return { bg: '#fef2f2', title: 'Nhiệt độ cơ thể bình thường', sub: 'Cơ thể khỏe mạnh thường ở khoảng 36 °C – 37 °C.', type: 'body' };
+        return { bg: '#ffedd5', title: 'Nắng nóng gay gắt / Nước ấm nóng', sub: 'Nhiệt độ rất cao, cần cẩn thận tránh bị bỏng hoặc say nắng.', type: 'veryhot' };
+      }
+
+      function buildWeatherSVG(type) {
+        if (type === 'cold') {
+          return `<svg viewBox="0 0 180 120" width="180" height="120"><circle cx="90" cy="60" r="34" fill="#bae6fd" stroke="#0284c7" stroke-width="3"/><line x1="90" y1="34" x2="90" y2="86" stroke="#0369a1" stroke-width="4" stroke-linecap="round"/><line x1="64" y1="60" x2="116" y2="60" stroke="#0369a1" stroke-width="4" stroke-linecap="round"/></svg>`;
+        }
+        if (type === 'cool') {
+          return `<svg viewBox="0 0 180 120" width="180" height="120"><path d="M46 76 Q30 76 30 60 Q30 44 48 44 Q55 24 78 26 Q98 24 106 42 Q126 42 126 60 Q126 76 108 76 Z" fill="#e0f2fe" stroke="#0284c7" stroke-width="3"/><path d="M55 94 Q95 86 140 94" fill="none" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/></svg>`;
+        }
+        if (type === 'mild') {
+          return `<svg viewBox="0 0 180 120" width="180" height="120"><circle cx="62" cy="44" r="22" fill="#facc15" stroke="#ca8a04" stroke-width="3"/><path d="M58 84 Q42 84 42 70 Q42 56 58 56 Q65 40 86 42 Q105 40 112 56 Q128 56 128 70 Q128 84 112 84 Z" fill="#ffffff" stroke="#38bdf8" stroke-width="3"/><rect x="136" y="72" width="10" height="34" rx="3" fill="#92400e"/><circle cx="141" cy="60" r="22" fill="#4ade80" stroke="#15803d" stroke-width="3"/></svg>`;
+        }
+        if (type === 'body') {
+          return `<svg viewBox="0 0 180 120" width="180" height="120"><path d="M90 100 C90 100 36 68 36 38 C36 22 50 14 64 14 C75 14 84 20 90 30 C96 20 105 14 116 14 C130 14 144 22 144 38 C144 68 90 100 90 100 Z" fill="#fca5a5" stroke="#dc2626" stroke-width="3.5"/><polyline points="56,56 74,56 82,40 94,72 104,50 112,56 126,56" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+        }
+        return `<svg viewBox="0 0 180 120" width="180" height="120"><circle cx="90" cy="60" r="28" fill="${type === 'veryhot' ? '#f97316' : '#facc15'}" stroke="#c2410c" stroke-width="3.5"/><g stroke="#ea580c" stroke-width="4.5" stroke-linecap="round"><line x1="90" y1="12" x2="90" y2="24"/><line x1="90" y1="96" x2="90" y2="108"/><line x1="42" y1="60" x2="54" y2="60"/><line x1="126" y1="60" x2="138" y2="60"/></g></svg>`;
+      }
+
+      function renderTempSVG() {
+        const stage = document.getElementById('tempSvgStage');
+        const t = state.mode === 'practice' ? state.tempPracTarget : state.tempC;
+        const tx = 160;
+        const mercY = THERMO_BOT - (t / 50) * (THERMO_BOT - THERMO_TOP);
+
+        let ticks = '';
+        for (let v = 0; v <= 50; v++) {
+          const y = THERMO_BOT - (v / 50) * (THERMO_BOT - THERMO_TOP);
+          const isFive = v % 5 === 0;
+          ticks += `<line x1="${tx + 18}" y1="${y.toFixed(1)}" x2="${tx + (isFive ? 40 : 28)}" y2="${y.toFixed(1)}" stroke="#1e3a8a" stroke-width="${isFive ? 2.6 : 1.3}"/>`;
+          if (isFive) ticks += `<text x="${tx + 46}" y="${(y + 6).toFixed(1)}" font-size="16" font-weight="800" fill="#1e3a8a">${v}°</text>`;
+        }
+
+        stage.innerHTML = `<svg id="thermoSvg" viewBox="0 0 360 450" style="touch-action:none; cursor:${state.mode === 'practice' ? 'default' : 'ns-resize'};">
+          <rect x="${tx - 24}" y="28" width="112" height="404" rx="22" fill="#f8fafc" stroke="#1e3a8a" stroke-width="3.5"/>
+          <rect x="${tx - 10}" y="${THERMO_TOP - 8}" width="20" height="${THERMO_BOT - THERMO_TOP + 22}" rx="10" fill="#e2e8f0" stroke="#64748b" stroke-width="2"/>
+          <rect x="${tx - 7}" y="${mercY.toFixed(1)}" width="14" height="${(THERMO_BOT - mercY + 18).toFixed(1)}" rx="6" fill="#ef4444"/>
+          <circle cx="${tx}" cy="${THERMO_BOT + 28}" r="24" fill="#ef4444" stroke="#991b1b" stroke-width="3"/>
+          ${ticks}
+        </svg>`;
+      }
+
+      function renderTempUI() {
+        const isExp = state.mode === 'explore';
+        const isPrac = state.mode === 'practice';
+        const isChal = state.mode === 'challenge';
+
+        document.getElementById('tempAdjustBar').classList.toggle('hidden', isPrac);
+        document.getElementById('tempExplorePanel').classList.toggle('hidden', !isExp);
+        document.getElementById('tempPracticePanel').classList.toggle('hidden', !isPrac);
+        document.getElementById('tempChallengePanel').classList.toggle('hidden', !isChal);
+
+        if (isExp) {
+          document.getElementById('tempToggleStepA').classList.toggle('is-on', state.tempShowStepA);
+          const meta = getWeatherMeta(state.tempC);
+          document.getElementById('weatherCard').style.background = meta.bg;
+          document.getElementById('weatherSvgWrap').innerHTML = buildWeatherSVG(meta.type);
+          document.getElementById('tempBigNum').textContent = state.tempShowStepA ? `${state.tempC} °C` : '? °C';
+          document.getElementById('tempDesc').textContent = meta.title;
+          document.getElementById('tempSubDesc').textContent = meta.sub;
+        } else if (isChal) {
+          const ch = TEMP_CHALLENGES[state.tempChalIdx];
+          document.getElementById('tempChalTitle').textContent = `Thử thách ${state.tempChalIdx + 1}/${TEMP_CHALLENGES.length}`;
+          document.getElementById('tempChalScenario').textContent = ch.text;
+          document.getElementById('tempChalCurrentBadge').textContent = `Cột thủy ngân đang chỉ: ${state.tempC} °C`;
+        }
+        renderTempSVG();
+      }
+
+      /* ======================================================================
+         8. KHỞI TẠO & GẮN SỰ KIỆN TOÀN BỘ
+         ====================================================================== */
+      function initMassShelves() {
+        const iShelf = document.getElementById('massItemsShelf');
+        iShelf.innerHTML = HOUSEHOLD_ITEMS.map(it => `
+          <button type="button" class="item-card-btn" data-id="${it.id}">
+            ${buildItemSVG(it.id, 32)}
+            <span class="item-card-name">${it.name}</span>
+            <span class="item-card-mass">${it.label}</span>
+          </button>
+        `).join('');
+        iShelf.addEventListener('click', (e) => {
+          const btn = e.target.closest('.item-card-btn');
+          if (!btn) return;
+          const found = HOUSEHOLD_ITEMS.find(x => x.id === btn.dataset.id);
+          if (!found) return;
+          const curLeft = state.leftItems.reduce((s, x) => s + x.mass, 0);
+          if (state.massSub === 'dial' && curLeft + found.mass > 2000) {
+            const fb = document.getElementById('massExploreFeedback');
+            fb.className = 'feedback-box warn';
+            fb.textContent = 'Cân đồng hồ chỉ cân tối đa 2 kg (2 000 g)! Hãy nhấc bớt vật trên mặt cân nhé.';
+            return;
+          }
+          if (state.leftItems.length < 6) { state.leftItems.push(found); renderMassUI(); }
+        });
+
+        const wHTML = STD_WEIGHTS.map(w => `
+          <button type="button" class="item-card-btn" data-id="${w.id}">
+            ${buildWeightSVG(w.label, 32, w.mass === 1000)}
+            <span class="item-card-mass" style="color:${w.mass === 1000 ? 'var(--teal-dark)' : 'var(--purple-dark)'};">${w.label}</span>
+          </button>
+        `).join('');
+
+        document.getElementById('massWeightsShelf').innerHTML = wHTML;
+        document.getElementById('massWeightsShelf').addEventListener('click', (e) => {
+          const btn = e.target.closest('.item-card-btn');
+          if (!btn) return;
+          const found = STD_WEIGHTS.find(x => x.id === btn.dataset.id);
+          if (found && state.rightWeights.length < 6) { state.rightWeights.push(found); renderMassUI(); }
+        });
+
+        document.getElementById('massPracWeightsShelf').innerHTML = wHTML;
+        document.getElementById('massPracWeightsShelf').addEventListener('click', (e) => {
+          const btn = e.target.closest('.item-card-btn');
+          if (!btn) return;
+          const found = STD_WEIGHTS.find(x => x.id === btn.dataset.id);
+          if (found && state.massPracWeights.length < 6) { state.massPracWeights.push(found); renderMassUI(); }
+        });
+      }
+
+      function renderAll() {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === state.tab));
+        document.querySelectorAll('.mode-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === state.mode));
+
+        document.getElementById('tabVol').classList.toggle('hidden', state.tab !== 'vol');
+        document.getElementById('tabMass').classList.toggle('hidden', state.tab !== 'mass');
+        document.getElementById('tabTemp').classList.toggle('hidden', state.tab !== 'temp');
+
+        if (state.tab === 'vol') renderVolUI();
+        else if (state.tab === 'mass') renderMassUI();
+        else renderTempUI();
+      }
+
+      function bindAllEvents() {
+        document.querySelectorAll('.tab-btn').forEach(btn => btn.addEventListener('click', () => { state.tab = btn.dataset.tab; renderAll(); }));
+        document.querySelectorAll('.mode-btn').forEach(btn => btn.addEventListener('click', () => {
+          state.mode = btn.dataset.mode;
+          if (state.mode === 'challenge') {
+            state.waterMl = 0; state.volChalPours = 0;
+            state.massChalSolved = false;
+            state.convChalChecked = false;
+            state.tempC = TEMP_CHALLENGES[state.tempChalIdx].start;
+          }
+          renderAll();
+        }));
+
+        // Chuyển 3 mục con trong Thẻ 2 (Khối lượng)
+        document.querySelectorAll('.subnav-btn').forEach(btn => btn.addEventListener('click', () => {
+          state.massSub = btn.dataset.sub;
+          state.massChalSolved = false;
+          state.convChalChecked = false;
+          renderMassUI();
+        }));
+
+        // --- THẺ 1: DUNG TÍCH ---
+        document.getElementById('volToggleStepA').addEventListener('click', () => { state.volShowStepA = !state.volShowStepA; renderVolUI(); });
+        document.getElementById('volSub100').addEventListener('click', () => { state.waterMl = Math.max(0, state.waterMl - 100); renderVolUI(); });
+        document.getElementById('volUndo').addEventListener('click', () => {
+          if (state.volHistory.length > 0) { state.waterMl = Math.max(0, state.waterMl - state.volHistory.pop()); renderVolUI(); }
+        });
+        document.getElementById('volEmpty').addEventListener('click', () => { state.waterMl = 0; state.volHistory = []; renderVolUI(); });
+        document.getElementById('volNewPractice').addEventListener('click', () => {
+          state.volPracTarget = randInt(2, 20) * 50;
+          document.getElementById('volPracInput').value = '';
+          const fb = document.getElementById('volPracFeedback');
+          fb.className = 'feedback-box'; fb.textContent = 'Hãy nhìn kỹ mực nước ngang vạch nào trên bình rồi nhập số mi-li-lít nhé!';
+          renderVolUI();
+        });
+        document.getElementById('volCheckPrac').addEventListener('click', () => {
+          const val = parseInt(document.getElementById('volPracInput').value, 10);
+          const fb = document.getElementById('volPracFeedback');
+          if (isNaN(val)) { fb.className = 'feedback-box warn'; fb.textContent = 'Con hãy nhập số mi-li-lít trước khi bấm Kiểm tra nhé!'; return; }
+          if (val === state.volPracTarget) { fb.className = 'feedback-box ok'; fb.textContent = `Chính xác tuyệt đối! Lượng nước trong bình là ${formatVol(state.volPracTarget)}!`; }
+          else { fb.className = 'feedback-box err'; fb.textContent = 'Chưa đúng rồi! Con hãy nhìn kỹ lại vạch chia ngang mực nước nhé!'; }
+        });
+        document.getElementById('volRevealPrac').addEventListener('click', () => {
+          const fb = document.getElementById('volPracFeedback');
+          fb.className = 'feedback-box ok'; fb.textContent = `Đáp án đúng: Lượng nước trong bình là ${formatVol(state.volPracTarget)}.`;
+        });
+        document.getElementById('volChalSub100').addEventListener('click', () => { state.waterMl = Math.max(0, state.waterMl - 100); renderVolUI(); });
+        document.getElementById('volChalReset').addEventListener('click', () => { state.waterMl = 0; state.volChalPours = 0; renderVolUI(); });
+        document.getElementById('volChalNext').addEventListener('click', () => {
+          state.volChalIdx = (state.volChalIdx + 1) % VOL_CHALLENGES.length;
+          state.waterMl = 0; state.volChalPours = 0; renderVolUI();
+        });
+
+        // --- THẺ 2A & 2B: CÂN HAI ĐĨA & CÂN ĐỒNG HỒ ---
+        document.getElementById('massToggleStepA').addEventListener('click', () => { state.massShowStepA = !state.massShowStepA; renderMassUI(); });
+        document.getElementById('massClearAll').addEventListener('click', () => { state.leftItems = []; state.rightWeights = []; renderMassUI(); });
+        document.getElementById('massPracClearWeights').addEventListener('click', () => { state.massPracWeights = []; renderMassUI(); });
+        document.getElementById('massNewPrac').addEventListener('click', () => {
+          state.massPracTarget = randInt(2, 18) * 100;
+          state.massPracWeights = [];
+          document.getElementById('massPracInput').value = '';
+          const fb = document.getElementById('massPracFeedback');
+          fb.className = 'feedback-box'; fb.textContent = 'Hãy cân hoặc đọc khối lượng túi hàng rồi nhập kết quả theo gam nhé!';
+          renderMassUI();
+        });
+        document.getElementById('massCheckPrac').addEventListener('click', () => {
+          const val = parseInt(document.getElementById('massPracInput').value, 10);
+          const fb = document.getElementById('massPracFeedback');
+          if (isNaN(val)) { fb.className = 'feedback-box warn'; fb.textContent = 'Con hãy nhập số gam trước khi bấm Kiểm tra nhé!'; return; }
+          if (val === state.massPracTarget) { fb.className = 'feedback-box ok'; fb.textContent = `Chính xác! Túi hàng nặng ${formatMass(state.massPracTarget, true)}!`; }
+          else { fb.className = 'feedback-box err'; fb.textContent = 'Chưa đúng rồi! Con hãy kiểm tra lại cân nặng túi hàng nhé!'; }
+        });
+        document.getElementById('massRevealPrac').addEventListener('click', () => {
+          const fb = document.getElementById('massPracFeedback');
+          fb.className = 'feedback-box ok'; fb.textContent = `Đáp án đúng: Túi hàng nặng ${formatMass(state.massPracTarget, true)}.`;
+        });
+        document.getElementById('massCheckChal').addEventListener('click', () => {
+          const ch = state.massSub === 'balance' ? MASS_BALANCE_CHALLENGES[state.massChalIdx] : MASS_DIAL_CHALLENGES[state.massDialChalIdx];
+          const val = parseInt(document.getElementById('massChalInput').value, 10);
+          const fb = document.getElementById('massChalFeedback');
+          if (isNaN(val)) { fb.className = 'feedback-box warn'; fb.textContent = 'Con hãy nhập số gam trước khi bấm Kiểm tra nhé!'; return; }
+          if (val === ch.ans) {
+            state.massChalSolved = true;
+            fb.className = 'feedback-box ok'; fb.textContent = `Xuất sắc! ${ch.explain}`;
+            renderMassSVG();
+          } else {
+            fb.className = 'feedback-box err'; fb.textContent = 'Chưa chính xác! Hãy đổi 1 kg = 1 000 g rồi thực hiện phép trừ cẩn thận nhé!';
+          }
+        });
+        document.getElementById('massChalNext').addEventListener('click', () => {
+          if (state.massSub === 'balance') state.massChalIdx = (state.massChalIdx + 1) % MASS_BALANCE_CHALLENGES.length;
+          else state.massDialChalIdx = (state.massDialChalIdx + 1) % MASS_DIAL_CHALLENGES.length;
+          state.massChalSolved = false;
+          document.getElementById('massChalInput').value = '';
+          const fb = document.getElementById('massChalFeedback');
+          fb.className = 'feedback-box'; fb.textContent = 'Hãy đổi 1 kg = 1 000 g để tính thật chính xác nhé!';
+          renderMassUI();
+        });
+
+        // --- THẺ 2C: QUY ĐỔI g ↔ kg ---
+        document.getElementById('convSplitBtn').addEventListener('click', () => {
+          state.convSplitStage = (state.convSplitStage + 1) % 3;
+          renderConvertUI();
+        });
+        document.getElementById('convToggleStepA').addEventListener('click', () => { state.convShowStepA = !state.convShowStepA; renderConvertUI(); });
+        document.getElementById('convKgMinus').addEventListener('click', () => { state.convKg = Math.max(0, state.convKg - 1); renderConvertUI(); });
+        document.getElementById('convKgPlus').addEventListener('click', () => { state.convKg = Math.min(5, state.convKg + 1); renderConvertUI(); });
+        document.querySelectorAll('.conv-add-g').forEach(btn => btn.addEventListener('click', () => {
+          const add = parseInt(btn.dataset.g, 10);
+          if (state.convG + add < 1000) {
+            state.convG += add;
+            renderConvertUI();
+          } else {
+            const fb = document.getElementById('convExploreFeedback');
+            fb.className = 'feedback-box warn';
+            fb.textContent = 'Phần gam lẻ phải nhỏ hơn 1 000 g (nếu đủ 1 000 g thì đã đổi thành 1 kg rồi)!';
+          }
+        }));
+        document.getElementById('convResetG').addEventListener('click', () => { state.convG = 0; renderConvertUI(); });
+        document.querySelectorAll('.sample-chip').forEach(btn => btn.addEventListener('click', () => {
+          state.convKg = parseInt(btn.dataset.kg, 10);
+          state.convG = parseInt(btn.dataset.g, 10);
+          renderConvertUI();
+        }));
+
+        // Thực hành Quy đổi
+        document.querySelectorAll('#convPracFilterRow button').forEach(btn => btn.addEventListener('click', () => {
+          state.convPracFilter = btn.dataset.f;
+          generateConvPractice();
+        }));
+        document.getElementById('convNewPrac').addEventListener('click', generateConvPractice);
+        document.getElementById('convToggleHint').addEventListener('click', () => {
+          state.convPracShowHint = !state.convPracShowHint;
+          renderConvertSVG();
+        });
+        document.getElementById('convCheckPrac').addEventListener('click', checkConvPractice);
+
+        // Thử thách Quy đổi
+        document.querySelectorAll('#convChalTypeRow button').forEach(btn => btn.addEventListener('click', () => {
+          state.convChalType = btn.dataset.ct;
+          state.convChalChecked = false;
+          document.querySelectorAll('.cmp-sign-btn').forEach(b => b.className = 'cmp-sign-btn');
+          const fb = document.getElementById('convChalFeedback');
+          fb.className = 'feedback-box'; fb.textContent = 'Mẹo: Hãy đổi cả hai vế về cùng đơn vị gam (g) trước khi so sánh hoặc tính toán!';
+          renderConvertUI();
+        }));
+        document.getElementById('convNextChal').addEventListener('click', () => {
+          if (state.convChalType === 'compare') state.convCmpIdx = (state.convCmpIdx + 1) % CONV_COMPARE_LIST.length;
+          else state.convCalcIdx = (state.convCalcIdx + 1) % CONV_CALC_LIST.length;
+          state.convChalChecked = false;
+          document.querySelectorAll('.cmp-sign-btn').forEach(b => b.className = 'cmp-sign-btn');
+          const fb = document.getElementById('convChalFeedback');
+          fb.className = 'feedback-box'; fb.textContent = 'Mẹo: Hãy đổi cả hai vế về cùng đơn vị gam (g) trước khi so sánh hoặc tính toán!';
+          renderConvertUI();
+        });
+        document.querySelectorAll('.cmp-sign-btn').forEach(btn => btn.addEventListener('click', () => {
+          const item = CONV_COMPARE_LIST[state.convCmpIdx];
+          const picked = btn.dataset.sign;
+          const fb = document.getElementById('convChalFeedback');
+          document.querySelectorAll('.cmp-sign-btn').forEach(b => b.className = 'cmp-sign-btn');
+          if (picked === item.sign) {
+            state.convChalChecked = true;
+            btn.classList.add('correct');
+            fb.className = 'feedback-box ok'; fb.textContent = `Chính xác! ${item.exp}`;
+            renderConvertUI();
+          } else {
+            btn.classList.add('wrong');
+            fb.className = 'feedback-box warn'; fb.textContent = 'Chưa đúng rồi! Con hãy đổi cả hai vế sang đơn vị gam (1 kg = 1 000 g) rồi chọn lại nhé!';
+          }
+        }));
+        document.getElementById('convCheckChalCalc').addEventListener('click', () => {
+          const item = CONV_CALC_LIST[state.convCalcIdx];
+          const val = parseInt(document.getElementById('convChalCalcInput').value, 10);
+          const fb = document.getElementById('convChalFeedback');
+          if (isNaN(val)) { fb.className = 'feedback-box warn'; fb.textContent = 'Con hãy nhập kết quả trước khi bấm Kiểm tra nhé!'; return; }
+          if (val === item.ans) {
+            state.convChalChecked = true;
+            fb.className = 'feedback-box ok'; fb.textContent = `Xuất sắc! ${item.exp}`;
+            renderConvertSVG();
+          } else {
+            fb.className = 'feedback-box err'; fb.textContent = 'Chưa chính xác! Chú ý đổi số kg về gam (1 kg = 1 000 g) và nhìn kỹ đơn vị ở kết quả nhé!';
+          }
+        });
+
+        // --- THẺ 3: NHIỆT KẾ ---
+        document.getElementById('tempToggleStepA').addEventListener('click', () => { state.tempShowStepA = !state.tempShowStepA; renderTempUI(); });
+        document.getElementById('tempAdjustBar').addEventListener('click', (e) => {
+          const btn = e.target.closest('button');
+          if (!btn) return;
+          state.tempC = Math.max(0, Math.min(50, state.tempC + parseInt(btn.dataset.tdelta, 10)));
+          renderTempUI();
+        });
+        document.getElementById('tempNewPrac').addEventListener('click', () => {
+          state.tempPracTarget = randInt(4, 48);
+          document.getElementById('tempPracInput').value = '';
+          const fb = document.getElementById('tempPracFeedback');
+          fb.className = 'feedback-box'; fb.textContent = 'Đếm kỹ từng vạch nhỏ 1 °C tính từ mốc chia 5 gần nhất nhé!';
+          renderTempUI();
+        });
+        document.getElementById('tempCheckPrac').addEventListener('click', () => {
+          const val = parseInt(document.getElementById('tempPracInput').value, 10);
+          const fb = document.getElementById('tempPracFeedback');
+          if (isNaN(val)) { fb.className = 'feedback-box warn'; fb.textContent = 'Con hãy nhập số độ C trước khi bấm Kiểm tra nhé!'; return; }
+          if (val === state.tempPracTarget) { fb.className = 'feedback-box ok'; fb.textContent = `Chính xác! Nhiệt kế đang chỉ ${state.tempPracTarget} °C (${getWeatherMeta(state.tempPracTarget).title})!`; }
+          else { fb.className = 'feedback-box err'; fb.textContent = 'Chưa đúng rồi! Con hãy đếm lại từng vạch 1 °C ở đầu cột thủy ngân đỏ nhé!'; }
+        });
+        document.getElementById('tempRevealPrac').addEventListener('click', () => {
+          const fb = document.getElementById('tempPracFeedback');
+          fb.className = 'feedback-box ok'; fb.textContent = `Đáp án đúng: Nhiệt kế đang chỉ ${state.tempPracTarget} °C.`;
+        });
+        document.getElementById('tempCheckChal').addEventListener('click', () => {
+          const ch = TEMP_CHALLENGES[state.tempChalIdx];
+          const expected = ch.start + ch.delta;
+          const fb = document.getElementById('tempChalFeedback');
+          if (state.tempC === expected) {
+            fb.className = 'feedback-box ok';
+            const op = ch.delta > 0 ? `+ ${ch.delta}` : `− ${Math.abs(ch.delta)}`;
+            fb.textContent = `Xuất sắc! ${ch.start} °C ${op} °C = ${expected} °C. Con đã kéo đúng vạch nhiệt độ!`;
+          } else {
+            fb.className = 'feedback-box warn';
+            fb.textContent = `Cột thủy ngân đang chỉ ${state.tempC} °C, chưa đúng rồi! Hãy tính lại từ mốc ban đầu ${ch.start} °C nhé.`;
+          }
+        });
+        document.getElementById('tempChalNext').addEventListener('click', () => {
+          state.tempChalIdx = (state.tempChalIdx + 1) % TEMP_CHALLENGES.length;
+          state.tempC = TEMP_CHALLENGES[state.tempChalIdx].start;
+          const fb = document.getElementById('tempChalFeedback');
+          fb.className = 'feedback-box'; fb.textContent = 'Hãy kéo cột thủy ngân (hoặc bấm nút −5, −1, +1, +5 °C) đến đúng nhiệt độ cần tìm rồi bấm Kiểm tra!';
+          renderTempUI();
+        });
+
+        // Kéo cột thủy ngân trực tiếp
+        const tStage = document.getElementById('tempSvgStage');
+        let draggingTemp = false;
+        function updateTempDrag(e) {
+          const svg = document.getElementById('thermoSvg');
+          if (!svg) return;
+          const rect = svg.getBoundingClientRect();
+          const relY = ((e.clientY - rect.top) / rect.height) * 450;
+          const ratio = (THERMO_BOT - relY) / (THERMO_BOT - THERMO_TOP);
+          const nextT = Math.max(0, Math.min(50, Math.round(ratio * 50)));
+          if (nextT !== state.tempC) { state.tempC = nextT; renderTempUI(); }
+        }
+        tStage.addEventListener('pointerdown', (e) => { if (state.mode === 'practice') return; draggingTemp = true; tStage.setPointerCapture(e.pointerId); updateTempDrag(e); });
+        tStage.addEventListener('pointermove', (e) => { if (!draggingTemp) return; e.preventDefault(); updateTempDrag(e); });
+        tStage.addEventListener('pointerup', () => { draggingTemp = false; });
+        tStage.addEventListener('pointercancel', () => { draggingTemp = false; });
+      }
+
+      buildStaticNumpads();
+      initVolCups();
+      initMassShelves();
+      bindAllEvents();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>

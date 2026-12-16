@@ -1,0 +1,1731 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Thang thứ tự tính giá trị biểu thức số</title>
+  <style>
+    /* ==========================================================================
+       1. BIẾN THIẾT KẾ CHUẨN SƯ PHẠM TIỂU HỌC (100% NGOẠI TUYẾN - MÀN HÌNH 16:9)
+       ========================================================================== */
+    :root {
+      --bg-cream: #fbf8f1;
+      --bg-cream-deep: #f3ede0;
+      --surface: #ffffff;
+      --border-soft: #cbd5e1;
+      --border-cream: #e2dac9;
+      --text-main: #1e293b;
+      --text-muted: #475569;
+
+      --blue: #0284c7;
+      --blue-dark: #0369a1;
+      --blue-soft: #e0f2fe;
+      --blue-border: #7dd3fc;
+
+      --purple: #6d28d9;
+      --purple-dark: #5b21b6;
+      --purple-soft: #f5f3ff;
+      --purple-border: #c4b5fd;
+
+      --teal: #0d9488;
+      --teal-dark: #0f766e;
+      --teal-soft: #f0fdfa;
+      --teal-border: #5eead4;
+
+      --green: #16a34a;
+      --green-dark: #15803d;
+      --green-soft: #dcfce7;
+      --green-border: #86efac;
+
+      --orange: #ea580c;
+      --orange-dark: #c2410c;
+      --orange-soft: #ffedd5;
+      --orange-border: #fdba74;
+
+      --amber-soft: #fef9c3;
+      --amber-border: #fde047;
+      --amber-text: #854d0e;
+
+      --font-main: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 20px;
+      --shadow-sm: 0 2px 8px rgba(30, 41, 59, 0.06);
+      --shadow-md: 0 6px 18px rgba(30, 41, 59, 0.09);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      font-family: var(--font-main);
+      font-size: 20px;
+      line-height: 1.35;
+      color: var(--text-main);
+      background: var(--bg-cream);
+      overflow: hidden;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* ==========================================================================
+       2. BỐ CỤC TỔNG THỂ 100VW x 100VH (KHÔNG CUỘN TRANG TRÊN TV 16:9)
+       ========================================================================== */
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      width: 100vw;
+      height: 100vh;
+      max-width: 1920px;
+      margin: 0 auto;
+      padding: 8px 14px 10px;
+      gap: 10px;
+    }
+
+    /* --- HEADER (~60px) --- */
+    .app-header {
+      height: 62px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--surface);
+      border: 2px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      padding: 6px 14px;
+      box-shadow: var(--shadow-sm);
+      flex-shrink: 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--purple-soft);
+      border: 2px solid var(--purple-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-text h1 {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--text-main);
+      line-height: 1.15;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-text p {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .mode-switcher {
+      display: flex;
+      gap: 6px;
+      background: var(--bg-cream-deep);
+      padding: 4px;
+      border-radius: 13px;
+      border: 2px solid var(--border-cream);
+      flex-shrink: 0;
+    }
+
+    .mode-btn {
+      font-family: var(--font-main);
+      font-size: 19px;
+      font-weight: 800;
+      padding: 6px 16px;
+      border: none;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.16s ease;
+      white-space: nowrap;
+    }
+
+    .mode-btn:hover {
+      background: rgba(255, 255, 255, 0.75);
+      color: var(--text-main);
+    }
+
+    .mode-btn.active[data-mode="explore"] {
+      background: var(--blue);
+      color: #ffffff;
+      box-shadow: 0 3px 8px rgba(2, 132, 199, 0.28);
+    }
+
+    .mode-btn.active[data-mode="practice"] {
+      background: var(--teal);
+      color: #ffffff;
+      box-shadow: 0 3px 8px rgba(13, 148, 136, 0.28);
+    }
+
+    .mode-btn.active[data-mode="challenge"] {
+      background: var(--purple);
+      color: #ffffff;
+      box-shadow: 0 3px 8px rgba(109, 40, 217, 0.28);
+    }
+
+    /* --- KHU VỰC CHÍNH 2 CỘT (34% TRÁI | 66% PHẢI) --- */
+    .main-grid {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 34fr 66fr;
+      gap: 12px;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 2px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      padding: 10px 14px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    /* ==========================================================================
+       3. NÚT BẤM & THÀNH PHẦN DÙNG CHUNG
+       ========================================================================== */
+    .btn {
+      font-family: var(--font-main);
+      font-size: 18px;
+      font-weight: 800;
+      padding: 8px 14px;
+      border-radius: 11px;
+      border: 2px solid transparent;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.12s ease, background 0.15s ease, box-shadow 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn:active { transform: scale(0.96); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+
+    .btn-blue { background: var(--blue); color: #ffffff; box-shadow: 0 2px 8px rgba(2, 132, 199, 0.25); }
+    .btn-blue:hover:not(:disabled) { background: var(--blue-dark); }
+
+    .btn-teal { background: var(--teal); color: #ffffff; box-shadow: 0 2px 8px rgba(13, 148, 136, 0.25); }
+    .btn-teal:hover:not(:disabled) { background: var(--teal-dark); }
+
+    .btn-purple { background: var(--purple); color: #ffffff; box-shadow: 0 2px 8px rgba(109, 40, 217, 0.25); }
+    .btn-purple:hover:not(:disabled) { background: var(--purple-dark); }
+
+    .btn-green { background: var(--green); color: #ffffff; box-shadow: 0 2px 8px rgba(22, 163, 74, 0.25); }
+    .btn-green:hover:not(:disabled) { background: var(--green-dark); }
+
+    .btn-orange { background: var(--orange); color: #ffffff; box-shadow: 0 2px 8px rgba(234, 88, 12, 0.25); }
+    .btn-orange:hover:not(:disabled) { background: var(--orange-dark); }
+
+    .btn-soft {
+      background: var(--bg-cream);
+      color: var(--text-main);
+      border-color: var(--border-soft);
+    }
+    .btn-soft:hover:not(:disabled) { background: var(--bg-cream-deep); }
+    .btn-soft.active {
+      background: var(--blue-soft);
+      color: var(--blue-dark);
+      border-color: var(--blue);
+    }
+
+    /* ==========================================================================
+       4. CỘT TRÁI: QUY TẮC VÀNG, CHỌN BIỂU THỨC, THỰC HÀNH, THỬ THÁCH
+       ========================================================================== */
+    .left-panel {
+      gap: 9px;
+      overflow-y: auto;
+    }
+
+    .card-section {
+      background: var(--bg-cream);
+      border: 2px solid var(--border-cream);
+      border-radius: 14px;
+      padding: 9px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+
+    .section-title {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--purple);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    /* Khung 4 quy tắc vàng */
+    .rule-item {
+      padding: 6px 10px;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 800;
+      line-height: 1.3;
+      border-left: 5px solid transparent;
+    }
+
+    .rule-1 { background: var(--purple-soft); border-left-color: var(--purple); color: #4c1d95; }
+    .rule-2 { background: var(--orange-soft); border-left-color: var(--orange); color: #9a3412; }
+    .rule-3 { background: var(--blue-soft); border-left-color: var(--blue); color: #075985; }
+    .rule-4 { background: var(--teal-soft); border-left-color: var(--teal); color: #115e59; }
+
+    .select-box {
+      width: 100%;
+      font-family: var(--font-main);
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text-main);
+      background: #ffffff;
+      border: 2px solid var(--border-soft);
+      border-radius: 10px;
+      padding: 7px 10px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .select-box:focus { border-color: var(--blue); }
+
+    .custom-row {
+      display: flex;
+      gap: 6px;
+    }
+
+    .text-input {
+      flex: 1;
+      min-width: 0;
+      font-family: var(--font-main);
+      font-size: 18px;
+      font-weight: 800;
+      padding: 7px 10px;
+      border-radius: 10px;
+      border: 2px solid var(--border-soft);
+      background: #ffffff;
+      color: var(--blue-dark);
+      outline: none;
+    }
+
+    .text-input:focus { border-color: var(--blue); }
+
+    .mini-err {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--orange-dark);
+    }
+
+    .toggle-chip {
+      font-family: var(--font-main);
+      font-size: 15px;
+      font-weight: 800;
+      padding: 5px 10px;
+      border-radius: 9px;
+      border: 2px solid var(--blue-border);
+      background: #ffffff;
+      color: var(--blue-dark);
+      cursor: pointer;
+    }
+
+    .toggle-chip.is-on {
+      background: var(--blue);
+      color: #ffffff;
+      border-color: var(--blue);
+    }
+
+    /* Filter pills cho chế độ Thực hành */
+    .filter-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .filter-pill {
+      font-family: var(--font-main);
+      font-size: 16px;
+      font-weight: 800;
+      padding: 7px 8px;
+      border-radius: 10px;
+      border: 2px solid var(--border-soft);
+      background: #ffffff;
+      color: var(--text-main);
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.14s ease;
+    }
+
+    .filter-pill.full { grid-column: 1 / -1; }
+    .filter-pill.active {
+      background: var(--teal);
+      color: #ffffff;
+      border-color: var(--teal);
+    }
+
+    .score-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: var(--green-soft);
+      border: 2px solid var(--green-border);
+      color: var(--green-dark);
+      font-size: 18px;
+      font-weight: 900;
+    }
+
+    /* ==========================================================================
+       5. CỘT PHẢI: SÂN KHẤU "THANG THỨ TỰ TÍNH" (CHUẨN VỞ Ô LY TIỂU HỌC)
+       ========================================================================== */
+    .right-panel {
+      gap: 8px;
+    }
+
+    .stage-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-shrink: 0;
+      flex-wrap: wrap;
+    }
+
+    .stage-title {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--blue-dark);
+    }
+
+    /* Bảng thang thứ tự tính (có thể bật/tắt nền kẻ ô ly) */
+    .stair-board {
+      flex: 1;
+      min-height: 0;
+      border: 2px solid var(--blue-border);
+      border-radius: 16px;
+      background-color: #ffffff;
+      padding: 12px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .stair-board.with-grid {
+      background-image:
+        linear-gradient(to right, #e0f2fe 1px, transparent 1px),
+        linear-gradient(to bottom, #e0f2fe 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+
+    /* Lưới 3 dòng chuẩn vở tiểu học: Cột 1 = Nhãn bậc | Cột 2 = Dấu "=" thẳng cột | Cột 3 = Biểu thức */
+    .stair-grid {
+      display: grid;
+      grid-template-columns: 112px 46px 1fr;
+      row-gap: 4px;
+      align-items: center;
+      margin: auto 0;
+    }
+
+    .step-tag {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text-muted);
+      background: var(--bg-cream);
+      border: 1.5px solid var(--border-cream);
+      padding: 4px 10px;
+      border-radius: 999px;
+      text-align: center;
+      justify-self: start;
+    }
+
+    .step-tag.tag-active {
+      background: var(--blue-soft);
+      border-color: var(--blue);
+      color: var(--blue-dark);
+    }
+
+    .step-tag.tag-done {
+      background: var(--green-soft);
+      border-color: var(--green);
+      color: var(--green-dark);
+    }
+
+    .eq-col {
+      font-size: 42px;
+      font-weight: 900;
+      color: var(--blue-dark);
+      text-align: center;
+      line-height: 1;
+    }
+
+    .expr-col {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 42px;
+      font-weight: 900;
+      color: var(--text-main);
+      min-height: 62px;
+      flex-wrap: nowrap;
+    }
+
+    /* Các cụm tương tác trên biểu thức gốc */
+    .expr-chunk {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 12px;
+      border-radius: 14px;
+      border: 3px solid transparent;
+      transition: all 0.2s ease;
+    }
+
+    .expr-chunk.clickable {
+      cursor: pointer;
+    }
+
+    .expr-chunk.clickable:hover {
+      background: var(--blue-soft);
+      border-color: var(--blue-border);
+    }
+
+    .expr-chunk.hl-correct {
+      background: var(--green-soft);
+      border-color: var(--green);
+      color: var(--green-dark);
+      box-shadow: 0 3px 10px rgba(22, 163, 74, 0.22);
+    }
+
+    @keyframes orangeShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      50% { transform: translateX(6px); }
+      75% { transform: translateX(-4px); }
+    }
+
+    .expr-chunk.hl-wrong {
+      background: var(--orange-soft);
+      border-color: var(--orange);
+      color: var(--orange-dark);
+      animation: orangeShake 0.4s ease;
+    }
+
+    .expr-unchanged {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 4px 10px;
+      border-radius: 12px;
+      color: var(--blue-dark);
+    }
+
+    /* Hàng mũi tên SVG chỉ dẫn giữa Bậc gốc và Bậc 1 */
+    .arrow-row {
+      grid-column: 3 / 4;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      padding-left: 14px;
+      gap: 36px;
+    }
+
+    .arrow-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    /* Ô nhập số cỡ lớn trên Thang */
+    .step-input-box {
+      min-width: 118px;
+      height: 58px;
+      padding: 0 14px;
+      border-radius: 14px;
+      border: 3.5px solid var(--blue);
+      background: #ffffff;
+      color: var(--blue-dark);
+      font-size: 40px;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 0 4px rgba(2, 132, 199, 0.18);
+    }
+
+    .step-input-box.is-done {
+      border-color: var(--green);
+      background: var(--green-soft);
+      color: var(--green-dark);
+      box-shadow: none;
+    }
+
+    .step-input-box.is-wrong {
+      border-color: var(--orange);
+      background: var(--orange-soft);
+      color: var(--orange-dark);
+      animation: orangeShake 0.35s ease;
+    }
+
+    .final-answer-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 4px 18px;
+      border-radius: 14px;
+      background: var(--green-soft);
+      border: 3px solid var(--green);
+      color: var(--green-dark);
+      font-size: 44px;
+      font-weight: 900;
+    }
+
+    /* 2 thẻ bấm chọn cụm ưu tiên to rõ ngay trong sân khấu */
+    .priority-choices {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 8px;
+      flex-shrink: 0;
+    }
+
+    .priority-card-btn {
+      font-family: var(--font-main);
+      font-size: 22px;
+      font-weight: 900;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 3px solid var(--blue-border);
+      background: var(--blue-soft);
+      color: var(--blue-dark);
+      cursor: pointer;
+      transition: all 0.16s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .priority-card-btn:hover {
+      background: #bae6fd;
+      transform: translateY(-2px);
+    }
+
+    .priority-card-btn.wrong-flash {
+      background: var(--orange-soft);
+      border-color: var(--orange);
+      color: var(--orange-dark);
+      animation: orangeShake 0.4s ease;
+    }
+
+    /* Chế độ Thử thách: Thanh mục tiêu & 2 nút đặt dấu ngoặc */
+    .target-banner {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      padding: 8px 16px;
+      border-radius: 14px;
+      background: var(--purple-soft);
+      border: 2.5px solid var(--purple-border);
+      font-size: 22px;
+      font-weight: 800;
+      color: #4c1d95;
+      flex-shrink: 0;
+    }
+
+    .target-num {
+      font-size: 30px;
+      font-weight: 900;
+      background: var(--purple);
+      color: #ffffff;
+      padding: 2px 14px;
+      border-radius: 10px;
+    }
+
+    .paren-btn {
+      font-family: var(--font-main);
+      font-size: 26px;
+      font-weight: 900;
+      padding: 12px 16px;
+      border-radius: 14px;
+      border: 3px solid var(--purple-border);
+      background: var(--purple-soft);
+      color: var(--purple-dark);
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .paren-btn:hover {
+      background: #ede9fe;
+      border-color: var(--purple);
+      transform: translateY(-2px);
+    }
+
+    .paren-btn.is-correct {
+      background: var(--green-soft);
+      border-color: var(--green);
+      color: var(--green-dark);
+    }
+
+    .paren-btn.is-wrong {
+      background: var(--orange-soft);
+      border-color: var(--orange);
+      color: var(--orange-dark);
+    }
+
+    /* Thanh phản hồi sư phạm phía dưới thang */
+    .feedback-bar {
+      min-height: 54px;
+      padding: 8px 14px;
+      border-radius: 12px;
+      border: 2px solid var(--blue-border);
+      background: var(--blue-soft);
+      color: var(--blue-dark);
+      font-size: 20px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .feedback-bar.is-orange {
+      background: var(--orange-soft);
+      border-color: var(--orange);
+      color: #9a3412;
+    }
+
+    .feedback-bar.is-green {
+      background: var(--green-soft);
+      border-color: var(--green);
+      color: var(--green-dark);
+    }
+
+    /* Bàn phím số cảm ứng nằm ngang gọn gàng phía dưới sân khấu */
+    .numpad-bar {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr) 1.35fr 1.65fr;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .num-key {
+      height: 50px;
+      font-family: var(--font-main);
+      font-size: 24px;
+      font-weight: 900;
+      border-radius: 11px;
+      border: 2px solid var(--blue-border);
+      background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
+      color: var(--text-main);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 0 #cbd5e1;
+      transition: transform 0.08s ease, background 0.12s ease;
+    }
+
+    .num-key:hover { background: var(--blue-soft); color: var(--blue-dark); }
+    .num-key:active { transform: translateY(2px); box-shadow: 0 1px 0 #cbd5e1; }
+
+    .num-key.key-del {
+      font-size: 18px;
+      background: var(--orange-soft);
+      border-color: var(--orange-border);
+      color: var(--orange-dark);
+      box-shadow: 0 3px 0 var(--orange-border);
+    }
+
+    .num-key.key-ok {
+      font-size: 18px;
+      background: var(--green);
+      border-color: var(--green-dark);
+      color: #ffffff;
+      box-shadow: 0 3px 0 var(--green-dark);
+    }
+
+    .hidden { display: none !important; }
+
+    /* Responsive cho màn hình nhỏ hơn 1024px */
+    @media (max-width: 1024px) {
+      html, body { overflow: auto; }
+      .app-shell { height: auto; min-height: 100vh; }
+      .app-header { height: auto; flex-wrap: wrap; }
+      .main-grid { grid-template-columns: 1fr; }
+      .expr-col { font-size: 32px; }
+      .eq-col { font-size: 32px; }
+      .numpad-bar { grid-template-columns: repeat(6, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ======================================================================
+         HEADER: BIỂU TƯỢNG BẬC THANG + TÊN HỌC CỤ + 3 CHẾ ĐỘ PHÂN HÓA
+         ====================================================================== -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 44 44" width="34" height="34">
+            <path d="M6 34 L16 34 L16 24 L26 24 L26 14 L38 14" fill="none" stroke="#6d28d9" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="11" cy="34" r="3" fill="#0284c7"/>
+            <circle cx="21" cy="24" r="3" fill="#16a34a"/>
+            <circle cx="32" cy="14" r="3" fill="#ea580c"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>Thang thứ tự tính giá trị biểu thức số</h1>
+        </div>
+      </div>
+
+      <nav class="mode-switcher" aria-label="Chọn chế độ phân hóa">
+        <button type="button" class="mode-btn active" data-mode="explore">1. Khám phá</button>
+        <button type="button" class="mode-btn" data-mode="practice">2. Thực hành</button>
+        <button type="button" class="mode-btn" data-mode="challenge">3. Thử thách</button>
+      </nav>
+    </header>
+
+    <!-- ======================================================================
+         NỘI DUNG CHÍNH 2 CỘT (34% TRÁI | 66% PHẢI)
+         ====================================================================== -->
+    <main class="main-grid">
+      <!-- CỘT TRÁI: ĐIỀU KHIỂN & HỖ TRỢ SƯ PHẠM -->
+      <aside class="panel left-panel">
+        <!-- 1. CỘT TRÁI CHẾ ĐỘ KHÁM PHÁ -->
+        <div id="leftExplore" style="display:flex; flex-direction:column; gap:9px;">
+          <div class="card-section">
+            <div class="section-title">
+              <span>Khung 4 quy tắc vàng</span>
+              <button type="button" id="btnToggleArrows" class="toggle-chip is-on">Mũi tên: Bật</button>
+            </div>
+            <div class="rule-item rule-1">1. Có dấu ngoặc đơn ( ): Tính TRONG NGOẶC trước.</div>
+            <div class="rule-item rule-2">2. Có nhân, chia và cộng, trừ: NHÂN, CHIA trước; CỘNG, TRỪ sau.</div>
+            <div class="rule-item rule-3">3. Chỉ có cộng, trừ: Tính từ TRÁI sang PHẢI.</div>
+            <div class="rule-item rule-4">4. Chỉ có nhân, chia: Tính từ TRÁI sang PHẢI.</div>
+          </div>
+
+          <div class="card-section">
+            <div class="section-title"><span>Chọn nhanh 12 biểu thức mẫu</span></div>
+            <select id="sampleSelect" class="select-box" aria-label="Chọn biểu thức mẫu"></select>
+          </div>
+
+          <div class="card-section">
+            <div class="section-title"><span>Giáo viên tự nhập biểu thức</span></div>
+            <div class="custom-row">
+              <input type="text" id="customExprInput" class="text-input" placeholder="VD: 120 - (45 + 35)" aria-label="Nhập biểu thức mới" />
+              <button type="button" id="btnLoadCustom" class="btn btn-blue" style="padding:7px 12px;">Nạp</button>
+            </div>
+            <div style="font-size:14px; font-weight:600; color:var(--text-muted);">
+              Hỗ trợ 2 dấu phép tính (+, -, × hoặc *, : hoặc /) và dấu ngoặc đơn ( ).
+            </div>
+            <div id="customErr" class="mini-err hidden"></div>
+          </div>
+        </div>
+
+        <!-- 2. CỘT TRÁI CHẾ ĐỘ THỰC HÀNH (ẨN HOÀN TOÀN 4 QUY TẮC VÀNG) -->
+        <div id="leftPractice" class="hidden" style="display:flex; flex-direction:column; gap:10px;">
+          <div class="card-section">
+            <div class="section-title" style="color:var(--teal-dark);">
+              <span>Chọn dạng luyện tập</span>
+              <span id="pracScoreBadge" class="score-badge">★ 0</span>
+            </div>
+            <div class="filter-grid" id="pracFilterGrid">
+              <button type="button" class="filter-pill full active" data-ptype="all">Tất cả 4 dạng (Ngẫu nhiên)</button>
+              <button type="button" class="filter-pill" data-ptype="addsub">Chỉ cộng, trừ</button>
+              <button type="button" class="filter-pill" data-ptype="muldiv">Chỉ nhân, chia</button>
+              <button type="button" class="filter-pill" data-ptype="mixed">Nhân chia + Cộng trừ</button>
+              <button type="button" class="filter-pill" data-ptype="paren">Có dấu ngoặc ( )</button>
+            </div>
+            <button type="button" id="btnGenPractice" class="btn btn-teal" style="width:100%; padding:11px; font-size:20px; margin-top:4px;">
+              Tạo biểu thức ngẫu nhiên
+            </button>
+          </div>
+
+          <div class="card-section">
+            <div class="section-title" style="color:var(--blue-dark);"><span>Hỗ trợ chữa bài lớp đông</span></div>
+            <p style="font-size:16px; font-weight:600; color:var(--text-muted);">
+              Học sinh tự tính vào bảng con, sau đó bấm chữa từng bước hoặc mời học sinh lên bảng tự chọn cụm ưu tiên.
+            </p>
+            <button type="button" id="btnRevealStep1" class="btn btn-blue" style="width:100%;">Chữa từng bước (Hiện Bước 1)</button>
+            <button type="button" id="btnRevealFinal" class="btn btn-green" style="width:100%;">Hiện Đáp số cuối cùng</button>
+          </div>
+        </div>
+
+        <!-- 3. CỘT TRÁI CHẾ ĐỘ THỬ THÁCH (ĐẶT DẤU NGOẶC ĐƠN) -->
+        <div id="leftChallenge" class="hidden" style="display:flex; flex-direction:column; gap:10px;">
+          <div class="card-section" style="background:var(--purple-soft); border-color:var(--purple-border);">
+            <div class="section-title">
+              <span>Bài toán ngược đặt dấu ngoặc</span>
+              <span id="chalScoreBadge" class="score-badge">★ 0</span>
+            </div>
+            <p style="font-size:17px; font-weight:700; color:#4c1d95;">
+              Một cặp dấu ngoặc đơn ( ) có thể làm thay đổi hoàn toàn thứ tự tính và giá trị của biểu thức!
+            </p>
+            <p style="font-size:16px; font-weight:600; color:var(--text-muted);">
+              Con hãy bấm chọn vị trí đặt dấu ngoặc bên phải để xem Thang thứ tự tính ra kết quả có khớp mục tiêu không nhé.
+            </p>
+            <div style="display:flex; align-items:center; justify-content:space-between; font-size:17px; font-weight:800; color:var(--purple-dark);">
+              <span id="chalProgressText">Câu 1 / 12</span>
+            </div>
+            <button type="button" id="btnNextChallenge" class="btn btn-purple" style="width:100%; padding:11px; font-size:20px;">
+              Câu thử thách tiếp theo →
+            </button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- CỘT PHẢI: SÂN KHẤU CHÍNH THANG THỨ TỰ TÍNH -->
+      <section class="panel right-panel">
+        <div class="stage-topbar">
+          <div id="stageTitle" class="stage-title">Thang thứ tự tính (Trình bày thẳng cột dấu "=")</div>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <button type="button" id="btnToggleGrid" class="toggle-chip is-on">Ô ly vở: Bật</button>
+            <button type="button" id="btnHintCalc" class="btn btn-soft" style="font-size:16px; padding:5px 12px;">Gợi ý tính nhẩm</button>
+            <button type="button" id="btnResetStep" class="btn btn-soft" style="font-size:16px; padding:5px 12px;">Làm lại bài này</button>
+          </div>
+        </div>
+
+        <!-- Mục tiêu cho chế độ Thử thách -->
+        <div id="challengeTargetBanner" class="target-banner hidden">
+          <span>Hãy đặt cặp dấu ngoặc đơn ( ) để biểu thức có giá trị bằng:</span>
+          <span id="challengeTargetVal" class="target-num">80</span>
+        </div>
+
+        <!-- BẢNG THANG THỨ TỰ TÍNH -->
+        <div id="stairBoard" class="stair-board with-grid">
+          <div id="stairGrid" class="stair-grid"></div>
+
+          <!-- 2 nút bấm chọn cụm ưu tiên (Khám phá & Thực hành – Trạng thái 1) -->
+          <div id="priorityChoices" class="priority-choices"></div>
+
+          <!-- 2 nút bấm đặt dấu ngoặc đơn (Chế độ Thử thách) -->
+          <div id="parenChoices" class="priority-choices hidden"></div>
+        </div>
+
+        <!-- THANH PHẢN HỒI SƯ PHẠM -->
+        <div id="feedbackBar" class="feedback-bar">
+          <span id="feedbackText">Bước đầu tiên: Hãy bấm chọn cụm phép tính cần thực hiện TRƯỚC!</span>
+        </div>
+
+        <!-- BÀN PHÍM SỐ CẢM ỨNG CỠ LỚN (0-9, XÓA, KIỂM TRA) -->
+        <div id="numpadBar" class="numpad-bar">
+          <button type="button" class="num-key" data-k="1">1</button>
+          <button type="button" class="num-key" data-k="2">2</button>
+          <button type="button" class="num-key" data-k="3">3</button>
+          <button type="button" class="num-key" data-k="4">4</button>
+          <button type="button" class="num-key" data-k="5">5</button>
+          <button type="button" class="num-key" data-k="6">6</button>
+          <button type="button" class="num-key" data-k="7">7</button>
+          <button type="button" class="num-key" data-k="8">8</button>
+          <button type="button" class="num-key" data-k="9">9</button>
+          <button type="button" class="num-key" data-k="0">0</button>
+          <button type="button" class="num-key key-del" data-k="del">Xóa</button>
+          <button type="button" class="num-key key-ok" data-k="ok">Kiểm tra</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ======================================================================
+         1. KHO 12 BIỂU THỨC MẪU CHUẨN LỚP 3 (ĐÃ KIỂM CHỨNG TOÁN HỌC 100%)
+         ====================================================================== */
+      const SAMPLE_EXPRESSIONS = [
+        // Dạng 1: Chỉ có cộng, trừ -> Trái sang phải
+        { group: 'Dạng 1: Chỉ có cộng, trừ', a: 125, op1: '+', b: 45, op2: '-', c: 30, paren: 'none' },
+        { group: 'Dạng 1: Chỉ có cộng, trừ', a: 240, op1: '-', b: 80, op2: '+', c: 55, paren: 'none' },
+        { group: 'Dạng 1: Chỉ có cộng, trừ', a: 350, op1: '-', b: 120, op2: '-', c: 65, paren: 'none' },
+        // Dạng 2: Chỉ có nhân, chia -> Trái sang phải
+        { group: 'Dạng 2: Chỉ có nhân, chia', a: 12, op1: '×', b: 4, op2: ':', c: 6, paren: 'none' },
+        { group: 'Dạng 2: Chỉ có nhân, chia', a: 48, op1: ':', b: 6, op2: '×', c: 5, paren: 'none' },
+        { group: 'Dạng 2: Chỉ có nhân, chia', a: 72, op1: ':', b: 8, op2: ':', c: 3, paren: 'none' },
+        // Dạng 3: Có cộng/trừ và nhân/chia -> Nhân chia trước, cộng trừ sau
+        { group: 'Dạng 3: Nhân chia & Cộng trừ', a: 25, op1: '+', b: 15, op2: '×', c: 4, paren: 'none' },
+        { group: 'Dạng 3: Nhân chia & Cộng trừ', a: 100, op1: '-', b: 42, op2: ':', c: 6, paren: 'none' },
+        { group: 'Dạng 3: Nhân chia & Cộng trừ', a: 18, op1: '×', b: 3, op2: '+', c: 46, paren: 'none' },
+        // Dạng 4: Có dấu ngoặc đơn -> Trong ngoặc trước
+        { group: 'Dạng 4: Có dấu ngoặc đơn ( )', a: 25, op1: '+', b: 15, op2: '×', c: 4, paren: 'left' },
+        { group: 'Dạng 4: Có dấu ngoặc đơn ( )', a: 120, op1: '-', b: 45, op2: '+', c: 35, paren: 'right' },
+        { group: 'Dạng 4: Có dấu ngoặc đơn ( )', a: 84, op1: ':', b: 14, op2: '-', c: 8, paren: 'right' }
+      ];
+
+      /* ======================================================================
+         2. KHO 12 CÂU THỬ THÁCH ĐẶT DẤU NGOẶC ĐƠN (KIỂM CHỨNG 100%)
+         ====================================================================== */
+      const CHALLENGES = [
+        { a: 15, op1: '+', b: 5, op2: '×', c: 4, target: 80, answer: 'left' },
+        { a: 100, op1: '-', b: 45, op2: '+', c: 15, target: 40, answer: 'right' },
+        { a: 48, op1: ':', b: 8, op2: '-', c: 2, target: 8, answer: 'right' },
+        { a: 6, op1: '×', b: 10, op2: '-', c: 4, target: 36, answer: 'right' },
+        { a: 24, op1: '+', b: 16, op2: ':', c: 4, target: 10, answer: 'left' },
+        { a: 90, op1: '-', b: 30, op2: '-', c: 10, target: 70, answer: 'right' },
+        { a: 72, op1: ':', b: 12, op2: ':', c: 2, target: 12, answer: 'right' },
+        { a: 8, op1: '×', b: 5, op2: '+', c: 3, target: 64, answer: 'right' },
+        { a: 35, op1: '-', b: 15, op2: '×', c: 3, target: 60, answer: 'left' },
+        { a: 64, op1: ':', b: 4, op2: '×', c: 2, target: 8, answer: 'right' },
+        { a: 50, op1: '-', b: 20, op2: ':', c: 5, target: 6, answer: 'left' },
+        { a: 120, op1: '-', b: 50, op2: '+', c: 20, target: 50, answer: 'right' }
+      ];
+
+      /* ======================================================================
+         3. HÀM TÍNH TOÁN & PHÂN TÍCH BIỂU THỨC TOÁN LỚP 3
+         ====================================================================== */
+      function applyOp(x, op, y) {
+        if (op === '+') return x + y;
+        if (op === '-') return x - y;
+        if (op === '×') return x * y;
+        if (op === ':') {
+          if (y === 0 || x % y !== 0) return null;
+          return x / y;
+        }
+        return null;
+      }
+
+      function isMulDiv(op) {
+        return op === '×' || op === ':';
+      }
+
+      function formatExprStr(e) {
+        if (e.paren === 'left') return `(${e.a} ${e.op1} ${e.b}) ${e.op2} ${e.c}`;
+        if (e.paren === 'right') return `${e.a} ${e.op1} (${e.b} ${e.op2} ${e.c})`;
+        return `${e.a} ${e.op1} ${e.b} ${e.op2} ${e.c}`;
+      }
+
+      function analyzeExpression(e) {
+        let priority = 'left';
+        let ruleType = 'addsub';
+        let reminder = 'Biểu thức chỉ có cộng, trừ: ta tính TỪ TRÁI SANG PHẢI nhé!';
+
+        if (e.paren === 'left') {
+          priority = 'left';
+          ruleType = 'paren';
+          reminder = 'Chú ý: Biểu thức có dấu ngoặc đơn ( ), ta phải tính TRONG NGOẶC TRƯỚC!';
+        } else if (e.paren === 'right') {
+          priority = 'right';
+          ruleType = 'paren';
+          reminder = 'Chú ý: Biểu thức có dấu ngoặc đơn ( ), ta phải tính TRONG NGOẶC TRƯỚC!';
+        } else if (!isMulDiv(e.op1) && isMulDiv(e.op2)) {
+          priority = 'right';
+          ruleType = 'mixed';
+          reminder = 'Chú ý: Có cộng/trừ và nhân/chia, ta tính NHÂN, CHIA TRƯỚC; CỘNG, TRỪ SAU!';
+        } else if (isMulDiv(e.op1) && !isMulDiv(e.op2)) {
+          priority = 'left';
+          ruleType = 'mixed';
+          reminder = 'Chú ý: Có nhân/chia và cộng/trừ, ta tính NHÂN, CHIA TRƯỚC; CỘNG, TRỪ SAU!';
+        } else if (isMulDiv(e.op1) && isMulDiv(e.op2)) {
+          priority = 'left';
+          ruleType = 'muldiv';
+          reminder = 'Biểu thức chỉ có nhân, chia: ta tính TỪ TRÁI SANG PHẢI nhé!';
+        } else {
+          priority = 'left';
+          ruleType = 'addsub';
+          reminder = 'Biểu thức chỉ có cộng, trừ: ta tính TỪ TRÁI SANG PHẢI nhé!';
+        }
+
+        const midVal = priority === 'left'
+          ? applyOp(e.a, e.op1, e.b)
+          : applyOp(e.b, e.op2, e.c);
+
+        if (midVal === null || midVal < 0 || midVal > 1000) return null;
+
+        const finalVal = priority === 'left'
+          ? applyOp(midVal, e.op2, e.c)
+          : applyOp(e.a, e.op1, midVal);
+
+        if (finalVal === null || finalVal < 0 || finalVal > 1000) return null;
+
+        return {
+          ...e,
+          priority,
+          ruleType,
+          reminder,
+          midVal,
+          finalVal,
+          leftClusterText: e.paren === 'left' ? `(${e.a} ${e.op1} ${e.b})` : `${e.a} ${e.op1} ${e.b}`,
+          rightClusterText: e.paren === 'right' ? `(${e.b} ${e.op2} ${e.c})` : `${e.b} ${e.op2} ${e.c}`,
+          step1Hint: priority === 'left' ? `${e.a} ${e.op1} ${e.b}` : `${e.b} ${e.op2} ${e.c}`,
+          step2Hint: priority === 'left' ? `${midVal} ${e.op2} ${e.c}` : `${e.a} ${e.op1} ${midVal}`
+        };
+      }
+
+      // Bộ phân tích biểu thức do giáo viên tự nhập
+      function parseTeacherExpression(raw) {
+        const cleaned = raw.trim()
+          .replace(/\*/g, '×')
+          .replace(/x/gi, '×')
+          .replace(/\//g, ':')
+          .replace(/−/g, '-');
+
+        // 1) (a op1 b) op2 c
+        let m = cleaned.match(/^\(\s*(\d+)\s*([+\-×:])\s*(\d+)\s*\)\s*([+\-×:])\s*(\d+)$/);
+        if (m) {
+          return analyzeExpression({ a: +m[1], op1: m[2], b: +m[3], op2: m[4], c: +m[5], paren: 'left' });
+        }
+        // 2) a op1 (b op2 c)
+        m = cleaned.match(/^(\d+)\s*([+\-×:])\s*\(\s*(\d+)\s*([+\-×:])\s*(\d+)\s*\)$/);
+        if (m) {
+          return analyzeExpression({ a: +m[1], op1: m[2], b: +m[3], op2: m[4], c: +m[5], paren: 'right' });
+        }
+        // 3) a op1 b op2 c
+        m = cleaned.match(/^(\d+)\s*([+\-×:])\s*(\d+)\s*([+\-×:])\s*(\d+)$/);
+        if (m) {
+          return analyzeExpression({ a: +m[1], op1: m[2], b: +m[3], op2: m[4], c: +m[5], paren: 'none' });
+        }
+        return null;
+      }
+
+      function randInt(min, max) {
+        return Math.floor(Math.random() * (max - min + 1)) + min;
+      }
+
+      // Bộ sinh biểu thức ngẫu nhiên hợp lệ lớp 3 (<= 1000, chia hết, không âm)
+      function generateRandomExpression(type) {
+        const chosenType = type === 'all'
+          ? ['addsub', 'muldiv', 'mixed', 'paren'][randInt(0, 3)]
+          : type;
+
+        for (let tries = 0; tries < 80; tries++) {
+          let e = null;
+          if (chosenType === 'addsub') {
+            const op1 = Math.random() < 0.5 ? '+' : '-';
+            const op2 = Math.random() < 0.5 ? '+' : '-';
+            const a = randInt(80, 450);
+            const b = randInt(20, 150);
+            const c = randInt(15, 120);
+            e = { a, op1, b, op2, c, paren: 'none' };
+          } else if (chosenType === 'muldiv') {
+            if (Math.random() < 0.5) {
+              const b = randInt(2, 9);
+              const q = randInt(2, 12);
+              const a = b * q;
+              const c = randInt(2, 9);
+              e = { a, op1: ':', b, op2: '×', c, paren: 'none' };
+            } else {
+              const a = randInt(4, 20);
+              const b = randInt(2, 6);
+              const prod = a * b;
+              const divs = [2, 3, 4, 5, 6, 8, 9].filter(d => prod % d === 0);
+              if (divs.length === 0) continue;
+              const c = divs[randInt(0, divs.length - 1)];
+              e = { a, op1: '×', b, op2: ':', c, paren: 'none' };
+            }
+          } else if (chosenType === 'mixed') {
+            if (Math.random() < 0.65) {
+              // Nhân/chia đứng sau để rèn quy tắc Nhân chia trước
+              const op1 = Math.random() < 0.5 ? '+' : '-';
+              if (Math.random() < 0.5) {
+                const b = randInt(5, 25);
+                const c = randInt(2, 8);
+                const a = op1 === '-' ? randInt(b * c + 10, b * c + 150) : randInt(15, 200);
+                e = { a, op1, b, op2: '×', c, paren: 'none' };
+              } else {
+                const c = randInt(2, 9);
+                const q = randInt(3, 15);
+                const b = c * q;
+                const a = op1 === '-' ? randInt(q + 15, q + 180) : randInt(20, 200);
+                e = { a, op1, b, op2: ':', c, paren: 'none' };
+              }
+            } else {
+              const a = randInt(6, 25);
+              const b = randInt(2, 8);
+              const op2 = Math.random() < 0.5 ? '+' : '-';
+              const c = randInt(10, 90);
+              e = { a, op1: '×', b, op2, c, paren: 'none' };
+            }
+          } else {
+            // Có dấu ngoặc đơn
+            if (Math.random() < 0.5) {
+              const a = randInt(10, 40);
+              const b = randInt(5, 30);
+              const op1 = Math.random() < 0.5 ? '+' : '-';
+              const c = randInt(2, 8);
+              e = { a, op1, b, op2: '×', c, paren: 'left' };
+            } else {
+              const b = randInt(15, 60);
+              const c = randInt(10, 45);
+              const sum = b + c;
+              const a = randInt(sum + 10, sum + 150);
+              e = { a, op1: '-', b, op2: '+', c, paren: 'right' };
+            }
+          }
+          const analyzed = analyzeExpression(e);
+          if (analyzed) return analyzed;
+        }
+        return analyzeExpression(SAMPLE_EXPRESSIONS[6]);
+      }
+
+      /* ======================================================================
+         4. TRẠNG THÁI ỨNG DỤNG
+         ====================================================================== */
+      const state = {
+        mode: 'explore',        // 'explore' | 'practice' | 'challenge'
+        showArrows: true,
+        showGrid: true,
+
+        expr: analyzeExpression(SAMPLE_EXPRESSIONS[6]), // Mặc định: 25 + 15 × 4
+        phase: 'choose',        // 'choose' | 'step1' | 'step2' | 'done'
+        wrongSide: null,        // 'left' | 'right' | null
+        inputVal: '',
+        inputWrong: false,
+
+        pracFilter: 'all',
+        pracScore: 0,
+
+        chalIdx: 0,
+        chalScore: 0,
+        chalChoice: null,       // 'left' | 'right' | null
+        chalSolvedSet: new Set()
+      };
+
+      /* ======================================================================
+         5. THAM CHIẾU DOM
+         ====================================================================== */
+      const els = {
+        modeBtns: document.querySelectorAll('.mode-btn'),
+        leftExplore: document.getElementById('leftExplore'),
+        leftPractice: document.getElementById('leftPractice'),
+        leftChallenge: document.getElementById('leftChallenge'),
+
+        btnToggleArrows: document.getElementById('btnToggleArrows'),
+        btnToggleGrid: document.getElementById('btnToggleGrid'),
+        btnHintCalc: document.getElementById('btnHintCalc'),
+        btnResetStep: document.getElementById('btnResetStep'),
+        sampleSelect: document.getElementById('sampleSelect'),
+        customExprInput: document.getElementById('customExprInput'),
+        btnLoadCustom: document.getElementById('btnLoadCustom'),
+        customErr: document.getElementById('customErr'),
+
+        pracScoreBadge: document.getElementById('pracScoreBadge'),
+        pracFilterGrid: document.getElementById('pracFilterGrid'),
+        btnGenPractice: document.getElementById('btnGenPractice'),
+        btnRevealStep1: document.getElementById('btnRevealStep1'),
+        btnRevealFinal: document.getElementById('btnRevealFinal'),
+
+        chalScoreBadge: document.getElementById('chalScoreBadge'),
+        chalProgressText: document.getElementById('chalProgressText'),
+        btnNextChallenge: document.getElementById('btnNextChallenge'),
+        challengeTargetBanner: document.getElementById('challengeTargetBanner'),
+        challengeTargetVal: document.getElementById('challengeTargetVal'),
+
+        stageTitle: document.getElementById('stageTitle'),
+        stairBoard: document.getElementById('stairBoard'),
+        stairGrid: document.getElementById('stairGrid'),
+        priorityChoices: document.getElementById('priorityChoices'),
+        parenChoices: document.getElementById('parenChoices'),
+        feedbackBar: document.getElementById('feedbackBar'),
+        feedbackText: document.getElementById('feedbackText'),
+        numpadBar: document.getElementById('numpadBar')
+      };
+
+      /* ======================================================================
+         6. HIỂN THỊ GIAO DIỆN CHÍNH (RENDER)
+         ====================================================================== */
+      function setFeedback(text, tone = '') {
+        els.feedbackBar.className = 'feedback-bar' + (tone ? ' is-' + tone : '');
+        els.feedbackText.textContent = text;
+      }
+
+      function renderAll() {
+        els.modeBtns.forEach(b => b.classList.toggle('active', b.dataset.mode === state.mode));
+        els.leftExplore.classList.toggle('hidden', state.mode !== 'explore');
+        els.leftPractice.classList.toggle('hidden', state.mode !== 'practice');
+        els.leftChallenge.classList.toggle('hidden', state.mode !== 'challenge');
+
+        els.btnToggleArrows.classList.toggle('is-on', state.showArrows);
+        els.btnToggleArrows.textContent = state.showArrows ? 'Mũi tên: Bật' : 'Mũi tên: Tắt';
+        els.btnToggleGrid.classList.toggle('is-on', state.showGrid);
+        els.btnToggleGrid.textContent = state.showGrid ? 'Ô ly vở: Bật' : 'Ô ly vở: Tắt';
+        els.stairBoard.classList.toggle('with-grid', state.showGrid);
+
+        els.pracScoreBadge.textContent = `★ ${state.pracScore}`;
+        els.chalScoreBadge.textContent = `★ ${state.chalScore}`;
+
+        const isChal = state.mode === 'challenge';
+        els.challengeTargetBanner.classList.toggle('hidden', !isChal);
+        els.numpadBar.classList.toggle('hidden', isChal);
+        els.btnHintCalc.classList.toggle('hidden', isChal);
+
+        if (isChal) {
+          els.stageTitle.textContent = 'Thử thách đặt dấu ngoặc đơn ( )';
+          renderChallengeStage();
+        } else {
+          els.stageTitle.textContent = 'Thang thứ tự tính (Trình bày thẳng cột dấu "=")';
+          renderStandardStage();
+        }
+      }
+
+      /* --- VẼ THANG THỨ TỰ CHO KHÁM PHÁ & THỰC HÀNH --- */
+      function renderStandardStage() {
+        const e = state.expr;
+        const p = state.phase;
+        const showArr = state.mode === 'explore' && state.showArrows;
+
+        els.parenChoices.classList.add('hidden');
+        els.priorityChoices.classList.toggle('hidden', p !== 'choose');
+
+        // 1. Dòng Biểu thức gốc
+        let topExprHTML = '';
+        if (p === 'choose') {
+          const leftCls = state.wrongSide === 'left' ? 'hl-wrong' : '';
+          const rightCls = state.wrongSide === 'right' ? 'hl-wrong' : '';
+          if (e.paren === 'left') {
+            topExprHTML = `
+              <span class="expr-chunk clickable ${leftCls}" data-side="left">(${e.a} ${e.op1} ${e.b})</span>
+              <span>${e.op2}</span>
+              <span class="expr-chunk clickable ${rightCls}" data-side="right">${e.c}</span>
+            `;
+          } else if (e.paren === 'right') {
+            topExprHTML = `
+              <span class="expr-chunk clickable ${leftCls}" data-side="left">${e.a}</span>
+              <span>${e.op1}</span>
+              <span class="expr-chunk clickable ${rightCls}" data-side="right">(${e.b} ${e.op2} ${e.c})</span>
+            `;
+          } else {
+            topExprHTML = `
+              <span class="expr-chunk clickable ${leftCls}" data-side="left">${e.a} ${e.op1} ${e.b}</span>
+              <span style="color:var(--text-muted);">${e.op2}</span>
+              <span class="expr-chunk clickable ${rightCls}" data-side="right">${e.c}</span>
+            `;
+          }
+        } else {
+          // Đã chọn đúng cụm ưu tiên -> tô xanh lá cụm ưu tiên, màu xanh lam cho phần hạ xuống
+          if (e.priority === 'left') {
+            topExprHTML = `
+              <span class="expr-chunk hl-correct">${e.leftClusterText}</span>
+              <span class="expr-unchanged">${e.op2} ${e.c}</span>
+            `;
+          } else {
+            topExprHTML = `
+              <span class="expr-unchanged">${e.a} ${e.op1}</span>
+              <span class="expr-chunk hl-correct">${e.rightClusterText}</span>
+            `;
+          }
+        }
+
+        let gridHTML = `
+          <div class="step-tag ${p === 'choose' ? 'tag-active' : 'tag-done'}">Biểu thức</div>
+          <div class="eq-col"></div>
+          <div class="expr-col" id="topExprRow">${topExprHTML}</div>
+        `;
+
+        // Mũi tên chỉ dẫn SVG (khi đã chọn đúng cụm ưu tiên và đang bật mũi tên)
+        if (p !== 'choose' && showArr) {
+          const greenArrow = `<svg viewBox="0 0 24 28" width="22" height="26"><path d="M12 2 L12 22 M6 16 L12 24 L18 16" fill="none" stroke="#16a34a" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+          const dashedArrow = `<svg viewBox="0 0 24 28" width="22" height="26"><path d="M12 2 L12 22" fill="none" stroke="#0284c7" stroke-width="2.8" stroke-dasharray="4 3"/><path d="M6 16 L12 24 L18 16" fill="none" stroke="#0284c7" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+
+          const arrContent = e.priority === 'left'
+            ? `<span class="arrow-badge" style="color:var(--green-dark);">${greenArrow} Tính trước</span>
+               <span class="arrow-badge" style="color:var(--blue-dark);">${dashedArrow} Hạ xuống nguyên vẹn</span>`
+            : `<span class="arrow-badge" style="color:var(--blue-dark);">${dashedArrow} Hạ xuống nguyên vẹn</span>
+               <span class="arrow-badge" style="color:var(--green-dark);">${greenArrow} Tính trước</span>`;
+
+          gridHTML += `<div class="arrow-row">${arrContent}</div>`;
+        }
+
+        // 2. Bậc 1 (Kết quả trung gian + phần còn lại hạ thẳng xuống)
+        if (p === 'step1' || p === 'step2' || p === 'done') {
+          const midBox = p === 'step1'
+            ? `<span class="step-input-box ${state.inputWrong ? 'is-wrong' : ''}">${state.inputVal === '' ? '?' : state.inputVal}</span>`
+            : `<span class="step-input-box is-done">${e.midVal}</span>`;
+
+          const step1Expr = e.priority === 'left'
+            ? `${midBox} <span class="expr-unchanged">${e.op2} ${e.c}</span>`
+            : `<span class="expr-unchanged">${e.a} ${e.op1}</span> ${midBox}`;
+
+          gridHTML += `
+            <div class="step-tag ${p === 'step1' ? 'tag-active' : 'tag-done'}">Bước 1</div>
+            <div class="eq-col">=</div>
+            <div class="expr-col">${step1Expr}</div>
+          `;
+        }
+
+        // 3. Bậc 2 (Giá trị cuối cùng của biểu thức)
+        if (p === 'step2' || p === 'done') {
+          const finalBox = p === 'step2'
+            ? `<span class="step-input-box ${state.inputWrong ? 'is-wrong' : ''}">${state.inputVal === '' ? '?' : state.inputVal}</span>`
+            : `<span class="final-answer-pill">
+                ${e.finalVal}
+                <svg viewBox="0 0 28 28" width="32" height="32" aria-hidden="true">
+                  <polygon points="14,2 17.5,10 26,10.8 19.5,16.5 21.5,25 14,20.5 6.5,25 8.5,16.5 2,10.8 10.5,10" fill="#facc15" stroke="#ca8a04" stroke-width="1.8"/>
+                </svg>
+              </span>`;
+
+          gridHTML += `
+            <div class="step-tag ${p === 'step2' ? 'tag-active' : 'tag-done'}">Bước 2</div>
+            <div class="eq-col">=</div>
+            <div class="expr-col">${finalBox}</div>
+          `;
+        }
+
+        els.stairGrid.innerHTML = gridHTML;
+
+        // Gắn sự kiện bấm trực tiếp trên biểu thức ở trạng thái 1
+        if (p === 'choose') {
+          els.stairGrid.querySelectorAll('.expr-chunk.clickable').forEach(el => {
+            el.addEventListener('click', () => handleChoosePriority(el.dataset.side));
+          });
+
+          // Vẽ 2 nút lựa chọn lớn dễ bấm chạm
+          els.priorityChoices.innerHTML = `
+            <button type="button" class="priority-card-btn ${state.wrongSide === 'left' ? 'wrong-flash' : ''}" data-side="left">
+              Tính &nbsp;<strong>${e.leftClusterText}</strong>&nbsp; trước
+            </button>
+            <button type="button" class="priority-card-btn ${state.wrongSide === 'right' ? 'wrong-flash' : ''}" data-side="right">
+              Tính &nbsp;<strong>${e.rightClusterText}</strong>&nbsp; trước
+            </button>
+          `;
+          els.priorityChoices.querySelectorAll('.priority-card-btn').forEach(btn => {
+            btn.addEventListener('click', () => handleChoosePriority(btn.dataset.side));
+          });
+        }
+      }
+
+      /* --- VẼ THANG THỨ TỰ CHO CHẾ ĐỘ THỬ THÁCH (ĐẶT DẤU NGOẶC ĐƠN) --- */
+      function renderChallengeStage() {
+        const ch = CHALLENGES[state.chalIdx];
+        els.chalProgressText.textContent = `Câu ${state.chalIdx + 1} / ${CHALLENGES.length}`;
+        els.challengeTargetVal.textContent = String(ch.target);
+        els.priorityChoices.classList.add('hidden');
+        els.parenChoices.classList.remove('hidden');
+
+        // Tính thử kết quả cho vị trí học sinh vừa chọn
+        let gridHTML = '';
+        if (!state.chalChoice) {
+          gridHTML = `
+            <div class="step-tag tag-active">Biểu thức</div>
+            <div class="eq-col"></div>
+            <div class="expr-col">${ch.a} ${ch.op1} ${ch.b} ${ch.op2} ${ch.c}</div>
+          `;
+        } else {
+          const tested = analyzeExpression({ a: ch.a, op1: ch.op1, b: ch.b, op2: ch.op2, c: ch.c, paren: state.chalChoice });
+          const isMatch = tested && tested.finalVal === ch.target;
+
+          const topHTML = state.chalChoice === 'left'
+            ? `<span class="expr-chunk ${isMatch ? 'hl-correct' : 'hl-wrong'}">(${ch.a} ${ch.op1} ${ch.b})</span> <span class="expr-unchanged">${ch.op2} ${ch.c}</span>`
+            : `<span class="expr-unchanged">${ch.a} ${ch.op1}</span> <span class="expr-chunk ${isMatch ? 'hl-correct' : 'hl-wrong'}">(${ch.b} ${ch.op2} ${ch.c})</span>`;
+
+          const step1HTML = tested
+            ? (state.chalChoice === 'left'
+                ? `<span class="step-input-box is-done">${tested.midVal}</span> <span class="expr-unchanged">${ch.op2} ${ch.c}</span>`
+                : `<span class="expr-unchanged">${ch.a} ${ch.op1}</span> <span class="step-input-box is-done">${tested.midVal}</span>`)
+            : `<span style="color:var(--orange-dark); font-size:28px;">Không chia hết hoặc ra số âm!</span>`;
+
+          const step2HTML = tested
+            ? `<span class="final-answer-pill" style="${isMatch ? '' : 'background:var(--orange-soft); border-color:var(--orange); color:var(--orange-dark);'}">
+                ${tested.finalVal} ${isMatch ? '★ Khớp mục tiêu!' : '≠ ' + ch.target}
+              </span>`
+            : '';
+
+          gridHTML = `
+            <div class="step-tag tag-done">Đặt ngoặc</div>
+            <div class="eq-col"></div>
+            <div class="expr-col">${topHTML}</div>
+            <div class="step-tag tag-done">Bước 1</div>
+            <div class="eq-col">=</div>
+            <div class="expr-col">${step1HTML}</div>
+            ${tested ? `
+              <div class="step-tag ${isMatch ? 'tag-done' : ''}">Bước 2</div>
+              <div class="eq-col">=</div>
+              <div class="expr-col">${step2HTML}</div>
+            ` : ''}
+          `;
+        }
+
+        els.stairGrid.innerHTML = gridHTML;
+
+        const leftLabel = `(${ch.a} ${ch.op1} ${ch.b}) ${ch.op2} ${ch.c}`;
+        const rightLabel = `${ch.a} ${ch.op1} (${ch.b} ${ch.op2} ${ch.c})`;
+
+        const leftCls = state.chalChoice === 'left' ? (ch.answer === 'left' ? 'is-correct' : 'is-wrong') : '';
+        const rightCls = state.chalChoice === 'right' ? (ch.answer === 'right' ? 'is-correct' : 'is-wrong') : '';
+
+        els.parenChoices.innerHTML = `
+          <button type="button" class="paren-btn ${leftCls}" data-p="left">${leftLabel}</button>
+          <button type="button" class="paren-btn ${rightCls}" data-p="right">${rightLabel}</button>
+        `;
+        els.parenChoices.querySelectorAll('.paren-btn').forEach(btn => {
+          btn.addEventListener('click', () => handleChallengePlaceParen(btn.dataset.p));
+        });
+      }
+
+      /* ======================================================================
+         7. XỬ LÝ TƯƠNG TÁC SƯ PHẠM
+         ====================================================================== */
+      function handleChoosePriority(side) {
+        const e = state.expr;
+        if (side === e.priority) {
+          state.wrongSide = null;
+          state.phase = 'step1';
+          state.inputVal = '';
+          state.inputWrong = false;
+          setFeedback(`Chính xác! Ta tính ${e.step1Hint} trước. Hãy nhập kết quả trung gian vào Bước 1!`, 'green');
+          renderAll();
+        } else {
+          state.wrongSide = side;
+          setFeedback(e.reminder, 'orange');
+          renderAll();
+        }
+      }
+
+      function handleNumpadKey(k) {
+        if (state.mode === 'challenge') return;
+        if (state.phase !== 'step1' && state.phase !== 'step2') return;
+
+        if (k === 'del') {
+          state.inputVal = state.inputVal.slice(0, -1);
+          state.inputWrong = false;
+          renderStandardStage();
+          return;
+        }
+        if (k === 'ok') {
+          checkCurrentStepInput();
+          return;
+        }
+        if (state.inputVal.length < 4) {
+          state.inputVal += k;
+          state.inputWrong = false;
+          renderStandardStage();
+        }
+      }
+
+      function checkCurrentStepInput() {
+        const e = state.expr;
+        if (state.inputVal === '') {
+          setFeedback('Con hãy nhập số kết quả trước khi bấm Kiểm tra nhé!', 'orange');
+          return;
+        }
+        const val = parseInt(state.inputVal, 10);
+
+        if (state.phase === 'step1') {
+          if (val === e.midVal) {
+            state.phase = 'step2';
+            state.inputVal = '';
+            state.inputWrong = false;
+            setFeedback(`Đúng rồi (${e.step1Hint} = ${e.midVal})! Bây giờ hãy tính Bước 2: ${e.step2Hint} = ?`, 'green');
+            renderAll();
+          } else {
+            state.inputWrong = true;
+            setFeedback(`Chưa chính xác! Con hãy tính lại ${e.step1Hint} rồi nhập lại nhé!`, 'orange');
+            renderStandardStage();
+          }
+        } else if (state.phase === 'step2') {
+          if (val === e.finalVal) {
+            state.phase = 'done';
+            state.inputVal = '';
+            state.inputWrong = false;
+            if (state.mode === 'practice') state.pracScore++;
+            setFeedback(`Xuất sắc! Giá trị của biểu thức ${formatExprStr(e)} là ${e.finalVal}!`, 'green');
+            renderAll();
+          } else {
+            state.inputWrong = true;
+            setFeedback(`Chưa chính xác! Con hãy tính lại phép tính cuối cùng ${e.step2Hint} nhé!`, 'orange');
+            renderStandardStage();
+          }
+        }
+      }
+
+      function handleChallengePlaceParen(pos) {
+        const ch = CHALLENGES[state.chalIdx];
+        state.chalChoice = pos;
+        const tested = analyzeExpression({ a: ch.a, op1: ch.op1, b: ch.b, op2: ch.op2, c: ch.c, paren: pos });
+
+        if (tested && tested.finalVal === ch.target) {
+          if (!state.chalSolvedSet.has(state.chalIdx)) {
+            state.chalSolvedSet.add(state.chalIdx);
+            state.chalScore++;
+          }
+          setFeedback(`Tuyệt vời! Đặt dấu ngoặc ở vị trí này cho kết quả đúng bằng ${ch.target}!`, 'green');
+        } else {
+          const gotText = tested ? `ra ${tested.finalVal} (chưa bằng ${ch.target})` : 'không thực hiện được phép tính nguyên';
+          setFeedback(`Nếu đặt ngoặc ở đây thì kết quả ${gotText}. Con hãy thử đặt sang vị trí còn lại nhé!`, 'orange');
+        }
+        renderAll();
+      }
+
+      function loadExpr(analyzed) {
+        state.expr = analyzed;
+        state.phase = 'choose';
+        state.wrongSide = null;
+        state.inputVal = '';
+        state.inputWrong = false;
+        setFeedback('Bước đầu tiên: Hãy bấm chọn cụm phép tính cần thực hiện TRƯỚC!', '');
+        renderAll();
+      }
+
+      /* ======================================================================
+         8. KHỞI TẠO & GẮN SỰ KIỆN
+         ====================================================================== */
+      function init() {
+        // Đổ 12 biểu thức mẫu nhóm theo 4 dạng vào select
+        const groups = [...new Set(SAMPLE_EXPRESSIONS.map(s => s.group))];
+        groups.forEach(g => {
+          const og = document.createElement('optgroup');
+          og.label = g;
+          SAMPLE_EXPRESSIONS.forEach((s, idx) => {
+            if (s.group === g) {
+              const opt = document.createElement('option');
+              opt.value = String(idx);
+              opt.textContent = `${idx + 1}. ${formatExprStr(s)}`;
+              og.appendChild(opt);
+            }
+          });
+          els.sampleSelect.appendChild(og);
+        });
+        els.sampleSelect.value = '6';
+
+        // Chuyển 3 chế độ
+        els.modeBtns.forEach(btn => btn.addEventListener('click', () => {
+          state.mode = btn.dataset.mode;
+          if (state.mode === 'explore') {
+            loadExpr(analyzeExpression(SAMPLE_EXPRESSIONS[parseInt(els.sampleSelect.value, 10)]));
+          } else if (state.mode === 'practice') {
+            loadExpr(generateRandomExpression(state.pracFilter));
+          } else {
+            state.chalChoice = null;
+            setFeedback('Hãy bấm chọn 1 trong 2 vị trí đặt dấu ngoặc đơn bên trên!', '');
+            renderAll();
+          }
+        }));
+
+        // Khám phá
+        els.sampleSelect.addEventListener('change', (e) => {
+          els.customErr.classList.add('hidden');
+          loadExpr(analyzeExpression(SAMPLE_EXPRESSIONS[parseInt(e.target.value, 10)]));
+        });
+
+        els.btnLoadCustom.addEventListener('click', () => {
+          const parsed = parseTeacherExpression(els.customExprInput.value);
+          if (!parsed) {
+            els.customErr.textContent = 'Biểu thức chưa hợp lệ (chỉ gồm 2 dấu phép tính, chia hết, kết quả từ 0 đến 1 000).';
+            els.customErr.classList.remove('hidden');
+            return;
+          }
+          els.customErr.classList.add('hidden');
+          loadExpr(parsed);
+        });
+
+        els.btnToggleArrows.addEventListener('click', () => {
+          state.showArrows = !state.showArrows;
+          renderAll();
+        });
+
+        els.btnToggleGrid.addEventListener('click', () => {
+          state.showGrid = !state.showGrid;
+          renderAll();
+        });
+
+        els.btnResetStep.addEventListener('click', () => {
+          if (state.mode === 'challenge') {
+            state.chalChoice = null;
+            setFeedback('Hãy bấm chọn 1 trong 2 vị trí đặt dấu ngoặc đơn bên trên!', '');
+            renderAll();
+          } else {
+            loadExpr(state.expr);
+          }
+        });
+
+        els.btnHintCalc.addEventListener('click', () => {
+          const e = state.expr;
+          if (state.phase === 'choose') {
+            setFeedback(`Gợi ý: ${e.reminder}`, 'orange');
+          } else if (state.phase === 'step1') {
+            setFeedback(`Gợi ý Bước 1: Thực hiện phép tính ${e.step1Hint}.`, '');
+          } else if (state.phase === 'step2') {
+            setFeedback(`Gợi ý Bước 2: Lấy kết quả vừa tìm được tính tiếp ${e.step2Hint}.`, '');
+          }
+        });
+
+        // Thực hành
+        els.pracFilterGrid.addEventListener('click', (e) => {
+          const btn = e.target.closest('.filter-pill');
+          if (!btn) return;
+          els.pracFilterGrid.querySelectorAll('.filter-pill').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          state.pracFilter = btn.dataset.ptype;
+          loadExpr(generateRandomExpression(state.pracFilter));
+        });
+
+        els.btnGenPractice.addEventListener('click', () => {
+          loadExpr(generateRandomExpression(state.pracFilter));
+        });
+
+        els.btnRevealStep1.addEventListener('click', () => {
+          state.phase = 'step2';
+          state.inputVal = '';
+          state.inputWrong = false;
+          setFeedback(`Đã chữa Bước 1: ${state.expr.step1Hint} = ${state.expr.midVal}. Tiếp theo tính ${state.expr.step2Hint}!`, '');
+          renderAll();
+        });
+
+        els.btnRevealFinal.addEventListener('click', () => {
+          state.phase = 'done';
+          setFeedback(`Đáp số hoàn chỉnh: ${formatExprStr(state.expr)} = ${state.expr.finalVal}.`, 'green');
+          renderAll();
+        });
+
+        // Thử thách
+        els.btnNextChallenge.addEventListener('click', () => {
+          state.chalIdx = (state.chalIdx + 1) % CHALLENGES.length;
+          state.chalChoice = null;
+          setFeedback('Hãy bấm chọn 1 trong 2 vị trí đặt dấu ngoặc đơn bên trên!', '');
+          renderAll();
+        });
+
+        // Bàn phím số cảm ứng
+        els.numpadBar.addEventListener('click', (e) => {
+          const btn = e.target.closest('.num-key');
+          if (btn) handleNumpadKey(btn.dataset.k);
+        });
+
+        // Hỗ trợ bàn phím máy tính vật lý
+        window.addEventListener('keydown', (e) => {
+          if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
+          if (e.key >= '0' && e.key <= '9') handleNumpadKey(e.key);
+          else if (e.key === 'Backspace') handleNumpadKey('del');
+          else if (e.key === 'Enter') handleNumpadKey('ok');
+        });
+
+        loadExpr(analyzeExpression(SAMPLE_EXPRESSIONS[6]));
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>

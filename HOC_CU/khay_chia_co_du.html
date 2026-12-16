@@ -1,0 +1,2328 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Khay chia có dư tương tác </title>
+  <style>
+    /* ==========================================================================
+       1. BIẾN THIẾT KẾ CHUẨN SƯ PHẠM TIỂU HỌC (NỀN KEM DỊU MẮT, TƯƠNG PHẢN CAO)
+       Hoàn toàn ngoại tuyến - không sử dụng phông chữ hay thư viện mạng ngoài
+       ========================================================================== */
+    :root {
+      --bg-cream: #FFFBF0;
+      --bg-cream-deep: #FDF6E3;
+      --surface-white: #FFFFFF;
+      --text-primary: #1E293B;
+      --text-secondary: #475569;
+      --border-soft: #E2D9C5;
+
+      --blue-primary: #2563EB;
+      --blue-hover: #1D4ED8;
+      --blue-light: #EFF6FF;
+      --blue-border: #93C5FD;
+
+      --orange-alert: #F97316;
+      --orange-bg: #FFF7ED;
+      --orange-text: #9A3412;
+
+      --green-ok: #16A34A;
+      --green-bg: #F0FDF4;
+      --green-border: #86EFAC;
+      --green-text: #166534;
+
+      --amber-warn: #D97706;
+      --amber-bg: #FFFBEB;
+      --amber-border: #FCD34D;
+      --amber-text: #92400E;
+
+      --purple-accent: #7C3AED;
+      --purple-bg: #F5F3FF;
+      --purple-border: #C4B5FD;
+
+      --red-accent: #DC2626;
+      --red-bg: #FEF2F2;
+
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 20px;
+      --shadow-sm: 0 2px 6px rgba(30, 41, 59, 0.07);
+      --shadow-md: 0 6px 18px rgba(30, 41, 59, 0.10);
+      --font-main: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      font-family: var(--font-main);
+      font-size: 20px;
+      line-height: 1.35;
+      color: var(--text-primary);
+      background: linear-gradient(180deg, var(--bg-cream) 0%, var(--bg-cream-deep) 100%);
+      overflow: hidden; /* Giữ trọn khung 16:9 không cuộn trang trên TV/Máy chiếu */
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* ==========================================================================
+       2. KHUNG BỐ CỤC TỔNG THỂ (100VH LINH HOẠT CHO MÀN HÌNH 16:9)
+       ========================================================================== */
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100vh;
+      max-width: 1920px;
+      margin: 0 auto;
+      padding: 10px 16px 12px;
+      gap: 10px;
+    }
+
+    /* --- THANH TIÊU ĐỀ TRÊN CÙNG --- */
+    .app-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      background: var(--surface-white);
+      border: 2px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      padding: 8px 16px;
+      box-shadow: var(--shadow-sm);
+      flex-shrink: 0;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 46px;
+      height: 46px;
+      flex-shrink: 0;
+      background: var(--blue-light);
+      border: 2px solid var(--blue-border);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .brand-text h1 {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--text-primary);
+      letter-spacing: -0.01em;
+      line-height: 1.15;
+    }
+
+    .brand-text p {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .sound-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      border: 2px solid var(--border-soft);
+      background: var(--bg-cream);
+      color: var(--text-primary);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+
+    .sound-btn:hover {
+      background: #F5EBD6;
+    }
+
+    .sound-btn:active {
+      transform: scale(0.95);
+    }
+
+    .mode-switcher {
+      display: flex;
+      background: #F1E9D8;
+      padding: 4px;
+      border-radius: 14px;
+      border: 2px solid var(--border-soft);
+      gap: 6px;
+    }
+
+    .mode-btn {
+      font-family: var(--font-main);
+      font-size: 20px;
+      font-weight: 700;
+      padding: 8px 18px;
+      border: none;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.18s ease;
+      white-space: nowrap;
+    }
+
+    .mode-btn:hover {
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.55);
+    }
+
+    .mode-btn.active {
+      background: var(--blue-primary);
+      color: #FFFFFF;
+      box-shadow: 0 3px 8px rgba(37, 99, 235, 0.30);
+    }
+
+    .mode-btn.active[data-mode="practice"] {
+      background: #0D9488;
+      box-shadow: 0 3px 8px rgba(13, 148, 136, 0.30);
+    }
+
+    .mode-btn.active[data-mode="challenge"] {
+      background: var(--purple-accent);
+      box-shadow: 0 3px 8px rgba(124, 58, 237, 0.30);
+    }
+
+    /* --- THANH ĐIỀU KHIỂN / ĐỀ BÀI THEO TỪNG CHẾ ĐỘ --- */
+    .control-bar {
+      background: var(--surface-white);
+      border: 2px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      padding: 8px 14px;
+      box-shadow: var(--shadow-sm);
+      flex-shrink: 0;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 14px;
+    }
+
+    .ctrl-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .ctrl-label {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text-primary);
+      white-space: nowrap;
+    }
+
+    /* Bộ chọn vật thể */
+    .obj-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 12px;
+      border-radius: 12px;
+      border: 2px solid var(--border-soft);
+      background: var(--bg-cream);
+      font-family: var(--font-main);
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text-primary);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .obj-btn:hover {
+      border-color: var(--blue-border);
+      background: var(--blue-light);
+    }
+
+    .obj-btn.active {
+      border-color: var(--blue-primary);
+      background: var(--blue-light);
+      color: var(--blue-hover);
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.18);
+    }
+
+    .obj-btn svg {
+      width: 28px;
+      height: 28px;
+      flex-shrink: 0;
+    }
+
+    /* Bộ tăng giảm số (Stepper) */
+    .stepper {
+      display: inline-flex;
+      align-items: center;
+      background: var(--bg-cream);
+      border: 2px solid var(--border-soft);
+      border-radius: 12px;
+      padding: 2px;
+      gap: 4px;
+    }
+
+    .step-btn {
+      width: 38px;
+      height: 38px;
+      border: none;
+      border-radius: 9px;
+      background: var(--surface-white);
+      color: var(--text-primary);
+      font-size: 24px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+      transition: background 0.12s ease, transform 0.1s ease;
+    }
+
+    .step-btn:hover {
+      background: var(--blue-light);
+      color: var(--blue-primary);
+    }
+
+    .step-btn:active {
+      transform: scale(0.92);
+    }
+
+    .step-input {
+      width: 58px;
+      height: 38px;
+      border: none;
+      background: transparent;
+      text-align: center;
+      font-family: var(--font-main);
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--blue-hover);
+      outline: none;
+      -moz-appearance: textfield;
+    }
+
+    .step-input::-webkit-outer-spin-button,
+    .step-input::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    /* Nút hành động chuẩn */
+    .action-btn {
+      font-family: var(--font-main);
+      font-size: 20px;
+      font-weight: 700;
+      padding: 9px 16px;
+      border-radius: 12px;
+      border: 2px solid transparent;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: transform 0.12s ease, background 0.15s ease, box-shadow 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .action-btn:active {
+      transform: scale(0.96);
+    }
+
+    .action-btn:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-primary {
+      background: var(--blue-primary);
+      color: #FFFFFF;
+      box-shadow: 0 3px 10px rgba(37, 99, 235, 0.28);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--blue-hover);
+    }
+
+    .btn-teal {
+      background: #0D9488;
+      color: #FFFFFF;
+      box-shadow: 0 3px 10px rgba(13, 148, 136, 0.28);
+    }
+
+    .btn-teal:hover:not(:disabled) {
+      background: #0F766E;
+    }
+
+    .btn-purple {
+      background: var(--purple-accent);
+      color: #FFFFFF;
+      box-shadow: 0 3px 10px rgba(124, 58, 237, 0.28);
+    }
+
+    .btn-purple:hover:not(:disabled) {
+      background: #6D28D9;
+    }
+
+    .btn-secondary {
+      background: var(--bg-cream);
+      color: var(--text-primary);
+      border-color: var(--border-soft);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: #F3EAD6;
+    }
+
+    .btn-toggle-abs {
+      background: #EEF2FF;
+      color: #3730A3;
+      border-color: #A5B4FC;
+    }
+
+    .btn-toggle-abs.is-on {
+      background: #4338CA;
+      color: #FFFFFF;
+      border-color: #4338CA;
+    }
+
+    /* Đề bài trong chế độ Thực hành & Thử thách */
+    .problem-banner {
+      flex: 1 1 560px;
+      background: #F0F9FF;
+      border: 2px solid #7DD3FC;
+      border-radius: 12px;
+      padding: 8px 14px;
+      font-size: 21px;
+      font-weight: 700;
+      color: #0C4A6E;
+      line-height: 1.35;
+    }
+
+    .problem-banner.challenge-theme {
+      background: var(--purple-bg);
+      border-color: var(--purple-border);
+      color: #4C1D95;
+    }
+
+    .problem-highlight {
+      color: #C2410C;
+      font-weight: 900;
+    }
+
+    /* ==========================================================================
+       3. VÙNG LÀM VIỆC TRUNG TÂM (62% ĐĨA CHIA | 38% KHO VẬT THỂ & PHẦN DƯ)
+       ========================================================================== */
+    .workspace {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 62fr 38fr;
+      gap: 12px;
+    }
+
+    .panel {
+      background: var(--surface-white);
+      border: 2px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      padding: 12px 14px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      overflow: hidden;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+      flex-shrink: 0;
+    }
+
+    .panel-title {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .panel-hint-mini {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      background: var(--bg-cream);
+      padding: 4px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border-soft);
+    }
+
+    /* --- KHU VỰC ĐĨA CHIA (BÊN TRÁI) --- */
+    .plates-grid {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      gap: 12px;
+      align-content: stretch;
+    }
+
+    .plates-grid.cols-2 {
+      grid-template-columns: repeat(2, 1fr);
+      grid-template-rows: 1fr;
+    }
+
+    .plates-grid.cols-3 {
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: 1fr;
+    }
+
+    .plates-grid.cols-4 {
+      grid-template-columns: repeat(2, 1fr);
+      grid-template-rows: repeat(2, 1fr);
+    }
+
+    .plates-grid.cols-5,
+    .plates-grid.cols-6 {
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(2, 1fr);
+    }
+
+    .plate-card {
+      background: linear-gradient(180deg, #FFFFFF 0%, #FAF6EC 100%);
+      border: 3px solid #CBD5E1;
+      border-radius: 22px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      position: relative;
+      transition: border-color 0.18s ease, background 0.18s ease, transform 0.15s ease, box-shadow 0.18s ease;
+      box-shadow: inset 0 -4px 0 rgba(148, 163, 184, 0.25);
+    }
+
+    .plate-card.drag-over {
+      border-color: var(--blue-primary);
+      background: var(--blue-light);
+      transform: scale(1.02);
+      box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.22);
+    }
+
+    .plate-card.unequal-highlight {
+      border-color: var(--amber-warn);
+      background: var(--amber-bg);
+    }
+
+    .plate-card.complete-highlight {
+      border-color: var(--green-ok);
+      background: var(--green-bg);
+    }
+
+    .plate-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+      flex-shrink: 0;
+    }
+
+    .plate-name {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .plate-badge {
+      min-width: 44px;
+      height: 36px;
+      padding: 0 10px;
+      border-radius: 999px;
+      background: var(--blue-primary);
+      color: #FFFFFF;
+      font-size: 24px;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 5px rgba(37, 99, 235, 0.25);
+    }
+
+    .plate-card.complete-highlight .plate-badge {
+      background: var(--green-ok);
+    }
+
+    .plate-card.unequal-highlight .plate-badge {
+      background: var(--amber-warn);
+    }
+
+    .plate-items {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-wrap: wrap;
+      align-content: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.72);
+      border: 2px dashed rgba(148, 163, 184, 0.45);
+      overflow: hidden;
+    }
+
+    .plate-empty-hint {
+      font-size: 16px;
+      font-weight: 600;
+      color: #94A3B8;
+      text-align: center;
+      pointer-events: none;
+    }
+
+    /* Thanh gợi ý từng vòng chia (chỉ hiện ở chế độ Khám phá) */
+    .round-log-bar {
+      margin-top: 8px;
+      padding: 6px 12px;
+      background: var(--bg-cream);
+      border: 2px solid var(--border-soft);
+      border-radius: 12px;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text-primary);
+      flex-shrink: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .round-log-bar span.round-chip {
+      display: inline-block;
+      background: #E0F2FE;
+      color: #0369A1;
+      padding: 2px 8px;
+      border-radius: 8px;
+      margin-right: 6px;
+      font-size: 17px;
+    }
+
+    /* --- KHU VỰC KHO VẬT THỂ VÀ PHẦN DƯ (BÊN PHẢI) --- */
+    .pool-panel {
+      position: relative;
+      border-width: 3px;
+    }
+
+    /* TÍN HIỆU NHẮC NHẸ MÀU CAM KHI CÒN ĐỦ CHIA THÊM 1 VÒNG */
+    @keyframes orangePulseGlow {
+      0% {
+        box-shadow: 0 0 0 0 rgba(249, 115, 22, 0.42), inset 0 0 0 1px rgba(249, 115, 22, 0.2);
+      }
+      50% {
+        box-shadow: 0 0 0 8px rgba(249, 115, 22, 0.14), inset 0 0 14px rgba(249, 115, 22, 0.12);
+      }
+      100% {
+        box-shadow: 0 0 0 0 rgba(249, 115, 22, 0.42), inset 0 0 0 1px rgba(249, 115, 22, 0.2);
+      }
+    }
+
+    .pool-panel.orange-alert-glow {
+      border-color: var(--orange-alert);
+      background: var(--orange-bg);
+      animation: orangePulseGlow 2s ease-in-out infinite;
+    }
+
+    .pool-panel.complete-pool {
+      border-color: var(--green-ok);
+      background: var(--green-bg);
+    }
+
+    .pool-panel.drag-over {
+      border-color: var(--blue-primary);
+      background: var(--blue-light);
+    }
+
+    .remainder-badge {
+      padding: 4px 14px;
+      border-radius: 999px;
+      background: #1E293B;
+      color: #FFFFFF;
+      font-size: 24px;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
+    .pool-panel.orange-alert-glow .remainder-badge {
+      background: var(--orange-alert);
+    }
+
+    .pool-panel.complete-pool .remainder-badge {
+      background: var(--green-ok);
+    }
+
+    .pool-items-box {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-wrap: wrap;
+      align-content: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.78);
+      border: 2px dashed #CBD5E1;
+      overflow: hidden;
+    }
+
+    .pool-empty-state {
+      text-align: center;
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--green-ok);
+      padding: 10px;
+    }
+
+    /* Hộp thông báo trạng thái sư phạm trong khung Phần dư */
+    .status-box {
+      margin-top: 8px;
+      padding: 9px 12px;
+      border-radius: 12px;
+      border: 2px solid transparent;
+      font-size: 19px;
+      font-weight: 700;
+      line-height: 1.3;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .status-box.is-orange {
+      background: #FFEDD5;
+      border-color: var(--orange-alert);
+      color: var(--orange-text);
+    }
+
+    .status-box.is-amber {
+      background: var(--amber-bg);
+      border-color: var(--amber-warn);
+      color: var(--amber-text);
+    }
+
+    .status-box.is-green {
+      background: #DCFCE7;
+      border-color: var(--green-ok);
+      color: var(--green-text);
+    }
+
+    .status-box.is-info {
+      background: var(--blue-light);
+      border-color: var(--blue-border);
+      color: #1E3A8A;
+    }
+
+    .status-box.is-error {
+      background: var(--red-bg);
+      border-color: #FCA5A5;
+      color: #991B1B;
+    }
+
+    /* --- KHU VỰC NHẬP KẾT QUẢ (CHẾ ĐỘ THỰC HÀNH & THỬ THÁCH) --- */
+    .answer-card {
+      margin-top: 8px;
+      padding: 10px 12px;
+      background: var(--bg-cream);
+      border: 2px solid var(--border-soft);
+      border-radius: 14px;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .answer-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .answer-field {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .answer-field label {
+      font-size: 19px;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    /* Phần giải thích đặc biệt cho chế độ Thử thách (+1 vật -> đủ thêm 1 vòng) */
+    .challenge-extra-note {
+      margin-top: 6px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: #FEF3C7;
+      border: 2px dashed #D97706;
+      color: #78350F;
+      font-size: 17px;
+      font-weight: 700;
+      line-height: 1.3;
+      flex-shrink: 0;
+    }
+
+    .ghost-plus-one {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border: 2px dashed var(--orange-alert);
+      border-radius: 10px;
+      padding: 2px 5px;
+      background: #FFF7ED;
+      opacity: 0.85;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--orange-text);
+    }
+
+    /* ==========================================================================
+       4. VẬT THỂ KÉO THẢ & HIỆU ỨNG BAY
+       ========================================================================== */
+    .item-token {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: grab;
+      touch-action: none;
+      transition: transform 0.14s ease, opacity 0.14s ease;
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .item-token:hover {
+      transform: scale(1.12);
+    }
+
+    .item-token:active {
+      cursor: grabbing;
+    }
+
+    .item-token.dragging-source {
+      opacity: 0.25;
+      transform: scale(0.9);
+    }
+
+    .item-token svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      pointer-events: none;
+      filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.14));
+    }
+
+    .drag-ghost {
+      position: fixed;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%, -50%) scale(1.25);
+      filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.24));
+    }
+
+    .flying-item {
+      position: fixed;
+      pointer-events: none;
+      z-index: 9000;
+      transition: left 0.36s cubic-bezier(0.22, 1, 0.36, 1), top 0.36s cubic-bezier(0.22, 1, 0.36, 1), transform 0.36s ease;
+    }
+
+    /* ==========================================================================
+       5. KHUNG PHÉP TÍNH TRỪU TƯỢNG (TẦNG A TRONG MÔ HÌNH C-P-A)
+       ========================================================================== */
+    .abstract-bar {
+      background: var(--surface-white);
+      border: 3px solid #6366F1;
+      border-radius: var(--radius-md);
+      padding: 8px 16px;
+      box-shadow: var(--shadow-md);
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px 18px;
+    }
+
+    .abstract-bar.hidden {
+      display: none;
+    }
+
+    .equation-display {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 32px;
+      font-weight: 900;
+      letter-spacing: 0.01em;
+    }
+
+    .eq-part {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      line-height: 1.05;
+    }
+
+    .eq-part .eq-num {
+      padding: 2px 10px;
+      border-radius: 10px;
+    }
+
+    .eq-part .eq-tag {
+      font-size: 13px;
+      font-weight: 700;
+      margin-top: 2px;
+      white-space: nowrap;
+    }
+
+    .c-dividend .eq-num { background: #DBEAFE; color: #1E40AF; }
+    .c-dividend .eq-tag { color: #1E40AF; }
+
+    .c-divisor .eq-num { background: #FCE7F3; color: #9D174D; }
+    .c-divisor .eq-tag { color: #9D174D; }
+
+    .c-quotient .eq-num { background: #DCFCE7; color: #166534; }
+    .c-quotient .eq-tag { color: #166534; }
+
+    .c-remainder .eq-num { background: #FFEDD5; color: #9A3412; }
+    .c-remainder .eq-tag { color: #9A3412; }
+
+    .rule-pill {
+      padding: 8px 16px;
+      border-radius: 12px;
+      background: #FEF3C7;
+      border: 2px solid #F59E0B;
+      color: #92400E;
+      font-size: 21px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .rule-pill.exact-pill {
+      background: #DCFCE7;
+      border-color: var(--green-ok);
+      color: var(--green-text);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* ==========================================================================
+       6. ĐÁP ỨNG MÀN HÌNH NHỎ (MÁY TÍNH BẢNG / ĐIỆN THOẠI KHI PHỤ HUYNH QUÉT QR)
+       ========================================================================== */
+    @media (max-width: 1024px) {
+      html, body {
+        overflow: auto;
+        font-size: 18px;
+      }
+      .app-shell {
+        height: auto;
+        min-height: 100vh;
+        padding: 8px 10px 16px;
+      }
+      .app-header {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .header-right {
+        justify-content: space-between;
+      }
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+      .plate-card {
+        min-height: 145px;
+      }
+      .pool-items-box {
+        min-height: 150px;
+      }
+      .equation-display {
+        font-size: 26px;
+      }
+      .rule-pill {
+        font-size: 18px;
+        white-space: normal;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .plates-grid.cols-3,
+      .plates-grid.cols-5,
+      .plates-grid.cols-6 {
+        grid-template-columns: repeat(2, 1fr);
+        grid-template-rows: auto;
+      }
+      .mode-btn {
+        font-size: 16px;
+        padding: 7px 11px;
+      }
+      .brand-text h1 {
+        font-size: 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ======================================================================
+         PHẦN 1: THANH TIÊU ĐỀ VÀ 3 NÚT CHẾ ĐỘ PHÂN HÓA
+         ====================================================================== -->
+    <header class="app-header">
+      <div class="brand-group">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 48 48" width="36" height="36">
+            <rect x="4" y="28" width="40" height="10" rx="5" fill="#93C5FD" stroke="#2563EB" stroke-width="2.5"/>
+            <circle cx="15" cy="21" r="6.5" fill="#EF4444" stroke="#991B1B" stroke-width="2"/>
+            <circle cx="33" cy="21" r="6.5" fill="#EF4444" stroke="#991B1B" stroke-width="2"/>
+            <path d="M15 14 C16 10, 20 10, 20 13" fill="none" stroke="#16A34A" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M33 14 C34 10, 38 10, 38 13" fill="none" stroke="#16A34A" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>Khay chia có dư tương tác</h1>
+          <p>Phép chia hết và phép chia có dư </p>
+        </div>
+      </div>
+
+      <div class="header-right">
+        <button type="button" id="soundToggleBtn" class="sound-btn" title="Bật/Tắt âm thanh nhẹ" aria-label="Bật hoặc tắt âm thanh">
+          <svg id="soundIconOn" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+          <svg id="soundIconOff" class="hidden" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+        </button>
+
+        <nav class="mode-switcher" aria-label="Chọn chế độ phân hóa">
+          <button type="button" class="mode-btn active" data-mode="explore">Khám phá</button>
+          <button type="button" class="mode-btn" data-mode="practice">Thực hành</button>
+          <button type="button" class="mode-btn" data-mode="challenge">Thử thách</button>
+        </nav>
+      </div>
+    </header>
+
+    <!-- ======================================================================
+         PHẦN 2: THANH ĐIỀU KHIỂN THEO TỪNG CHẾ ĐỘ
+         ====================================================================== -->
+
+    <!-- 2A. Điều khiển chế độ KHÁM PHÁ -->
+    <section id="ctrlExplore" class="control-bar" aria-label="Điều khiển chế độ Khám phá">
+      <div class="ctrl-group">
+        <span class="ctrl-label">Vật thể:</span>
+        <button type="button" class="obj-btn active" data-obj="apple">
+          <span class="obj-icon-slot" data-svg="apple"></span> Quả táo
+        </button>
+        <button type="button" class="obj-btn" data-obj="candy">
+          <span class="obj-icon-slot" data-svg="candy"></span> Viên kẹo
+        </button>
+        <button type="button" class="obj-btn" data-obj="notebook">
+          <span class="obj-icon-slot" data-svg="notebook"></span> Quyển vở
+        </button>
+      </div>
+
+      <div class="ctrl-group">
+        <span class="ctrl-label">Số bị chia:</span>
+        <div class="stepper">
+          <button type="button" class="step-btn" id="dividendMinus" aria-label="Giảm số bị chia">−</button>
+          <input type="number" id="dividendInput" class="step-input" min="6" max="45" value="14" aria-label="Số bị chia">
+          <button type="button" class="step-btn" id="dividendPlus" aria-label="Tăng số bị chia">+</button>
+        </div>
+
+        <span class="ctrl-label" style="margin-left: 6px;">Số đĩa:</span>
+        <div class="stepper">
+          <button type="button" class="step-btn" id="divisorMinus" aria-label="Giảm số đĩa">−</button>
+          <input type="number" id="divisorInput" class="step-input" min="2" max="6" value="4" aria-label="Số đĩa">
+          <button type="button" class="step-btn" id="divisorPlus" aria-label="Tăng số đĩa">+</button>
+        </div>
+      </div>
+
+      <div class="ctrl-group">
+        <button type="button" id="dealRoundBtn" class="action-btn btn-primary">
+          Chia thêm 1 vòng đều
+        </button>
+        <button type="button" id="resetBtn" class="action-btn btn-secondary">
+          Chia lại
+        </button>
+        <button type="button" id="toggleAbstractBtn" class="action-btn btn-toggle-abs">
+          Hiện khung phép tính
+        </button>
+      </div>
+    </section>
+
+    <!-- 2B. Điều khiển chế độ THỰC HÀNH -->
+    <section id="ctrlPractice" class="control-bar hidden" aria-label="Điều khiển chế độ Thực hành">
+      <div id="practiceProblemText" class="problem-banner"></div>
+      <div class="ctrl-group">
+        <button type="button" id="newPracticeBtn" class="action-btn btn-teal">
+          Tạo bài toán ngẫu nhiên
+        </button>
+        <button type="button" id="practiceDealBtn" class="action-btn btn-primary">
+          Chia 1 vòng
+        </button>
+        <button type="button" id="practiceResetBtn" class="action-btn btn-secondary">
+          Chia lại
+        </button>
+      </div>
+    </section>
+
+    <!-- 2C. Điều khiển chế độ THỬ THÁCH -->
+    <section id="ctrlChallenge" class="control-bar hidden" aria-label="Điều khiển chế độ Thử thách">
+      <div id="challengeProblemText" class="problem-banner challenge-theme"></div>
+      <div class="ctrl-group">
+        <button type="button" id="newChallengeBtn" class="action-btn btn-purple">
+          Thử thách mới
+        </button>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         PHẦN 3: VÙNG LÀM VIỆC TRUNG TÂM (KHAY ĐĨA CHIA & KHO PHẦN DƯ)
+         ====================================================================== -->
+    <main class="workspace">
+      <!-- BÊN TRÁI (62%): CÁC ĐĨA CHIA -->
+      <section class="panel" aria-label="Khu vực các đĩa chia">
+        <div class="panel-header">
+          <div class="panel-title">
+            <span id="platesPanelTitle">Các đĩa chia đều</span>
+          </div>
+          <div id="platesHintMini" class="panel-hint-mini">
+            Kéo thả vật vào đĩa • Nhấp vào vật trên đĩa để trả lại kho
+          </div>
+        </div>
+
+        <div id="platesGrid" class="plates-grid cols-4"></div>
+
+        <!-- Gợi ý từng vòng chia (chỉ hiển thị ở chế độ Khám phá) -->
+        <div id="roundLogBar" class="round-log-bar">
+          Hãy bấm "Chia thêm 1 vòng đều" hoặc kéo thả vật vào từng đĩa để bắt đầu khám phá.
+        </div>
+      </section>
+
+      <!-- BÊN PHẢI (38%): KHO VẬT THỂ VÀ PHẦN DƯ VÀ KHUNG NHẬP KIỂM CHỨNG -->
+      <section id="poolPanel" class="panel pool-panel" aria-label="Khu vực kho vật thể và phần dư">
+        <div class="panel-header">
+          <div id="poolPanelTitle" class="panel-title">Kho vật thể và Phần dư</div>
+          <div id="remainderBadge" class="remainder-badge">Còn thừa: 14</div>
+        </div>
+
+        <div id="poolItemsBox" class="pool-items-box"></div>
+
+        <!-- Hộp thông báo trạng thái / Tín hiệu nhắc nhẹ màu cam -->
+        <div id="statusBox" class="status-box is-orange">
+          <span id="statusText">Vẫn còn đủ chia đều thêm 1 vòng nữa! (Số còn thừa ≥ Số đĩa)</span>
+        </div>
+
+        <!-- Ghi chú trực quan riêng cho Thử thách khi kiểm chứng -->
+        <div id="challengeExtraNote" class="challenge-extra-note hidden"></div>
+
+        <!-- Khung nhập đáp án chế độ THỰC HÀNH -->
+        <div id="practiceAnswerCard" class="answer-card hidden">
+          <div class="answer-row">
+            <div class="answer-field">
+              <label for="pracQuotient">Thương:</label>
+              <div class="stepper">
+                <button type="button" class="step-btn" data-target="pracQuotient" data-delta="-1">−</button>
+                <input type="number" id="pracQuotient" class="step-input" min="0" max="30" placeholder="?" aria-label="Nhập thương">
+                <button type="button" class="step-btn" data-target="pracQuotient" data-delta="1">+</button>
+              </div>
+            </div>
+            <div class="answer-field">
+              <label for="pracRemainder">Số dư:</label>
+              <div class="stepper">
+                <button type="button" class="step-btn" data-target="pracRemainder" data-delta="-1">−</button>
+                <input type="number" id="pracRemainder" class="step-input" min="0" max="45" placeholder="?" aria-label="Nhập số dư">
+                <button type="button" class="step-btn" data-target="pracRemainder" data-delta="1">+</button>
+              </div>
+            </div>
+          </div>
+          <button type="button" id="checkPracticeBtn" class="action-btn btn-teal" style="width: 100%; justify-content: center;">
+            Kiểm tra &amp; Chia kiểm chứng
+          </button>
+        </div>
+
+        <!-- Khung nhập đáp án chế độ THỬ THÁCH -->
+        <div id="challengeAnswerCard" class="answer-card hidden">
+          <div class="answer-row">
+            <div class="answer-field">
+              <label for="chalMaxRem">Số dư lớn nhất là:</label>
+              <div class="stepper">
+                <button type="button" class="step-btn" data-target="chalMaxRem" data-delta="-1">−</button>
+                <input type="number" id="chalMaxRem" class="step-input" min="0" max="10" placeholder="?" aria-label="Nhập số dư lớn nhất">
+                <button type="button" class="step-btn" data-target="chalMaxRem" data-delta="1">+</button>
+              </div>
+            </div>
+          </div>
+          <div class="answer-row">
+            <div class="answer-field">
+              <label for="chalDividend">Số bị chia là:</label>
+              <div class="stepper">
+                <button type="button" class="step-btn" data-target="chalDividend" data-delta="-1">−</button>
+                <input type="number" id="chalDividend" class="step-input" min="1" max="60" placeholder="?" aria-label="Nhập số bị chia">
+                <button type="button" class="step-btn" data-target="chalDividend" data-delta="1">+</button>
+              </div>
+            </div>
+          </div>
+          <button type="button" id="checkChallengeBtn" class="action-btn btn-purple" style="width: 100%; justify-content: center;">
+            Kiểm chứng bằng mô hình
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <!-- ======================================================================
+         PHẦN 4: KHUNG PHÉP TÍNH TRỪU TƯỢNG (TẦNG A – BẬT/TẮT THEO Ý ĐỒ SƯ PHẠM)
+         ====================================================================== -->
+    <section id="abstractBar" class="abstract-bar hidden" aria-label="Khung phép tính trừu tượng">
+      <div id="equationDisplay" class="equation-display"></div>
+      <div id="rulePill" class="rule-pill"></div>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ======================================================================
+         1. KHO HÌNH VẼ SVG NỘI BỘ (100% NGOẠI TUYẾN, KHÔNG TRÙNG ID)
+         ====================================================================== */
+      const OBJECT_META = {
+        apple: {
+          name: 'quả táo',
+          unit: 'quả',
+          title: 'Quả táo',
+          svg: `<svg viewBox="0 0 64 64" aria-hidden="true">
+            <path d="M32 16 C32 9, 36 6, 40 6" fill="none" stroke="#78350F" stroke-width="4" stroke-linecap="round"/>
+            <path d="M34 14 C40 6, 51 8, 49 16 C44 19, 37 18, 34 14 Z" fill="#22C55E" stroke="#15803D" stroke-width="2"/>
+            <path d="M32 19 C22 14, 10 21, 11 35 C12 49, 22 57, 30 55 C31.5 54.6, 32.5 54.6, 34 55 C42 57, 52 49, 53 35 C54 21, 42 14, 32 19 Z" fill="#EF4444" stroke="#B91C1C" stroke-width="2.5"/>
+            <ellipse cx="22" cy="30" rx="4.5" ry="8" transform="rotate(-18 22 30)" fill="#FCA5A5" opacity="0.65"/>
+            <circle cx="24" cy="24" r="2.2" fill="#FFFFFF" opacity="0.85"/>
+          </svg>`
+        },
+        candy: {
+          name: 'viên kẹo',
+          unit: 'viên',
+          title: 'Viên kẹo',
+          svg: `<svg viewBox="0 0 64 64" aria-hidden="true">
+            <polygon points="8,18 20,28 20,36 8,46 12,32" fill="#F59E0B" stroke="#B45309" stroke-width="2.2" stroke-linejoin="round"/>
+            <polygon points="56,18 44,28 44,36 56,46 52,32" fill="#F59E0B" stroke="#B45309" stroke-width="2.2" stroke-linejoin="round"/>
+            <ellipse cx="32" cy="32" rx="16" ry="13" fill="#EC4899" stroke="#9D174D" stroke-width="2.5"/>
+            <path d="M23 21 C26 28, 26 36, 23 43" fill="none" stroke="#FDE047" stroke-width="3.5" stroke-linecap="round"/>
+            <path d="M32 19 C35 28, 35 36, 32 45" fill="none" stroke="#38BDF8" stroke-width="3.5" stroke-linecap="round"/>
+            <path d="M41 21 C44 28, 44 36, 41 43" fill="none" stroke="#FDE047" stroke-width="3.5" stroke-linecap="round"/>
+            <ellipse cx="27" cy="26" rx="5" ry="2.5" fill="#FFFFFF" opacity="0.55"/>
+          </svg>`
+        },
+        notebook: {
+          name: 'quyển vở',
+          unit: 'quyển',
+          title: 'Quyển vở',
+          svg: `<svg viewBox="0 0 64 64" aria-hidden="true">
+            <rect x="13" y="8" width="40" height="48" rx="5" fill="#2563EB" stroke="#1E3A8A" stroke-width="2.5"/>
+            <rect x="13" y="8" width="9" height="48" rx="3" fill="#1D4ED8" stroke="#1E3A8A" stroke-width="2.5"/>
+            <rect x="50" y="11" width="4" height="42" rx="1.5" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.2"/>
+            <rect x="26" y="18" width="21" height="14" rx="3" fill="#FFFFFF" stroke="#93C5FD" stroke-width="1.8"/>
+            <line x1="29" y1="23" x2="44" y2="23" stroke="#64748B" stroke-width="2" stroke-linecap="round"/>
+            <line x1="29" y1="28" x2="41" y2="28" stroke="#94A3B8" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="17.5" cy="17" r="1.7" fill="#93C5FD"/>
+            <circle cx="17.5" cy="32" r="1.7" fill="#93C5FD"/>
+            <circle cx="17.5" cy="47" r="1.7" fill="#93C5FD"/>
+          </svg>`
+        }
+      };
+
+      /* ======================================================================
+         2. ÂM THANH PHẢN HỒI NHẸ (WEB AUDIO API - 100% NGOẠI TUYẾN)
+         ====================================================================== */
+      let audioCtx = null;
+      let soundEnabled = true;
+
+      function playTone(freq, duration, type = 'sine', gainVal = 0.08) {
+        if (!soundEnabled) return;
+        try {
+          if (!audioCtx) {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (!Ctx) return;
+            audioCtx = new Ctx();
+          }
+          if (audioCtx.state === 'suspended') {
+            audioCtx.resume();
+          }
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+          gain.gain.setValueAtTime(gainVal, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start();
+          osc.stop(audioCtx.currentTime + duration);
+        } catch (err) {
+          // Bỏ qua an toàn nếu trình duyệt không hỗ trợ Web Audio
+        }
+      }
+
+      function playPop() { playTone(520, 0.08, 'sine', 0.07); }
+      function playReturn() { playTone(360, 0.08, 'triangle', 0.06); }
+      function playSuccess() {
+        playTone(523.25, 0.12, 'sine', 0.08);
+        setTimeout(() => playTone(659.25, 0.12, 'sine', 0.08), 90);
+        setTimeout(() => playTone(783.99, 0.22, 'sine', 0.09), 180);
+      }
+      function playGentleHint() {
+        playTone(330, 0.14, 'triangle', 0.07);
+        setTimeout(() => playTone(293.66, 0.16, 'triangle', 0.06), 110);
+      }
+
+      /* ======================================================================
+         3. TRẠNG THÁI ỨNG DỤNG (STATE MANAGEMENT)
+         ====================================================================== */
+      const state = {
+        mode: 'explore',          // 'explore' | 'practice' | 'challenge'
+        objectType: 'apple',      // 'apple' | 'candy' | 'notebook'
+        dividend: 14,             // 6..45
+        divisor: 4,               // 2..6
+        plates: [0, 0, 0, 0],     // số lượng vật trên từng đĩa
+        poolCount: 14,            // số lượng vật còn lại trong kho
+        showAbstract: false,      // mặc định ẨN khung phép tính ở chế độ Khám phá
+        roundHistory: [],         // lưu lịch sử từng vòng chia ở chế độ Khám phá
+        isAnimating: false,
+
+        // Trạng thái riêng cho Thực hành
+        practiceChecked: false,
+        practiceFeedback: null,   // { type: 'green'|'error'|'orange', text: string }
+
+        // Trạng thái riêng cho Thử thách (bài toán ngược)
+        challengeDivisor: 5,
+        challengeQuotient: 4,
+        challengeVerified: false,
+        challengeFeedback: null   // { type: 'green'|'error', text: string }
+      };
+
+      /* ======================================================================
+         4. THAM CHIẾU PHẦN TỬ DOM
+         ====================================================================== */
+      const els = {
+        modeBtns: document.querySelectorAll('.mode-btn'),
+        soundToggleBtn: document.getElementById('soundToggleBtn'),
+        soundIconOn: document.getElementById('soundIconOn'),
+        soundIconOff: document.getElementById('soundIconOff'),
+
+        ctrlExplore: document.getElementById('ctrlExplore'),
+        ctrlPractice: document.getElementById('ctrlPractice'),
+        ctrlChallenge: document.getElementById('ctrlChallenge'),
+
+        objBtns: document.querySelectorAll('.obj-btn'),
+        dividendInput: document.getElementById('dividendInput'),
+        dividendMinus: document.getElementById('dividendMinus'),
+        dividendPlus: document.getElementById('dividendPlus'),
+        divisorInput: document.getElementById('divisorInput'),
+        divisorMinus: document.getElementById('divisorMinus'),
+        divisorPlus: document.getElementById('divisorPlus'),
+        dealRoundBtn: document.getElementById('dealRoundBtn'),
+        resetBtn: document.getElementById('resetBtn'),
+        toggleAbstractBtn: document.getElementById('toggleAbstractBtn'),
+
+        practiceProblemText: document.getElementById('practiceProblemText'),
+        newPracticeBtn: document.getElementById('newPracticeBtn'),
+        practiceDealBtn: document.getElementById('practiceDealBtn'),
+        practiceResetBtn: document.getElementById('practiceResetBtn'),
+        practiceAnswerCard: document.getElementById('practiceAnswerCard'),
+        pracQuotient: document.getElementById('pracQuotient'),
+        pracRemainder: document.getElementById('pracRemainder'),
+        checkPracticeBtn: document.getElementById('checkPracticeBtn'),
+
+        challengeProblemText: document.getElementById('challengeProblemText'),
+        newChallengeBtn: document.getElementById('newChallengeBtn'),
+        challengeAnswerCard: document.getElementById('challengeAnswerCard'),
+        chalMaxRem: document.getElementById('chalMaxRem'),
+        chalDividend: document.getElementById('chalDividend'),
+        checkChallengeBtn: document.getElementById('checkChallengeBtn'),
+        challengeExtraNote: document.getElementById('challengeExtraNote'),
+
+        platesPanelTitle: document.getElementById('platesPanelTitle'),
+        platesHintMini: document.getElementById('platesHintMini'),
+        platesGrid: document.getElementById('platesGrid'),
+        roundLogBar: document.getElementById('roundLogBar'),
+
+        poolPanel: document.getElementById('poolPanel'),
+        poolPanelTitle: document.getElementById('poolPanelTitle'),
+        remainderBadge: document.getElementById('remainderBadge'),
+        poolItemsBox: document.getElementById('poolItemsBox'),
+        statusBox: document.getElementById('statusBox'),
+        statusText: document.getElementById('statusText'),
+
+        abstractBar: document.getElementById('abstractBar'),
+        equationDisplay: document.getElementById('equationDisplay'),
+        rulePill: document.getElementById('rulePill')
+      };
+
+      /* ======================================================================
+         5. HÀM TIỆN ÍCH TOÁN HỌC & CO GIÃN KÍCH THƯỚC VẬT THỂ
+         ====================================================================== */
+      function clamp(val, min, max) {
+        return Math.max(min, Math.min(max, val));
+      }
+
+      function randInt(min, max) {
+        return Math.floor(Math.random() * (max - min + 1)) + min;
+      }
+
+      function arePlatesEqual() {
+        if (state.plates.length === 0) return true;
+        const first = state.plates[0];
+        return state.plates.every(c => c === first);
+      }
+
+      function totalOnPlates() {
+        return state.plates.reduce((sum, c) => sum + c, 0);
+      }
+
+      // Tính kích thước SVG tối ưu theo số lượng vật thể để không bao giờ tràn khung 16:9
+      function calcItemSize(count, areaType) {
+        if (areaType === 'pool') {
+          if (count <= 8) return 54;
+          if (count <= 15) return 46;
+          if (count <= 24) return 38;
+          if (count <= 35) return 32;
+          return 28;
+        }
+        // Trong từng đĩa, phụ thuộc số đĩa và số vật trong đĩa
+        const manyPlates = state.divisor >= 4;
+        if (count <= 4) return manyPlates ? 48 : 56;
+        if (count <= 8) return manyPlates ? 40 : 48;
+        if (count <= 12) return manyPlates ? 34 : 40;
+        if (count <= 20) return 28;
+        return 24;
+      }
+
+      function resetDistribution() {
+        state.plates = new Array(state.divisor).fill(0);
+        state.poolCount = state.dividend;
+        state.roundHistory = [];
+        state.practiceChecked = false;
+        state.practiceFeedback = null;
+      }
+
+      /* ======================================================================
+         6. SINH BÀI TOÁN NGẪU NHIÊN CHO CHẾ ĐỘ THỰC HÀNH & THỬ THÁCH
+         ====================================================================== */
+      function generatePracticeProblem() {
+        const objKeys = Object.keys(OBJECT_META);
+        state.objectType = objKeys[randInt(0, objKeys.length - 1)];
+        state.divisor = randInt(2, 6);
+        state.dividend = randInt(Math.max(6, state.divisor + 1), 45);
+        resetDistribution();
+        els.pracQuotient.value = '';
+        els.pracRemainder.value = '';
+        state.showAbstract = false;
+        renderAll();
+      }
+
+      function generateChallengeProblem() {
+        const objKeys = Object.keys(OBJECT_META);
+        state.objectType = objKeys[randInt(0, objKeys.length - 1)];
+        const d = randInt(2, 6);
+        const maxRem = d - 1;
+        const maxQ = Math.min(7, Math.floor((45 - maxRem) / d));
+        const q = randInt(2, Math.max(2, maxQ));
+
+        state.challengeDivisor = d;
+        state.challengeQuotient = q;
+        state.divisor = d;
+        state.dividend = q * d + maxRem;
+        state.plates = new Array(d).fill(0);
+        state.poolCount = 0; // Chưa hiển thị số bị chia cho đến khi bấm Kiểm chứng bằng mô hình
+        state.challengeVerified = false;
+        state.challengeFeedback = null;
+        els.chalMaxRem.value = '';
+        els.chalDividend.value = '';
+        state.showAbstract = false;
+        renderAll();
+      }
+
+      /* ======================================================================
+         7. CHUYỂN ĐỔI CHẾ ĐỘ PHÂN HÓA
+         ====================================================================== */
+      function switchMode(newMode) {
+        if (state.isAnimating) return;
+        state.mode = newMode;
+
+        els.modeBtns.forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.mode === newMode);
+        });
+
+        els.ctrlExplore.classList.toggle('hidden', newMode !== 'explore');
+        els.ctrlPractice.classList.toggle('hidden', newMode !== 'practice');
+        els.ctrlChallenge.classList.toggle('hidden', newMode !== 'challenge');
+
+        els.practiceAnswerCard.classList.toggle('hidden', newMode !== 'practice');
+        els.challengeAnswerCard.classList.toggle('hidden', newMode !== 'challenge');
+        els.roundLogBar.classList.toggle('hidden', newMode !== 'explore');
+        els.challengeExtraNote.classList.add('hidden');
+
+        if (newMode === 'explore') {
+          state.dividend = clamp(parseInt(els.dividendInput.value, 10) || 14, 6, 45);
+          state.divisor = clamp(parseInt(els.divisorInput.value, 10) || 4, 2, 6);
+          state.showAbstract = false;
+          resetDistribution();
+          renderAll();
+        } else if (newMode === 'practice') {
+          generatePracticeProblem();
+        } else if (newMode === 'challenge') {
+          generateChallengeProblem();
+        }
+      }
+
+      /* ======================================================================
+         8. KẾT XUẤT GIAO DIỆN (RENDERING)
+         ====================================================================== */
+      function renderAll() {
+        try {
+          renderControls();
+          renderPlates();
+          renderPool();
+          renderStatusAndFeedback();
+          renderRoundLog();
+          renderAbstractBar();
+        } catch (err) {
+          console.error('Lỗi hiển thị học cụ:', err);
+        }
+      }
+
+      function renderControls() {
+        // Cập nhật nút vật thể ở chế độ Khám phá
+        els.objBtns.forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.obj === state.objectType);
+        });
+
+        els.dividendInput.value = state.dividend;
+        els.divisorInput.value = state.divisor;
+
+        const canDealRound = state.poolCount >= state.divisor && !state.isAnimating;
+        els.dealRoundBtn.disabled = !canDealRound;
+        els.practiceDealBtn.disabled = !canDealRound;
+
+        // Nút hiện/ẩn khung phép tính
+        els.toggleAbstractBtn.textContent = state.showAbstract ? 'Ẩn khung phép tính' : 'Hiện khung phép tính';
+        els.toggleAbstractBtn.classList.toggle('is-on', state.showAbstract);
+
+        const meta = OBJECT_META[state.objectType];
+
+        // Tiêu đề khu vực đĩa & kho
+        if (state.mode === 'challenge') {
+          els.platesPanelTitle.textContent = `Mô hình ${state.challengeDivisor} chiếc đĩa`;
+          els.platesHintMini.textContent = state.challengeVerified
+            ? 'Mô hình kiểm chứng kết quả bài toán ngược'
+            : 'Suy luận số dư lớn nhất và số bị chia rồi bấm Kiểm chứng';
+          els.poolPanelTitle.textContent = 'Phần dư lớn nhất';
+          els.challengeProblemText.innerHTML =
+            `Có một số ${meta.name} chia đều vào <span class="problem-highlight">${state.challengeDivisor} đĩa</span>, ` +
+            `mỗi đĩa được <span class="problem-highlight">${state.challengeQuotient} ${meta.unit}</span> ` +
+            `và còn thừa số ${meta.unit} <span class="problem-highlight">nhiều nhất có thể</span>. ` +
+            `Hỏi lúc đầu có tất cả bao nhiêu ${meta.name}?`;
+        } else if (state.mode === 'practice') {
+          els.platesPanelTitle.textContent = `Các đĩa chia (${state.divisor} đĩa)`;
+          els.platesHintMini.textContent = 'Tự nhẩm nhập kết quả hoặc kéo thả trực tiếp để kiểm tra';
+          els.poolPanelTitle.textContent = 'Kho vật thể và Phần dư';
+          els.practiceProblemText.innerHTML =
+            `Chia đều <span class="problem-highlight">${state.dividend} ${meta.name}</span> vào ` +
+            `<span class="problem-highlight">${state.divisor} đĩa</span>. ` +
+            `Hỏi mỗi đĩa có mấy ${meta.unit} và còn thừa mấy ${meta.unit}?`;
+        } else {
+          els.platesPanelTitle.textContent = `Các đĩa chia đều (${state.divisor} đĩa)`;
+          els.platesHintMini.textContent = 'Kéo thả vật vào đĩa • Nhấp vật trên đĩa để trả lại kho';
+          els.poolPanelTitle.textContent = 'Kho vật thể và Phần dư';
+        }
+      }
+
+      function renderPlates() {
+        const grid = els.platesGrid;
+        grid.className = `plates-grid cols-${state.divisor}`;
+        grid.innerHTML = '';
+
+        const meta = OBJECT_META[state.objectType];
+        const equal = arePlatesEqual();
+        const isComplete = (state.mode === 'challenge')
+          ? state.challengeVerified
+          : (equal && state.poolCount < state.divisor && totalOnPlates() > 0);
+        const isUnequal = (state.mode !== 'challenge') && !equal;
+
+        for (let i = 0; i < state.divisor; i++) {
+          const count = state.plates[i];
+          const card = document.createElement('div');
+          card.className = 'plate-card';
+          card.dataset.plateIndex = String(i);
+
+          if (isComplete) card.classList.add('complete-highlight');
+          else if (isUnequal) card.classList.add('unequal-highlight');
+
+          const top = document.createElement('div');
+          top.className = 'plate-top';
+
+          const nameSpan = document.createElement('span');
+          nameSpan.className = 'plate-name';
+          nameSpan.textContent = `Đĩa ${i + 1}`;
+
+          const badge = document.createElement('span');
+          badge.className = 'plate-badge';
+          badge.textContent = (state.mode === 'challenge' && !state.challengeVerified) ? '?' : String(count);
+
+          top.appendChild(nameSpan);
+          top.appendChild(badge);
+
+          const itemsBox = document.createElement('div');
+          itemsBox.className = 'plate-items';
+
+          if (state.mode === 'challenge' && !state.challengeVerified) {
+            const hint = document.createElement('div');
+            hint.className = 'plate-empty-hint';
+            hint.textContent = `Mỗi đĩa có ${state.challengeQuotient} ${meta.unit}`;
+            itemsBox.appendChild(hint);
+          } else if (count === 0) {
+            const hint = document.createElement('div');
+            hint.className = 'plate-empty-hint';
+            hint.textContent = 'Thả vật vào đây';
+            itemsBox.appendChild(hint);
+          } else {
+            const size = calcItemSize(count, 'plate');
+            for (let k = 0; k < count; k++) {
+              const token = createItemToken(size, 'plate', i, state.mode !== 'challenge');
+              itemsBox.appendChild(token);
+            }
+          }
+
+          card.appendChild(top);
+          card.appendChild(itemsBox);
+          grid.appendChild(card);
+        }
+      }
+
+      function renderPool() {
+        const box = els.poolItemsBox;
+        box.innerHTML = '';
+        const meta = OBJECT_META[state.objectType];
+
+        if (state.mode === 'challenge' && !state.challengeVerified) {
+          els.remainderBadge.textContent = 'Còn thừa: ?';
+          const waiting = document.createElement('div');
+          waiting.className = 'plate-empty-hint';
+          waiting.style.fontSize = '20px';
+          waiting.style.color = '#6D28D9';
+          waiting.textContent = `Hãy suy luận số dư lớn nhất khi chia cho ${state.challengeDivisor}, rồi bấm "Kiểm chứng bằng mô hình"!`;
+          box.appendChild(waiting);
+          return;
+        }
+
+        els.remainderBadge.textContent = `Còn thừa: ${state.poolCount}`;
+
+        if (state.poolCount === 0) {
+          const done = document.createElement('div');
+          done.className = 'pool-empty-state';
+          done.textContent = 'Không còn vật nào thừa (Số dư = 0)';
+          box.appendChild(done);
+          return;
+        }
+
+        const size = calcItemSize(state.poolCount, 'pool');
+        for (let i = 0; i < state.poolCount; i++) {
+          const token = createItemToken(size, 'pool', -1, state.mode !== 'challenge');
+          box.appendChild(token);
+        }
+
+        // Ở chế độ Thử thách sau khi kiểm chứng, hiển thị thêm 1 ô nét đứt minh họa "+1 nữa thì đủ chia thêm 1 vòng"
+        if (state.mode === 'challenge' && state.challengeVerified) {
+          const ghost = document.createElement('div');
+          ghost.className = 'ghost-plus-one';
+          ghost.innerHTML = `<div style="width:${Math.min(size, 40)}px;height:${Math.min(size, 40)}px;opacity:0.45;">${meta.svg}</div><span>Nếu +1?</span>`;
+          box.appendChild(ghost);
+        }
+      }
+
+      function createItemToken(size, source, plateIndex, interactive) {
+        const div = document.createElement('div');
+        div.className = 'item-token';
+        div.style.width = `${size}px`;
+        div.style.height = `${size}px`;
+        div.innerHTML = OBJECT_META[state.objectType].svg;
+
+        if (interactive) {
+          div.dataset.source = source;
+          div.dataset.plateIndex = String(plateIndex);
+          div.title = source === 'plate'
+            ? 'Nhấp để trả lại kho hoặc kéo sang đĩa khác'
+            : 'Kéo thả vào đĩa để chia';
+          div.addEventListener('pointerdown', handlePointerDown);
+        } else {
+          div.style.cursor = 'default';
+        }
+        return div;
+      }
+
+      function renderStatusAndFeedback() {
+        const panel = els.poolPanel;
+        const box = els.statusBox;
+        const txt = els.statusText;
+        const meta = OBJECT_META[state.objectType];
+
+        panel.classList.remove('orange-alert-glow', 'complete-pool');
+        box.className = 'status-box';
+        els.challengeExtraNote.classList.add('hidden');
+
+        // 1. CHẾ ĐỘ THỬ THÁCH
+        if (state.mode === 'challenge') {
+          if (!state.challengeVerified) {
+            box.classList.add('is-info');
+            txt.textContent = 'Gợi ý: Nhớ lại quy luật giữa Số dư và Số chia để tìm số dư lớn nhất nhé!';
+          } else {
+            const maxRem = state.challengeDivisor - 1;
+            const trueDiv = state.challengeQuotient * state.challengeDivisor + maxRem;
+            panel.classList.add('complete-pool');
+            box.classList.add(state.challengeFeedback.type === 'green' ? 'is-green' : 'is-error');
+            txt.textContent = state.challengeFeedback.text;
+
+            els.challengeExtraNote.classList.remove('hidden');
+            els.challengeExtraNote.textContent =
+              `Giải thích trực quan: Chia cho ${state.challengeDivisor} nên số dư lớn nhất là ${state.challengeDivisor} − 1 = ${maxRem} ${meta.unit} ` +
+              `(nếu thêm 1 ${meta.unit} nữa thành ${state.challengeDivisor} ${meta.unit} thì lại đủ chia đều thêm 1 vòng nữa). ` +
+              `Số bị chia = ${state.challengeQuotient} × ${state.challengeDivisor} + ${maxRem} = ${trueDiv}.`;
+          }
+          return;
+        }
+
+        // 2. CHẾ ĐỘ THỰC HÀNH (nếu vừa bấm Kiểm tra & Chia kiểm chứng)
+        if (state.mode === 'practice' && state.practiceChecked && state.practiceFeedback) {
+          const equal = arePlatesEqual();
+          if (equal && state.poolCount < state.divisor) {
+            panel.classList.add('complete-pool');
+          }
+          box.classList.add(state.practiceFeedback.type === 'green' ? 'is-green' : 'is-error');
+          txt.textContent = state.practiceFeedback.text;
+          return;
+        }
+
+        // 3. CHẾ ĐỘ KHÁM PHÁ & THAO TÁC TRỰC TIẾP Ở THỰC HÀNH
+        const equal = arePlatesEqual();
+        const distributed = totalOnPlates();
+
+        if (!equal) {
+          // Các đĩa chưa đều nhau
+          box.classList.add('is-amber');
+          txt.textContent = 'Các đĩa chưa đều nhau. Hãy chia đều vào từng đĩa nhé!';
+          // Nếu kho vẫn còn >= số đĩa, giữ thêm viền nhắc nhẹ màu cam
+          if (state.poolCount >= state.divisor) {
+            panel.classList.add('orange-alert-glow');
+          }
+        } else if (state.poolCount >= state.divisor) {
+          // Đĩa đang đều nhau và phần thừa >= số đĩa -> TÍN HIỆU NHẮC NHẸ MÀU CAM NỔI BẬT
+          panel.classList.add('orange-alert-glow');
+          box.classList.add('is-orange');
+          txt.textContent = `Vẫn còn đủ chia đều thêm 1 vòng nữa! (Số còn thừa ${state.poolCount} ≥ Số đĩa ${state.divisor})`;
+        } else if (distributed > 0 && state.poolCount < state.divisor) {
+          // Đã chia xong hoàn chỉnh!
+          panel.classList.add('complete-pool');
+          box.classList.add('is-green');
+          if (state.poolCount === 0) {
+            txt.textContent = 'Phép chia hết! Số dư = 0';
+          } else {
+            txt.textContent = `Đã chia xong! Số dư (${state.poolCount}) bé hơn số chia (${state.divisor}) nên không chia đều thêm được nữa!`;
+          }
+        } else {
+          box.classList.add('is-info');
+          txt.textContent = 'Hãy chia đều các vật thể vào các đĩa.';
+        }
+      }
+
+      function renderRoundLog() {
+        if (state.mode !== 'explore') return;
+        const meta = OBJECT_META[state.objectType];
+        const equal = arePlatesEqual();
+        const each = state.plates[0];
+
+        if (totalOnPlates() === 0) {
+          els.roundLogBar.textContent = 'Gợi ý: Hãy bấm "Chia thêm 1 vòng đều" hoặc kéo thả từng vật vào đĩa để khám phá quy luật số dư.';
+          return;
+        }
+
+        if (!equal) {
+          els.roundLogBar.textContent = `Đang chia tự do: các đĩa hiện có [${state.plates.join(' – ')}] ${meta.unit}, kho còn ${state.poolCount} ${meta.unit}. Hãy cân bằng số lượng trên các đĩa!`;
+          return;
+        }
+
+        // Xây dựng chuỗi gợi ý từng vòng gọn gàng
+        const chips = [];
+        for (let r = 1; r <= each; r++) {
+          const remAtRound = state.dividend - r * state.divisor;
+          if (r === each) {
+            chips.push(`<span class="round-chip">Vòng ${r}: mỗi đĩa ${r} ${meta.unit}, còn thừa ${remAtRound} ${meta.unit}</span>`);
+          } else if (each <= 4 || r === 1 || r === each - 1) {
+            chips.push(`<span class="round-chip">Vòng ${r}: mỗi đĩa ${r} ${meta.unit}</span>`);
+          } else if (r === 2) {
+            chips.push(`<span class="round-chip">...</span>`);
+          }
+        }
+        els.roundLogBar.innerHTML = `Tiến trình chia: ${chips.join(' ')}`;
+      }
+
+      function renderAbstractBar() {
+        const shouldShow =
+          (state.mode === 'explore' && state.showAbstract) ||
+          (state.mode === 'practice' && state.practiceChecked) ||
+          (state.mode === 'challenge' && state.challengeVerified);
+
+        els.abstractBar.classList.toggle('hidden', !shouldShow);
+        if (!shouldShow) return;
+
+        // Trường hợp chế độ Thử thách sau khi kiểm chứng -> hiện công thức bài toán ngược
+        if (state.mode === 'challenge' && state.challengeVerified) {
+          const d = state.challengeDivisor;
+          const q = state.challengeQuotient;
+          const r = d - 1;
+          const total = q * d + r;
+
+          els.equationDisplay.innerHTML = `
+            <div class="eq-part c-dividend"><span class="eq-num">${total}</span><span class="eq-tag">Số bị chia</span></div>
+            <span>=</span>
+            <div class="eq-part c-quotient"><span class="eq-num">${q}</span><span class="eq-tag">Thương</span></div>
+            <span>×</span>
+            <div class="eq-part c-divisor"><span class="eq-num">${d}</span><span class="eq-tag">Số chia</span></div>
+            <span>+</span>
+            <div class="eq-part c-remainder"><span class="eq-num">${r}</span><span class="eq-tag">Số dư lớn nhất</span></div>
+          `;
+          els.rulePill.className = 'rule-pill';
+          els.rulePill.textContent = `Kiểm tra: ${total} : ${d} = ${q} (dư ${r}) • Số dư (${r}) < Số chia (${d})`;
+          return;
+        }
+
+        const equal = arePlatesEqual();
+        const isFinished = equal && state.poolCount < state.divisor && totalOnPlates() > 0;
+
+        if (!isFinished) {
+          // Chưa chia xong hoàn chỉnh -> giữ tính sư phạm, chưa lộ đáp án cuối
+          els.equationDisplay.innerHTML = `
+            <div class="eq-part c-dividend"><span class="eq-num">${state.dividend}</span><span class="eq-tag">Số bị chia</span></div>
+            <span>:</span>
+            <div class="eq-part c-divisor"><span class="eq-num">${state.divisor}</span><span class="eq-tag">Số chia</span></div>
+            <span>=</span>
+            <div class="eq-part c-quotient"><span class="eq-num">?</span><span class="eq-tag">Thương</span></div>
+          `;
+          els.rulePill.className = 'rule-pill';
+          els.rulePill.textContent = equal
+            ? `Đang chia: mỗi đĩa ${state.plates[0]}, còn thừa ${state.poolCount} (hãy chia tiếp!)`
+            : 'Hãy chia đều vào các đĩa để hoàn thành phép tính!';
+          return;
+        }
+
+        const q = state.plates[0];
+        const r = state.poolCount;
+
+        if (r === 0) {
+          els.equationDisplay.innerHTML = `
+            <div class="eq-part c-dividend"><span class="eq-num">${state.dividend}</span><span class="eq-tag">Số bị chia</span></div>
+            <span>:</span>
+            <div class="eq-part c-divisor"><span class="eq-num">${state.divisor}</span><span class="eq-tag">Số chia</span></div>
+            <span>=</span>
+            <div class="eq-part c-quotient"><span class="eq-num">${q}</span><span class="eq-tag">Thương</span></div>
+          `;
+          els.rulePill.className = 'rule-pill exact-pill';
+          els.rulePill.textContent = 'Phép chia hết (Số dư = 0)';
+        } else {
+          els.equationDisplay.innerHTML = `
+            <div class="eq-part c-dividend"><span class="eq-num">${state.dividend}</span><span class="eq-tag">Số bị chia</span></div>
+            <span>:</span>
+            <div class="eq-part c-divisor"><span class="eq-num">${state.divisor}</span><span class="eq-tag">Số chia</span></div>
+            <span>=</span>
+            <div class="eq-part c-quotient"><span class="eq-num">${q}</span><span class="eq-tag">Thương</span></div>
+            <span style="font-size:26px; color:#9A3412;">(dư</span>
+            <div class="eq-part c-remainder"><span class="eq-num">${r}</span><span class="eq-tag">Số dư</span></div>
+            <span style="font-size:26px; color:#9A3412;">)</span>
+          `;
+          els.rulePill.className = 'rule-pill';
+          els.rulePill.textContent = `Quy luật: Số dư (${r}) < Số chia (${state.divisor})`;
+        }
+      }
+
+      /* ======================================================================
+         9. HIỆU ỨNG CHIA THÊM 1 VÒNG ĐỀU (TRỰC QUAN BAY VÀO TỪNG ĐĨA)
+         ====================================================================== */
+      function dealOneRoundAnimated(callbackAfter) {
+        if (state.isAnimating || state.poolCount < state.divisor) return;
+        state.isAnimating = true;
+        els.dealRoundBtn.disabled = true;
+        els.practiceDealBtn.disabled = true;
+
+        const poolRect = els.poolItemsBox.getBoundingClientRect();
+        const plateCards = Array.from(els.platesGrid.querySelectorAll('.plate-card'));
+        const meta = OBJECT_META[state.objectType];
+        const flyers = [];
+
+        const startX = poolRect.left + poolRect.width / 2;
+        const startY = poolRect.top + poolRect.height / 2;
+
+        plateCards.forEach((card, idx) => {
+          const targetBox = card.querySelector('.plate-items');
+          const rect = targetBox.getBoundingClientRect();
+          const flyer = document.createElement('div');
+          flyer.className = 'flying-item';
+          flyer.style.width = '44px';
+          flyer.style.height = '44px';
+          flyer.style.left = `${startX - 22}px`;
+          flyer.style.top = `${startY - 22}px`;
+          flyer.innerHTML = meta.svg;
+          document.body.appendChild(flyer);
+          flyers.push({ flyer, tx: rect.left + rect.width / 2 - 22, ty: rect.top + rect.height / 2 - 22 });
+        });
+
+        // Kích hoạt reflow rồi bay tới từng đĩa
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            flyers.forEach(item => {
+              item.flyer.style.left = `${item.tx}px`;
+              item.flyer.style.top = `${item.ty}px`;
+              item.flyer.style.transform = 'scale(1.08)';
+            });
+          });
+        });
+
+        playPop();
+
+        setTimeout(() => {
+          flyers.forEach(item => item.flyer.remove());
+          for (let i = 0; i < state.divisor; i++) {
+            state.plates[i] += 1;
+          }
+          state.poolCount -= state.divisor;
+          state.isAnimating = false;
+
+          if (arePlatesEqual() && state.poolCount < state.divisor) {
+            playSuccess();
+          }
+
+          renderAll();
+          if (typeof callbackAfter === 'function') callbackAfter();
+        }, 370);
+      }
+
+      /* ======================================================================
+         10. KÉO THẢ MƯỢT MÀ BẰNG POINTER EVENTS (CHUỘT & CẢM ỨNG BẢNG TƯƠNG TÁC)
+         ====================================================================== */
+      let dragSession = null;
+
+      function handlePointerDown(e) {
+        if (state.isAnimating || state.mode === 'challenge') return;
+        if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
+
+        e.preventDefault();
+        const el = e.currentTarget;
+        const source = el.dataset.source;
+        const plateIndex = parseInt(el.dataset.plateIndex, 10);
+
+        dragSession = {
+          pointerId: e.pointerId,
+          sourceEl: el,
+          source,
+          plateIndex,
+          startX: e.clientX,
+          startY: e.clientY,
+          hasMoved: false,
+          ghostEl: null
+        };
+
+        window.addEventListener('pointermove', handlePointerMove, { passive: false });
+        window.addEventListener('pointerup', handlePointerUp);
+        window.addEventListener('pointercancel', handlePointerCancel);
+      }
+
+      function clearDropHighlights() {
+        els.platesGrid.querySelectorAll('.plate-card.drag-over').forEach(c => c.classList.remove('drag-over'));
+        els.poolPanel.classList.remove('drag-over');
+      }
+
+      function detectDropTarget(x, y) {
+        const plateCards = els.platesGrid.querySelectorAll('.plate-card');
+        for (const card of plateCards) {
+          const r = card.getBoundingClientRect();
+          if (x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) {
+            return { type: 'plate', index: parseInt(card.dataset.plateIndex, 10), el: card };
+          }
+        }
+        const pr = els.poolPanel.getBoundingClientRect();
+        if (x >= pr.left && x <= pr.right && y >= pr.top && y <= pr.bottom) {
+          return { type: 'pool', index: -1, el: els.poolPanel };
+        }
+        return null;
+      }
+
+      function handlePointerMove(e) {
+        if (!dragSession || e.pointerId !== dragSession.pointerId) return;
+        e.preventDefault();
+
+        const dx = e.clientX - dragSession.startX;
+        const dy = e.clientY - dragSession.startY;
+
+        if (!dragSession.hasMoved && Math.hypot(dx, dy) > 6) {
+          dragSession.hasMoved = true;
+          dragSession.sourceEl.classList.add('dragging-source');
+
+          const ghost = document.createElement('div');
+          ghost.className = 'drag-ghost';
+          ghost.style.width = '54px';
+          ghost.style.height = '54px';
+          ghost.innerHTML = OBJECT_META[state.objectType].svg;
+          document.body.appendChild(ghost);
+          dragSession.ghostEl = ghost;
+        }
+
+        if (dragSession.hasMoved && dragSession.ghostEl) {
+          dragSession.ghostEl.style.left = `${e.clientX}px`;
+          dragSession.ghostEl.style.top = `${e.clientY}px`;
+
+          clearDropHighlights();
+          const target = detectDropTarget(e.clientX, e.clientY);
+          if (target) {
+            target.el.classList.add('drag-over');
+          }
+        }
+      }
+
+      function cleanupDragListeners() {
+        window.removeEventListener('pointermove', handlePointerMove);
+        window.removeEventListener('pointerup', handlePointerUp);
+        window.removeEventListener('pointercancel', handlePointerCancel);
+        clearDropHighlights();
+        if (dragSession) {
+          if (dragSession.ghostEl) dragSession.ghostEl.remove();
+          if (dragSession.sourceEl) dragSession.sourceEl.classList.remove('dragging-source');
+        }
+        dragSession = null;
+      }
+
+      function handlePointerUp(e) {
+        if (!dragSession || e.pointerId !== dragSession.pointerId) return;
+
+        const session = dragSession;
+        const target = session.hasMoved ? detectDropTarget(e.clientX, e.clientY) : null;
+        cleanupDragListeners();
+
+        // Nếu chỉ nhấp nhẹ (không kéo) vào vật trên đĩa -> trả lại kho
+        if (!session.hasMoved) {
+          if (session.source === 'plate' && state.plates[session.plateIndex] > 0) {
+            state.plates[session.plateIndex] -= 1;
+            state.poolCount += 1;
+            state.practiceChecked = false;
+            playReturn();
+            renderAll();
+          }
+          return;
+        }
+
+        // Xử lý thả vật vào vùng đích
+        if (!target) return;
+
+        if (session.source === 'pool' && target.type === 'plate' && state.poolCount > 0) {
+          state.poolCount -= 1;
+          state.plates[target.index] += 1;
+          state.practiceChecked = false;
+          if (arePlatesEqual() && state.poolCount < state.divisor) playSuccess();
+          else playPop();
+          renderAll();
+        } else if (session.source === 'plate' && target.type === 'plate' && session.plateIndex !== target.index) {
+          if (state.plates[session.plateIndex] > 0) {
+            state.plates[session.plateIndex] -= 1;
+            state.plates[target.index] += 1;
+            state.practiceChecked = false;
+            if (arePlatesEqual() && state.poolCount < state.divisor) playSuccess();
+            else playPop();
+            renderAll();
+          }
+        } else if (session.source === 'plate' && target.type === 'pool') {
+          if (state.plates[session.plateIndex] > 0) {
+            state.plates[session.plateIndex] -= 1;
+            state.poolCount += 1;
+            state.practiceChecked = false;
+            playReturn();
+            renderAll();
+          }
+        }
+      }
+
+      function handlePointerCancel() {
+        cleanupDragListeners();
+      }
+
+      /* ======================================================================
+         11. KIỂM TRA ĐÁP ÁN CHẾ ĐỘ THỰC HÀNH & THỬ THÁCH
+         ====================================================================== */
+      function checkPracticeAnswer() {
+        const rawQ = els.pracQuotient.value.trim();
+        const rawR = els.pracRemainder.value.trim();
+
+        if (rawQ === '' || rawR === '') {
+          playGentleHint();
+          state.practiceChecked = true;
+          state.practiceFeedback = {
+            type: 'error',
+            text: 'Con hãy nhập đầy đủ cả Thương và Số dư rồi bấm Kiểm tra nhé!'
+          };
+          renderStatusAndFeedback();
+          return;
+        }
+
+        const userQ = parseInt(rawQ, 10);
+        const userR = parseInt(rawR, 10);
+        const trueQ = Math.floor(state.dividend / state.divisor);
+        const trueR = state.dividend % state.divisor;
+        const meta = OBJECT_META[state.objectType];
+
+        // Tự động chia toàn bộ lên mô hình để học sinh nhìn trực quan kết quả
+        state.plates = new Array(state.divisor).fill(trueQ);
+        state.poolCount = trueR;
+        state.practiceChecked = true;
+
+        if (userQ === trueQ && userR === trueR) {
+          playSuccess();
+          state.practiceFeedback = {
+            type: 'green',
+            text: trueR === 0
+              ? `Chính xác! ${state.dividend} : ${state.divisor} = ${trueQ} (Phép chia hết, mỗi đĩa có đúng ${trueQ} ${meta.unit}).`
+              : `Chính xác! Mỗi đĩa có ${trueQ} ${meta.unit} và còn thừa ${trueR} ${meta.unit} (Số dư ${trueR} < Số chia ${state.divisor}).`
+          };
+        } else {
+          playGentleHint();
+          let extraTip = '';
+          if (userR >= state.divisor) {
+            extraTip = ` Chú ý: Số dư con nhập (${userR}) đang lớn hơn hoặc bằng số chia (${state.divisor})!`;
+          }
+          state.practiceFeedback = {
+            type: 'error',
+            text: `Chưa chính xác! Hãy quan sát mô hình vừa chia: mỗi đĩa có ${trueQ} ${meta.unit} và còn thừa ${trueR} ${meta.unit}.${extraTip}`
+          };
+        }
+        renderAll();
+      }
+
+      function checkChallengeAnswer() {
+        const rawRem = els.chalMaxRem.value.trim();
+        const rawDiv = els.chalDividend.value.trim();
+
+        if (rawRem === '' || rawDiv === '') {
+          playGentleHint();
+          els.statusBox.className = 'status-box is-error';
+          els.statusText.textContent = 'Con hãy nhập cả "Số dư lớn nhất" và "Số bị chia" rồi bấm Kiểm chứng nhé!';
+          return;
+        }
+
+        const userRem = parseInt(rawRem, 10);
+        const userDiv = parseInt(rawDiv, 10);
+        const d = state.challengeDivisor;
+        const q = state.challengeQuotient;
+        const trueMaxRem = d - 1;
+        const trueDiv = q * d + trueMaxRem;
+
+        // Hiển thị mô hình kiểm chứng ngay lập tức
+        state.plates = new Array(d).fill(q);
+        state.poolCount = trueMaxRem;
+        state.challengeVerified = true;
+
+        if (userRem === trueMaxRem && userDiv === trueDiv) {
+          playSuccess();
+          state.challengeFeedback = {
+            type: 'green',
+            text: `Xuất sắc! Số dư lớn nhất là ${trueMaxRem} và số bị chia đúng là ${trueDiv}!`
+          };
+        } else if (userRem !== trueMaxRem && userDiv === trueDiv) {
+          playGentleHint();
+          state.challengeFeedback = {
+            type: 'error',
+            text: `Con tìm đúng số bị chia (${trueDiv}) nhưng hãy xem lại số dư lớn nhất: chia cho ${d} thì số dư lớn nhất là ${trueMaxRem} nhé!`
+          };
+        } else if (userRem === trueMaxRem && userDiv !== trueDiv) {
+          playGentleHint();
+          state.challengeFeedback = {
+            type: 'error',
+            text: `Đúng số dư lớn nhất (${trueMaxRem}) rồi! Nhưng tổng số bị chia phải là ${q} × ${d} + ${trueMaxRem} = ${trueDiv}. Hãy nhìn mô hình kiểm chứng nhé!`
+          };
+        } else {
+          playGentleHint();
+          state.challengeFeedback = {
+            type: 'error',
+            text: `Chưa đúng rồi! Quan sát mô hình: số dư lớn nhất là ${trueMaxRem}, còn tổng số bị chia là ${q} × ${d} + ${trueMaxRem} = ${trueDiv}.`
+          };
+        }
+        renderAll();
+      }
+
+      /* ======================================================================
+         12. GẮN SỰ KIỆN TƯƠNG TÁC & KHỞI TẠO
+         ====================================================================== */
+      function initObjectIcons() {
+        document.querySelectorAll('.obj-icon-slot').forEach(slot => {
+          const key = slot.dataset.svg;
+          if (OBJECT_META[key]) slot.innerHTML = OBJECT_META[key].svg;
+        });
+      }
+
+      function bindEvents() {
+        // Chuyển 3 chế độ
+        els.modeBtns.forEach(btn => {
+          btn.addEventListener('click', () => switchMode(btn.dataset.mode));
+        });
+
+        // Bật/Tắt âm thanh
+        els.soundToggleBtn.addEventListener('click', () => {
+          soundEnabled = !soundEnabled;
+          els.soundIconOn.classList.toggle('hidden', !soundEnabled);
+          els.soundIconOff.classList.toggle('hidden', soundEnabled);
+          if (soundEnabled) playPop();
+        });
+
+        // Chọn vật thể
+        els.objBtns.forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.objectType = btn.dataset.obj;
+            playPop();
+            renderAll();
+          });
+        });
+
+        // Tăng/giảm Số bị chia (6..45)
+        function setDividend(val) {
+          const next = clamp(val, 6, 45);
+          if (next === state.dividend) return;
+          state.dividend = next;
+          resetDistribution();
+          playPop();
+          renderAll();
+        }
+        els.dividendMinus.addEventListener('click', () => setDividend(state.dividend - 1));
+        els.dividendPlus.addEventListener('click', () => setDividend(state.dividend + 1));
+        els.dividendInput.addEventListener('change', () => {
+          const parsed = parseInt(els.dividendInput.value, 10);
+          setDividend(isNaN(parsed) ? 14 : parsed);
+        });
+
+        // Tăng/giảm Số đĩa / Số chia (2..6)
+        function setDivisor(val) {
+          const next = clamp(val, 2, 6);
+          if (next === state.divisor) return;
+          state.divisor = next;
+          resetDistribution();
+          playPop();
+          renderAll();
+        }
+        els.divisorMinus.addEventListener('click', () => setDivisor(state.divisor - 1));
+        els.divisorPlus.addEventListener('click', () => setDivisor(state.divisor + 1));
+        els.divisorInput.addEventListener('change', () => {
+          const parsed = parseInt(els.divisorInput.value, 10);
+          setDivisor(isNaN(parsed) ? 4 : parsed);
+        });
+
+        // Nút hành động Khám phá
+        els.dealRoundBtn.addEventListener('click', () => dealOneRoundAnimated());
+        els.resetBtn.addEventListener('click', () => {
+          if (state.isAnimating) return;
+          resetDistribution();
+          playReturn();
+          renderAll();
+        });
+        els.toggleAbstractBtn.addEventListener('click', () => {
+          state.showAbstract = !state.showAbstract;
+          playPop();
+          renderAll();
+        });
+
+        // Nút hành động Thực hành
+        els.newPracticeBtn.addEventListener('click', () => {
+          playPop();
+          generatePracticeProblem();
+        });
+        els.practiceDealBtn.addEventListener('click', () => {
+          state.practiceChecked = false;
+          dealOneRoundAnimated();
+        });
+        els.practiceResetBtn.addEventListener('click', () => {
+          if (state.isAnimating) return;
+          resetDistribution();
+          playReturn();
+          renderAll();
+        });
+        els.checkPracticeBtn.addEventListener('click', checkPracticeAnswer);
+
+        // Nút hành động Thử thách
+        els.newChallengeBtn.addEventListener('click', () => {
+          playPop();
+          generateChallengeProblem();
+        });
+        els.checkChallengeBtn.addEventListener('click', checkChallengeAnswer);
+
+        // Các nút +/- cho ô nhập kết quả Thực hành & Thử thách
+        document.querySelectorAll('.step-btn[data-target]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const input = document.getElementById(btn.dataset.target);
+            if (!input) return;
+            const delta = parseInt(btn.dataset.delta, 10);
+            const min = parseInt(input.min, 10);
+            const max = parseInt(input.max, 10);
+            const cur = input.value === '' ? (delta > 0 ? 0 : min) : parseInt(input.value, 10);
+            input.value = clamp(cur + delta, min, max);
+            playPop();
+          });
+        });
+
+        // Hỗ trợ nhấn Enter trong ô nhập liệu
+        [els.pracQuotient, els.pracRemainder].forEach(inp => {
+          inp.addEventListener('keydown', e => { if (e.key === 'Enter') checkPracticeAnswer(); });
+        });
+        [els.chalMaxRem, els.chalDividend].forEach(inp => {
+          inp.addEventListener('keydown', e => { if (e.key === 'Enter') checkChallengeAnswer(); });
+        });
+      }
+
+      // Khởi chạy học cụ
+      initObjectIcons();
+      bindEvents();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>

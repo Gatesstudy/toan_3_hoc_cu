@@ -1,0 +1,1842 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mô hình bánh chia phần phân số đơn vị </title>
+  <style>
+    /* ==========================================================================
+       1. BIẾN THIẾT KẾ CHUẨN SƯ PHẠM TIỂU HỌC (100% NGOẠI TUYẾN - 16:9)
+       ========================================================================== */
+    :root {
+      --bg-cream: #fbf9f4;
+      --bg-cream-deep: #f2ede0;
+      --surface: #ffffff;
+      --border-soft: #e2dac9;
+      --text-main: #1e293b;
+      --text-muted: #475569;
+
+      /* Màu cắt chia phần chủ đạo: Tím đậm rõ nét, không dùng viền đen gắt */
+      --cut-purple: #6d28d9;
+      --purple-light: #f5f3ff;
+      --purple-border: #c4b5fd;
+
+      --blue: #2563eb;
+      --blue-dark: #1d4ed8;
+      --blue-soft: #eff6ff;
+      --blue-border: #93c5fd;
+
+      --teal: #0d9488;
+      --teal-dark: #0f766e;
+      --teal-soft: #f0fdfa;
+      --teal-border: #5eead4;
+
+      --orange: #ea580c;
+      --orange-dark: #c2410c;
+      --orange-soft: #fff7ed;
+      --orange-border: #fdba74;
+
+      --green: #16a34a;
+      --green-soft: #f0fdf4;
+      --green-border: #86efac;
+      --green-text: #166534;
+
+      --red: #dc2626;
+      --red-soft: #fef2f2;
+      --red-border: #fca5a5;
+
+      --font-main: "Segoe UI", Arial, sans-serif;
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 20px;
+      --shadow-sm: 0 2px 8px rgba(30, 41, 59, 0.06);
+      --shadow-md: 0 6px 18px rgba(30, 41, 59, 0.10);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      font-family: var(--font-main);
+      font-size: 20px;
+      line-height: 1.35;
+      color: var(--text-main);
+      background: var(--bg-cream);
+      overflow: hidden;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* ==========================================================================
+       2. KHUNG BỐ CỤC TỔNG THỂ 100VH x 100VW (VỪA KHÍT MÀN HÌNH 16:9)
+       ========================================================================== */
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      width: 100vw;
+      height: 100vh;
+      max-width: 1920px;
+      margin: 0 auto;
+      padding: 8px 14px 10px;
+      gap: 8px;
+    }
+
+    /* --- THANH TIÊU ĐỀ TRÊN CÙNG --- */
+    .app-header {
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--surface);
+      border: 2px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      padding: 6px 14px;
+      box-shadow: var(--shadow-sm);
+      flex-shrink: 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      background: var(--purple-light);
+      border: 2px solid var(--purple-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-text h1 {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--text-main);
+      line-height: 1.15;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-text p {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .mode-switcher {
+      display: flex;
+      gap: 6px;
+      background: var(--bg-cream-deep);
+      padding: 4px;
+      border-radius: 13px;
+      border: 2px solid var(--border-soft);
+      flex-shrink: 0;
+    }
+
+    .mode-btn {
+      font-family: var(--font-main);
+      font-size: 20px;
+      font-weight: 800;
+      padding: 7px 18px;
+      border: none;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.16s ease;
+      white-space: nowrap;
+    }
+
+    .mode-btn:hover {
+      background: rgba(255, 255, 255, 0.72);
+      color: var(--text-main);
+    }
+
+    .mode-btn.active[data-mode="explore"] {
+      background: var(--cut-purple);
+      color: #ffffff;
+      box-shadow: 0 3px 8px rgba(109, 40, 217, 0.28);
+    }
+
+    .mode-btn.active[data-mode="practice"] {
+      background: var(--teal);
+      color: #ffffff;
+      box-shadow: 0 3px 8px rgba(13, 148, 136, 0.28);
+    }
+
+    .mode-btn.active[data-mode="challenge"] {
+      background: var(--orange);
+      color: #ffffff;
+      box-shadow: 0 3px 8px rgba(234, 88, 12, 0.28);
+    }
+
+    /* ==========================================================================
+       3. KÝ HIỆU PHÂN SỐ XẾP DỌC CHUẨN TOÁN HỌC
+       ========================================================================== */
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      vertical-align: middle;
+      line-height: 1;
+      font-weight: 900;
+      margin: 0 4px;
+    }
+
+    .frac-num {
+      padding: 0 6px 2px;
+    }
+
+    .frac-bar {
+      width: 100%;
+      min-width: 24px;
+      height: 3.5px;
+      background: currentColor;
+      border-radius: 4px;
+    }
+
+    .frac-den {
+      padding: 2px 6px 0;
+    }
+
+    .frac-sm { font-size: 20px; }
+    .frac-sm .frac-bar { height: 2.5px; min-width: 18px; }
+
+    .frac-md { font-size: 28px; }
+    .frac-md .frac-bar { height: 3.5px; min-width: 26px; }
+
+    .frac-lg { font-size: 46px; }
+    .frac-lg .frac-bar { height: 5px; min-width: 44px; margin: 3px 0; }
+
+    .frac-xl { font-size: 56px; }
+    .frac-xl .frac-bar { height: 6px; min-width: 54px; margin: 4px 0; }
+
+    /* ==========================================================================
+       4. THÀNH PHẦN DÙNG CHUNG (CARD, BUTTON, FEEDBACK)
+       ========================================================================== */
+    .mode-view {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 2px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      padding: 12px 14px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .btn {
+      font-family: var(--font-main);
+      font-size: 19px;
+      font-weight: 800;
+      padding: 8px 16px;
+      border-radius: 12px;
+      border: 2px solid transparent;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: transform 0.12s ease, background 0.15s ease, box-shadow 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn:active { transform: scale(0.96); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+
+    .btn-purple { background: var(--cut-purple); color: #ffffff; box-shadow: 0 3px 8px rgba(109, 40, 217, 0.25); }
+    .btn-purple:hover:not(:disabled) { background: #5b21b6; }
+
+    .btn-teal { background: var(--teal); color: #ffffff; box-shadow: 0 3px 8px rgba(13, 148, 136, 0.25); }
+    .btn-teal:hover:not(:disabled) { background: var(--teal-dark); }
+
+    .btn-orange { background: var(--orange); color: #ffffff; box-shadow: 0 3px 8px rgba(234, 88, 12, 0.25); }
+    .btn-orange:hover:not(:disabled) { background: var(--orange-dark); }
+
+    .btn-blue { background: var(--blue); color: #ffffff; box-shadow: 0 3px 8px rgba(37, 99, 235, 0.25); }
+    .btn-blue:hover:not(:disabled) { background: var(--blue-dark); }
+
+    .btn-soft {
+      background: var(--bg-cream);
+      color: var(--text-main);
+      border-color: var(--border-soft);
+    }
+    .btn-soft:hover:not(:disabled) { background: var(--bg-cream-deep); }
+    .btn-soft.active {
+      background: var(--purple-light);
+      color: var(--cut-purple);
+      border-color: var(--cut-purple);
+    }
+
+    /* Nút Chia không đều nổi bật màu cam */
+    .btn-unequal {
+      background: var(--orange-soft);
+      color: var(--orange-dark);
+      border: 2.5px solid var(--orange);
+    }
+    .btn-unequal.is-on {
+      background: var(--orange);
+      color: #ffffff;
+      box-shadow: 0 0 0 4px rgba(234, 88, 12, 0.22);
+    }
+
+    .feedback-bar {
+      min-height: 60px;
+      padding: 8px 16px;
+      border-radius: 14px;
+      border: 2px solid var(--border-soft);
+      background: var(--bg-cream);
+      color: var(--text-main);
+      font-size: 20px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .feedback-bar.ok {
+      background: var(--green-soft);
+      border-color: var(--green);
+      color: var(--green-text);
+    }
+
+    .feedback-bar.warn {
+      background: var(--orange-soft);
+      border-color: var(--orange);
+      color: #9a3412;
+    }
+
+    .feedback-bar.err {
+      background: var(--red-soft);
+      border-color: var(--red);
+      color: #991b1b;
+    }
+
+    /* ==========================================================================
+       5. CHẾ ĐỘ 1: KHÁM PHÁ (62% TRÁI | 38% PHẢI)
+       ========================================================================== */
+    .explore-grid {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 62fr 38fr;
+      gap: 10px;
+    }
+
+    .stage-panel {
+      gap: 8px;
+    }
+
+    .stage-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .model-tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .model-tab {
+      font-family: var(--font-main);
+      font-size: 18px;
+      font-weight: 800;
+      padding: 6px 14px;
+      border-radius: 11px;
+      border: 2px solid var(--border-soft);
+      background: var(--bg-cream);
+      color: var(--text-main);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .model-tab.active {
+      background: var(--purple-light);
+      border-color: var(--cut-purple);
+      color: var(--cut-purple);
+    }
+
+    .svg-stage-box {
+      flex: 1;
+      min-height: 0;
+      background: #fcfbf8;
+      border: 2px solid #e6e0d2;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .svg-stage-box svg {
+      width: 100%;
+      height: 100%;
+      max-width: 100%;
+      max-height: 100%;
+      display: block;
+    }
+
+    /* Tương tác phần chia SVG */
+    .part-slice {
+      cursor: pointer;
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), filter 0.18s ease;
+    }
+    .part-slice:hover {
+      filter: brightness(1.04);
+    }
+
+    .stage-hint {
+      text-align: center;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    /* --- CỘT PHẢI KHÁM PHÁ --- */
+    .control-col {
+      gap: 8px;
+      justify-content: space-between;
+    }
+
+    .ctrl-section {
+      background: var(--bg-cream);
+      border: 2px solid var(--border-soft);
+      border-radius: 14px;
+      padding: 9px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+
+    .ctrl-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 19px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .den-buttons {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 5px;
+    }
+
+    .den-btn {
+      height: 38px;
+      font-family: var(--font-main);
+      font-size: 20px;
+      font-weight: 900;
+      border-radius: 9px;
+      border: 2px solid var(--purple-border);
+      background: var(--surface);
+      color: var(--cut-purple);
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .den-btn.active {
+      background: var(--cut-purple);
+      color: #ffffff;
+      border-color: var(--cut-purple);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      height: 9px;
+      border-radius: 999px;
+      accent-color: var(--cut-purple);
+      cursor: pointer;
+    }
+
+    .total-chips {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .total-chip {
+      font-family: var(--font-main);
+      font-size: 17px;
+      font-weight: 800;
+      padding: 4px 11px;
+      border-radius: 9px;
+      border: 2px solid var(--teal-border);
+      background: var(--surface);
+      color: var(--teal-dark);
+      cursor: pointer;
+    }
+
+    .total-chip.active {
+      background: var(--teal);
+      color: #ffffff;
+      border-color: var(--teal);
+    }
+
+    /* Hộp cảnh báo Chia không đều */
+    .unequal-warning {
+      background: var(--orange-soft);
+      border: 2.5px solid var(--orange);
+      border-radius: 14px;
+      padding: 10px 12px;
+      color: #9a3412;
+      font-size: 18px;
+      font-weight: 700;
+      line-height: 1.38;
+    }
+
+    /* Bảng kiểm 2 điều kiện vàng */
+    .checklist-card {
+      background: var(--surface);
+      border: 2px solid var(--purple-border);
+      border-radius: 14px;
+      padding: 9px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .check-item {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text-muted);
+    }
+
+    .check-item.is-pass { color: var(--green-text); }
+    .check-item.is-fail { color: var(--orange-dark); }
+
+    .check-dot {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      font-weight: 900;
+      flex-shrink: 0;
+      background: #e2e8f0;
+      color: #64748b;
+    }
+
+    .check-item.is-pass .check-dot { background: var(--green); color: #ffffff; }
+    .check-item.is-fail .check-dot { background: var(--orange); color: #ffffff; }
+
+    /* Hộp kiến thức & Ký hiệu phân số (Bước A) */
+    .knowledge-card {
+      flex: 1;
+      min-height: 0;
+      background: var(--purple-light);
+      border: 2.5px solid var(--cut-purple);
+      border-radius: 16px;
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+    }
+
+    .toggle-label {
+      font-size: 17px;
+      font-weight: 800;
+      color: #4c1d95;
+    }
+
+    .switch-pill {
+      width: 50px;
+      height: 26px;
+      border-radius: 999px;
+      background: #94a3b8;
+      position: relative;
+      transition: background 0.2s ease;
+      flex-shrink: 0;
+    }
+
+    .switch-pill::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #ffffff;
+      transition: transform 0.2s ease;
+    }
+
+    .toggle-row.is-on .switch-pill { background: var(--cut-purple); }
+    .toggle-row.is-on .switch-pill::after { transform: translateX(24px); }
+
+    .fraction-showcase {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      gap: 12px;
+      background: var(--surface);
+      border-radius: 12px;
+      padding: 6px 12px;
+      border: 2px solid var(--purple-border);
+    }
+
+    .reading-text {
+      font-size: 26px;
+      font-weight: 900;
+      color: var(--cut-purple);
+      line-height: 1.25;
+    }
+
+    .reading-sub {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* ==========================================================================
+       6. CHẾ ĐỘ 2 (THỰC HÀNH) & CHẾ ĐỘ 3 (THỬ THÁCH)
+       ========================================================================== */
+    .sub-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: var(--surface);
+      border: 2px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      padding: 8px 14px;
+      flex-shrink: 0;
+    }
+
+    .score-pill {
+      font-size: 20px;
+      font-weight: 900;
+      color: var(--green-text);
+      background: var(--green-soft);
+      border: 2px solid var(--green-border);
+      padding: 4px 14px;
+      border-radius: 999px;
+    }
+
+    .prompt-title {
+      font-size: 23px;
+      font-weight: 800;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .practice-stage {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 60fr 40fr;
+      gap: 10px;
+    }
+
+    .choice-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      flex: 1;
+      align-content: center;
+    }
+
+    .choice-card {
+      background: var(--bg-cream);
+      border: 3px solid var(--purple-border);
+      border-radius: 18px;
+      padding: 16px 10px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      color: var(--cut-purple);
+      transition: all 0.16s ease;
+    }
+
+    .choice-card:hover:not(:disabled) {
+      background: var(--purple-light);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .choice-card.correct {
+      background: var(--green-soft);
+      border-color: var(--green);
+      color: var(--green-text);
+    }
+
+    .choice-card.wrong {
+      background: var(--red-soft);
+      border-color: var(--red);
+      color: var(--red);
+    }
+
+    .choice-card-name {
+      font-size: 17px;
+      font-weight: 800;
+    }
+
+    /* Thử thách Dạng A: 4 hình đặt ngang nhau */
+    .trap-grid {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      align-items: stretch;
+    }
+
+    .trap-card {
+      background: var(--surface);
+      border: 3px solid var(--border-soft);
+      border-radius: 18px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      min-height: 0;
+    }
+
+    .trap-card:hover {
+      border-color: var(--cut-purple);
+      background: var(--purple-light);
+      transform: translateY(-2px);
+    }
+
+    .trap-card.selected {
+      border-color: var(--blue);
+      background: var(--blue-soft);
+      box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.18);
+    }
+
+    .trap-card.correct {
+      border-color: var(--green);
+      background: var(--green-soft);
+    }
+
+    .trap-card.wrong {
+      border-color: var(--red);
+      background: var(--red-soft);
+    }
+
+    .trap-label {
+      font-size: 22px;
+      font-weight: 900;
+      color: var(--cut-purple);
+      margin-bottom: 4px;
+    }
+
+    .trap-svg-wrap {
+      flex: 1;
+      width: 100%;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .trap-svg-wrap svg {
+      width: 100%;
+      height: 100%;
+      max-height: 240px;
+    }
+
+    /* Thử thách Dạng B: Khoanh nhóm vật thực tế */
+    .set-challenge-panel {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .set-meta-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      flex-shrink: 0;
+    }
+
+    .counter-pill {
+      font-size: 21px;
+      font-weight: 900;
+      color: var(--blue-dark);
+      background: var(--blue-soft);
+      border: 2px solid var(--blue-border);
+      padding: 5px 16px;
+      border-radius: 12px;
+    }
+
+    .division-proof {
+      font-size: 22px;
+      font-weight: 900;
+      color: var(--green-text);
+      background: var(--green-soft);
+      border: 2px solid var(--green);
+      padding: 5px 16px;
+      border-radius: 12px;
+    }
+
+    .hidden { display: none !important; }
+
+    /* Responsive cho màn hình nhỏ */
+    @media (max-width: 1024px) {
+      html, body { overflow: auto; }
+      .app-shell { height: auto; min-height: 100vh; }
+      .app-header { height: auto; flex-wrap: wrap; }
+      .explore-grid, .practice-stage { grid-template-columns: 1fr; }
+      .trap-grid { grid-template-columns: repeat(2, 1fr); }
+      .svg-stage-box { min-height: 320px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ======================================================================
+         HEADER: TÊN HỌC CỤ + 3 NÚT CHẾ ĐỘ PHÂN HÓA
+         ====================================================================== -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 44 44" width="34" height="34">
+            <circle cx="22" cy="22" r="16" fill="#fef3c7" stroke="#6d28d9" stroke-width="2.6"/>
+            <path d="M22 22 L22 6 A16 16 0 0 1 38 22 Z" fill="#f97316" stroke="#6d28d9" stroke-width="2.4" transform="translate(2,-2)"/>
+            <line x1="22" y1="6" x2="22" y2="38" stroke="#6d28d9" stroke-width="2.2"/>
+            <line x1="6" y1="22" x2="38" y2="22" stroke="#6d28d9" stroke-width="2.2"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>Mô hình bánh chia phần phân số đơn vị</h1>
+        </div>
+      </div>
+
+      <nav class="mode-switcher" aria-label="Chọn chế độ phân hóa">
+        <button type="button" class="mode-btn active" data-mode="explore">Khám phá</button>
+        <button type="button" class="mode-btn" data-mode="practice">Thực hành</button>
+        <button type="button" class="mode-btn" data-mode="challenge">Thử thách</button>
+      </nav>
+    </header>
+
+    <!-- ======================================================================
+         CHẾ ĐỘ 1: KHÁM PHÁ
+         ====================================================================== -->
+    <section id="viewExplore" class="mode-view">
+      <div class="explore-grid">
+        <!-- Cột trái (62%): Sân khấu SVG tương tác -->
+        <div class="panel stage-panel">
+          <div class="stage-top">
+            <div class="model-tabs" role="tablist">
+              <button type="button" class="model-tab active" data-model="pie">Chiếc bánh hình tròn</button>
+              <button type="button" class="model-tab" data-model="choco">Thanh sô-cô-la</button>
+              <button type="button" class="model-tab" data-model="tray">Khay đồ vật rời</button>
+            </div>
+
+            <button type="button" id="btnUnequal" class="btn btn-unequal" style="font-size:17px; padding:6px 14px;">
+              Chia không đều: Tắt
+            </button>
+          </div>
+
+          <div id="exploreSvgBox" class="svg-stage-box"></div>
+
+          <div id="exploreHint" class="stage-hint">
+            Hãy bấm chạm trực tiếp vào một phần bất kỳ trên hình để tô màu và tách nhẹ phần đó ra!
+          </div>
+        </div>
+
+        <!-- Cột phải (38%): Bảng điều khiển & Khung kiến thức -->
+        <div class="panel control-col">
+          <div class="ctrl-section">
+            <div class="ctrl-head">
+              <span>Chia thành mấy phần?</span>
+              <span id="denValueLabel" style="color:var(--cut-purple); font-size:22px;">4 phần</span>
+            </div>
+            <input type="range" id="denSlider" min="2" max="9" value="4" aria-label="Thanh trượt chọn số phần chia" />
+            <div class="den-buttons" id="denButtons">
+              <button type="button" class="den-btn" data-n="2">2</button>
+              <button type="button" class="den-btn" data-n="3">3</button>
+              <button type="button" class="den-btn active" data-n="4">4</button>
+              <button type="button" class="den-btn" data-n="5">5</button>
+              <button type="button" class="den-btn" data-n="6">6</button>
+              <button type="button" class="den-btn" data-n="7">7</button>
+              <button type="button" class="den-btn" data-n="8">8</button>
+              <button type="button" class="den-btn" data-n="9">9</button>
+            </div>
+          </div>
+
+          <!-- Chọn tổng số đồ vật (chỉ hiện ở mô hình Khay đồ vật rời) -->
+          <div id="trayTotalSection" class="ctrl-section hidden">
+            <div class="ctrl-head">
+              <span>Tổng số quả dâu tây (6 – 27 quả):</span>
+            </div>
+            <div id="trayTotalChips" class="total-chips"></div>
+          </div>
+
+          <!-- Cảnh báo khi bật Chia không đều -->
+          <div id="unequalWarning" class="unequal-warning hidden">
+            Chú ý: Các phần đang bị <strong>chia không bằng nhau</strong> (có phần to, phần nhỏ). Do đó hình này <strong>KHÔNG</strong> biểu diễn được phân số một phần mấy!
+          </div>
+
+          <!-- Bảng kiểm 2 điều kiện vàng -->
+          <div class="checklist-card">
+            <div style="font-size:17px; font-weight:800; color:var(--cut-purple);">Hai điều kiện vàng của phân số đơn vị:</div>
+            <div id="condEqual" class="check-item is-pass">
+              <span class="check-dot">✓</span>
+              <span>1. Chia thành các phần bằng nhau</span>
+            </div>
+            <div id="condOne" class="check-item is-pass">
+              <span class="check-dot">✓</span>
+              <span>2. Lấy đi đúng 1 phần</span>
+            </div>
+          </div>
+
+          <!-- Khung kiến thức & Công tắc Bước A -->
+          <div class="knowledge-card">
+            <div id="abstractToggle" class="toggle-row is-on" role="switch" aria-checked="true" tabindex="0">
+              <span class="toggle-label">Hiện ký hiệu phân số (Bước A)</span>
+              <div class="switch-pill"></div>
+            </div>
+
+            <div class="fraction-showcase">
+              <div>
+                <div id="readingText" class="reading-text">Một phần tư</div>
+                <div id="readingSub" class="reading-sub">Chia đều 4 phần, lấy 1 phần</div>
+              </div>
+              <div id="fractionSymbolSlot" style="color:var(--cut-purple);"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         CHẾ ĐỘ 2: THỰC HÀNH
+         ====================================================================== -->
+    <section id="viewPractice" class="mode-view hidden">
+      <div class="sub-topbar">
+        <div id="pracPrompt" class="prompt-title"></div>
+        <div style="display:flex; align-items:center; gap:10px;">
+          <span id="pracScore" class="score-pill">Đúng: 0 câu</span>
+          <button type="button" id="btnNextPractice" class="btn btn-teal">Bài tiếp theo →</button>
+        </div>
+      </div>
+
+      <div class="practice-stage">
+        <div class="panel stage-panel">
+          <div id="pracSvgBox" class="svg-stage-box"></div>
+        </div>
+
+        <div class="panel" style="justify-content:center; gap:12px;">
+          <!-- Dạng 1: Chọn 1 trong 4 phân số -->
+          <div id="pracIdentifyArea" class="choice-grid"></div>
+
+          <!-- Dạng 2: Tự bấm tô màu + Kiểm tra -->
+          <div id="pracColorArea" class="hidden" style="display:flex; flex-direction:column; gap:14px; align-items:center; text-align:center;">
+            <div style="font-size:21px; font-weight:800; color:var(--text-main);">
+              Hãy bấm trực tiếp lên hình bên trái để tô màu đúng yêu cầu!
+            </div>
+            <div id="pracSelectedInfo" class="counter-pill">Đang chọn: 0 phần</div>
+            <button type="button" id="btnCheckPracColor" class="btn btn-teal" style="width:100%; padding:14px; font-size:22px;">
+              Kiểm tra kết quả
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div id="pracFeedback" class="feedback-bar">
+        <span>Chọn đáp án hoặc thao tác trên hình để hoàn thành bài tập nhé!</span>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         CHẾ ĐỘ 3: THỬ THÁCH
+         ====================================================================== -->
+    <section id="viewChallenge" class="mode-view hidden">
+      <div class="sub-topbar">
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-soft active chal-type-btn" data-ctype="trap" style="font-size:17px; padding:6px 12px;">Dạng A: Bẫy chia không đều</button>
+          <button type="button" class="btn btn-soft chal-type-btn" data-ctype="set" style="font-size:17px; padding:6px 12px;">Dạng B: Tìm một phần mấy của nhóm vật</button>
+        </div>
+
+        <div style="display:flex; align-items:center; gap:10px;">
+          <span id="chalScore" class="score-pill">Vượt qua: 0 thử thách</span>
+          <button type="button" id="btnNextChallenge" class="btn btn-orange">Thử thách mới →</button>
+        </div>
+      </div>
+
+      <!-- Dạng A: 4 hình SVG lớn đặt ngang nhau -->
+      <div id="chalTrapView" class="panel" style="flex:1; gap:10px;">
+        <div id="chalTrapPrompt" class="prompt-title" style="justify-content:center;"></div>
+        <div id="chalTrapGrid" class="trap-grid"></div>
+      </div>
+
+      <!-- Dạng B: Khoanh chọn vật thể thực tế -->
+      <div id="chalSetView" class="panel set-challenge-panel hidden">
+        <div class="set-meta-bar">
+          <div id="chalSetPrompt" class="prompt-title"></div>
+          <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+            <span id="chalSetCounter" class="counter-pill">Đang chọn: 0 vật</span>
+            <span id="chalDivProof" class="division-proof hidden"></span>
+            <button type="button" id="btnCheckChalSet" class="btn btn-orange">Kiểm tra</button>
+          </div>
+        </div>
+        <div id="chalSetSvgBox" class="svg-stage-box"></div>
+      </div>
+
+      <div id="chalFeedback" class="feedback-bar">
+        <span>Hãy quan sát thật kỹ trước khi chọn đáp án nhé!</span>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ======================================================================
+         1. TỪ ĐIỂN PHÂN SỐ CHUẨN SGK TOÁN 3 (KẾT NỐI TRI THỨC)
+         ====================================================================== */
+      const FRAC_NAMES = {
+        2: 'Một phần hai',
+        3: 'Một phần ba',
+        4: 'Một phần tư',
+        5: 'Một phần năm',
+        6: 'Một phần sáu',
+        7: 'Một phần bảy',
+        8: 'Một phần tám',
+        9: 'Một phần chín'
+      };
+
+      const SET_THEMES = [
+        { key: 'strawberry', name: 'quả dâu tây', unit: 'quả' },
+        { key: 'flower', name: 'bông hoa', unit: 'bông' },
+        { key: 'star', name: 'ngôi sao', unit: 'ngôi sao' },
+        { key: 'candy', name: 'viên kẹo', unit: 'viên' }
+      ];
+
+      function fracHTML(den, sizeClass = 'frac-md') {
+        return `<span class="frac ${sizeClass}" aria-label="1 phần ${den}">
+          <span class="frac-num">1</span>
+          <span class="frac-bar"></span>
+          <span class="frac-den">${den}</span>
+        </span>`;
+      }
+
+      function randInt(min, max) {
+        return Math.floor(Math.random() * (max - min + 1)) + min;
+      }
+
+      function shuffle(arr) {
+        const a = [...arr];
+        for (let i = a.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [a[i], a[j]] = [a[j], a[i]];
+        }
+        return a;
+      }
+
+      function getValidTotals(n) {
+        const list = [];
+        for (let t = Math.max(6, n); t <= 27; t++) {
+          if (t % n === 0) list.push(t);
+        }
+        return list;
+      }
+
+      /* ======================================================================
+         2. ĐỒ HỌA SVG NỘI BỘ (100% NGOẠI TUYẾN - NÉT CẮT TÍM ĐẬM #6d28d9)
+         ====================================================================== */
+      function drawItemMiniSVG(type, cx, cy, scale = 1) {
+        if (type === 'flower') {
+          return `<g transform="translate(${cx},${cy}) scale(${scale})">
+            <circle cx="0" cy="-9" r="5.5" fill="#fb7185" stroke="#be123c" stroke-width="1"/>
+            <circle cx="8.5" cy="-3" r="5.5" fill="#fb7185" stroke="#be123c" stroke-width="1"/>
+            <circle cx="5.2" cy="7.2" r="5.5" fill="#fb7185" stroke="#be123c" stroke-width="1"/>
+            <circle cx="-5.2" cy="7.2" r="5.5" fill="#fb7185" stroke="#be123c" stroke-width="1"/>
+            <circle cx="-8.5" cy="-3" r="5.5" fill="#fb7185" stroke="#be123c" stroke-width="1"/>
+            <circle cx="0" cy="0" r="5.2" fill="#facc15" stroke="#ca8a04" stroke-width="1.3"/>
+          </g>`;
+        }
+        if (type === 'star') {
+          return `<g transform="translate(${cx},${cy}) scale(${scale})">
+            <polygon points="0,-14 4,-5 14,-4 6,3 8,13 0,8 -8,13 -6,3 -14,-4 -4,-5"
+              fill="#fbbf24" stroke="#b45309" stroke-width="1.8" stroke-linejoin="round"/>
+          </g>`;
+        }
+        if (type === 'candy') {
+          return `<g transform="translate(${cx},${cy}) scale(${scale})">
+            <polygon points="-16,-6 -9,0 -16,6" fill="#f59e0b" stroke="#b45309" stroke-width="1.3"/>
+            <polygon points="16,-6 9,0 16,6" fill="#f59e0b" stroke="#b45309" stroke-width="1.3"/>
+            <ellipse cx="0" cy="0" rx="10" ry="8" fill="#ec4899" stroke="#9d174d" stroke-width="1.6"/>
+            <path d="M-4,-6 C-2,-1 -2,1 -4,6" fill="none" stroke="#fde047" stroke-width="2"/>
+            <path d="M4,-6 C6,-1 6,1 4,6" fill="none" stroke="#38bdf8" stroke-width="2"/>
+          </g>`;
+        }
+        // Mặc định: Quả dâu tây
+        return `<g transform="translate(${cx},${cy}) scale(${scale})">
+          <path d="M0,-12 C9,-12 12,-4 10,4 C8,11 3,15 0,15 C-3,15 -8,11 -10,4 C-12,-4 -9,-12 0,-12 Z"
+            fill="#ef4444" stroke="#b91c1c" stroke-width="1.6"/>
+          <path d="M-7,-11 L0,-7 L7,-11 L4,-15 L0,-12 L-4,-15 Z" fill="#22c55e" stroke="#15803d" stroke-width="1.2"/>
+          <circle cx="-4" cy="-3" r="1.2" fill="#fef08a"/>
+          <circle cx="4" cy="-2" r="1.2" fill="#fef08a"/>
+          <circle cx="0" cy="3" r="1.2" fill="#fef08a"/>
+          <circle cx="-3" cy="8" r="1.2" fill="#fef08a"/>
+          <circle cx="3" cy="8" r="1.2" fill="#fef08a"/>
+        </g>`;
+      }
+
+      /* 2A. CHIẾC BÁNH HÌNH TRÒN */
+      function buildPieSVG(n, selectedSet, unequal = false, interactive = true) {
+        const cx = 220, cy = 185, r = 140;
+        let weights = Array(n).fill(1);
+        if (unequal) {
+          // Tạo tỉ lệ lệch nhau rõ rệt (có miếng rất nhỏ, có miếng rất to)
+          weights = weights.map((_, i) => (i === 0 ? 0.42 : (i === 1 ? 1.85 : (i % 2 === 0 ? 0.72 : 1.22))));
+        }
+        const sumW = weights.reduce((a, b) => a + b, 0);
+        let curAngle = -Math.PI / 2;
+        let paths = '';
+
+        weights.forEach((w, idx) => {
+          const span = (w / sumW) * Math.PI * 2;
+          const a1 = curAngle;
+          const a2 = curAngle + span;
+          const mid = (a1 + a2) / 2;
+          curAngle = a2;
+
+          const x1 = cx + r * Math.cos(a1);
+          const y1 = cy + r * Math.sin(a1);
+          const x2 = cx + r * Math.cos(a2);
+          const y2 = cy + r * Math.sin(a2);
+          const largeArc = span > Math.PI ? 1 : 0;
+
+          const isSel = selectedSet.has(idx);
+          const dx = isSel ? Math.cos(mid) * 16 : 0;
+          const dy = isSel ? Math.sin(mid) * 16 : 0;
+          const fill = isSel ? '#fb923c' : '#fef3c7';
+          const crust = isSel ? '#ea580c' : '#f59e0b';
+
+          // Miếng bánh kèm viền vỏ bánh và nhân chấm trang trí
+          const lx = cx + (r * 0.62) * Math.cos(mid);
+          const ly = cy + (r * 0.62) * Math.sin(mid);
+
+          paths += `
+            <g class="${interactive ? 'part-slice' : ''}" data-part="${idx}" transform="translate(${dx.toFixed(1)}, ${dy.toFixed(1)})">
+              <path d="M ${cx} ${cy} L ${x1.toFixed(1)} ${y1.toFixed(1)} A ${r} ${r} 0 ${largeArc} 1 ${x2.toFixed(1)} ${y2.toFixed(1)} Z"
+                fill="${fill}" stroke="#6d28d9" stroke-width="4" stroke-linejoin="round"/>
+              <path d="M ${(cx + (r - 12) * Math.cos(a1)).toFixed(1)} ${(cy + (r - 12) * Math.sin(a1)).toFixed(1)}
+                A ${r - 12} ${r - 12} 0 ${largeArc} 1 ${(cx + (r - 12) * Math.cos(a2)).toFixed(1)} ${(cy + (r - 12) * Math.sin(a2)).toFixed(1)}"
+                fill="none" stroke="${crust}" stroke-width="8" opacity="0.55"/>
+              <circle cx="${lx.toFixed(1)}" cy="${ly.toFixed(1)}" r="14" fill="${isSel ? '#ffffff' : 'rgba(255,255,255,0.75)'}" stroke="#6d28d9" stroke-width="1.8"/>
+              <text x="${lx.toFixed(1)}" y="${(ly + 6).toFixed(1)}" text-anchor="middle" font-size="16" font-weight="900" fill="#6d28d9">${idx + 1}</text>
+            </g>
+          `;
+        });
+
+        return `<svg viewBox="0 0 440 370" aria-label="Chiếc bánh hình tròn chia ${n} phần">
+          <circle cx="${cx}" cy="${cy + 6}" r="${r + 8}" fill="#e2e8f0" opacity="0.45"/>
+          ${paths}
+          <circle cx="${cx}" cy="${cy}" r="6" fill="#6d28d9"/>
+        </svg>`;
+      }
+
+      /* 2B. THANH SÔ-CÔ-LA HÌNH CHỮ NHẬT */
+      function buildChocoSVG(n, selectedSet, unequal = false, interactive = true) {
+        const totalW = 460, barH = 148, startX = 30, startY = 95;
+        let weights = Array(n).fill(1);
+        if (unequal) {
+          weights = weights.map((_, i) => (i === 0 ? 0.45 : (i === 1 ? 1.8 : (i % 2 === 0 ? 0.7 : 1.25))));
+        }
+        const sumW = weights.reduce((a, b) => a + b, 0);
+        let curX = startX;
+        let cells = '';
+
+        weights.forEach((w, idx) => {
+          const cw = (w / sumW) * totalW;
+          const isSel = selectedSet.has(idx);
+          const dy = isSel ? -18 : 0;
+          const fillOuter = isSel ? '#f97316' : '#b45309';
+          const fillInner = isSel ? '#fdba74' : '#d97706';
+
+          cells += `
+            <g class="${interactive ? 'part-slice' : ''}" data-part="${idx}" transform="translate(0, ${dy})">
+              <rect x="${curX.toFixed(1)}" y="${startY}" width="${cw.toFixed(1)}" height="${barH}" rx="8"
+                fill="${fillOuter}" stroke="#6d28d9" stroke-width="4"/>
+              <rect x="${(curX + 8).toFixed(1)}" y="${startY + 10}" width="${Math.max(8, cw - 16).toFixed(1)}" height="${barH - 20}" rx="5"
+                fill="${fillInner}" opacity="0.85"/>
+              <circle cx="${(curX + cw / 2).toFixed(1)}" cy="${startY + barH / 2}" r="15" fill="#ffffff" stroke="#6d28d9" stroke-width="2"/>
+              <text x="${(curX + cw / 2).toFixed(1)}" y="${startY + barH / 2 + 6}" text-anchor="middle" font-size="17" font-weight="900" fill="#6d28d9">${idx + 1}</text>
+            </g>
+          `;
+          curX += cw;
+        });
+
+        return `<svg viewBox="0 0 520 320" aria-label="Thanh sô-cô-la chia ${n} phần">
+          <rect x="${startX + 4}" y="${startY + 10}" width="${totalW}" height="${barH}" rx="12" fill="#cbd5e1" opacity="0.45"/>
+          ${cells}
+        </svg>`;
+      }
+
+      /* 2C. KHAY ĐỒ VẬT RỜI (6..27 QUẢ DÂU TÂY CHIA THÀNH N NHÓM) */
+      function buildTraySVG(n, total, selectedSet, unequal = false, interactive = true) {
+        const perGroup = Math.floor(total / n);
+        const counts = Array(n).fill(perGroup);
+        if (unequal && n >= 2) {
+          // Làm lệch số lượng giữa nhóm 1 và nhóm 2 (vẫn giữ tổng = total)
+          const shift = Math.max(1, Math.floor(perGroup / 2));
+          if (counts[0] - shift >= 1) {
+            counts[0] -= shift;
+            counts[1] += shift;
+          } else {
+            counts[0] += 1;
+            counts[1] = Math.max(1, counts[1] - 1);
+          }
+        }
+
+        const cols = n <= 3 ? n : (n <= 6 ? Math.ceil(n / 2) : 3);
+        const rows = Math.ceil(n / cols);
+        const boxW = Math.floor((520 - (cols - 1) * 14) / cols);
+        const boxH = Math.floor((310 - (rows - 1) * 14) / rows);
+        const startX = (560 - (cols * boxW + (cols - 1) * 14)) / 2;
+        const startY = (350 - (rows * boxH + (rows - 1) * 14)) / 2;
+
+        let groupsHTML = '';
+        counts.forEach((cnt, idx) => {
+          const r = Math.floor(idx / cols);
+          const c = idx % cols;
+          const x = startX + c * (boxW + 14);
+          const y = startY + r * (boxH + 14);
+          const isSel = selectedSet.has(idx);
+          const bg = isSel ? '#ffedd5' : '#ffffff';
+          const strokeW = isSel ? 4.5 : 3;
+
+          // Sắp xếp các quả dâu gọn trong ô
+          const iCols = cnt <= 2 ? cnt : (cnt <= 4 ? 2 : (cnt <= 6 ? 3 : 4));
+          const iRows = Math.ceil(cnt / iCols);
+          const cellW = (boxW - 16) / iCols;
+          const cellH = (boxH - 34) / iRows;
+          const scale = cnt >= 8 ? 0.68 : (cnt >= 5 ? 0.82 : 1.0);
+
+          let items = '';
+          for (let k = 0; k < cnt; k++) {
+            const ir = Math.floor(k / iCols);
+            const ic = k % iCols;
+            const ix = x + 8 + ic * cellW + cellW / 2;
+            const iy = y + 26 + ir * cellH + cellH / 2;
+            items += drawItemMiniSVG('strawberry', ix, iy, scale);
+          }
+
+          groupsHTML += `
+            <g class="${interactive ? 'part-slice' : ''}" data-part="${idx}" transform="translate(0, ${isSel ? -6 : 0})">
+              <rect x="${x}" y="${y}" width="${boxW}" height="${boxH}" rx="14"
+                fill="${bg}" stroke="#6d28d9" stroke-width="${strokeW}" stroke-dasharray="${isSel ? 'none' : '8 5'}"/>
+              <text x="${x + boxW / 2}" y="${y + 20}" text-anchor="middle" font-size="15" font-weight="800" fill="#6d28d9">
+                Nhóm ${idx + 1} (${cnt} quả)
+              </text>
+              ${items}
+            </g>
+          `;
+        });
+
+        return `<svg viewBox="0 0 560 350" aria-label="Khay ${total} quả dâu tây chia ${n} nhóm">
+          <rect x="6" y="6" width="548" height="338" rx="20" fill="#f5f3ff" stroke="#c4b5fd" stroke-width="2.5"/>
+          ${groupsHTML}
+        </svg>`;
+      }
+
+      /* ======================================================================
+         3. TRẠNG THÁI ỨNG DỤNG
+         ====================================================================== */
+      const state = {
+        mode: 'explore', // 'explore' | 'practice' | 'challenge'
+
+        // Explore
+        model: 'pie',    // 'pie' | 'choco' | 'tray'
+        n: 4,
+        trayTotal: 12,
+        selectedPart: 0, // null hoặc chỉ số 0..n-1
+        unequal: false,
+        showAbstract: true,
+
+        // Practice
+        pracScore: 0,
+        pracItem: null,  // { kind: 'identify'|'color', model, n, total, targetIdx, options, selectedSet, solved }
+
+        // Challenge
+        chalType: 'trap', // 'trap' | 'set'
+        chalScore: 0,
+        chalTrap: null,   // { n, correctIdx, cards: [...], selectedIdx, solved }
+        chalSet: null     // { n, total, expectedCount, theme, selectedItems: Set, solved }
+      };
+
+      /* ======================================================================
+         4. THAM CHIẾU DOM
+         ====================================================================== */
+      const els = {
+        modeBtns: document.querySelectorAll('.mode-btn'),
+        viewExplore: document.getElementById('viewExplore'),
+        viewPractice: document.getElementById('viewPractice'),
+        viewChallenge: document.getElementById('viewChallenge'),
+
+        modelTabs: document.querySelectorAll('.model-tab'),
+        btnUnequal: document.getElementById('btnUnequal'),
+        exploreSvgBox: document.getElementById('exploreSvgBox'),
+        exploreHint: document.getElementById('exploreHint'),
+        denSlider: document.getElementById('denSlider'),
+        denValueLabel: document.getElementById('denValueLabel'),
+        denButtons: document.querySelectorAll('.den-btn'),
+        trayTotalSection: document.getElementById('trayTotalSection'),
+        trayTotalChips: document.getElementById('trayTotalChips'),
+        unequalWarning: document.getElementById('unequalWarning'),
+        condEqual: document.getElementById('condEqual'),
+        condOne: document.getElementById('condOne'),
+        abstractToggle: document.getElementById('abstractToggle'),
+        readingText: document.getElementById('readingText'),
+        readingSub: document.getElementById('readingSub'),
+        fractionSymbolSlot: document.getElementById('fractionSymbolSlot'),
+
+        pracPrompt: document.getElementById('pracPrompt'),
+        pracScore: document.getElementById('pracScore'),
+        btnNextPractice: document.getElementById('btnNextPractice'),
+        pracSvgBox: document.getElementById('pracSvgBox'),
+        pracIdentifyArea: document.getElementById('pracIdentifyArea'),
+        pracColorArea: document.getElementById('pracColorArea'),
+        pracSelectedInfo: document.getElementById('pracSelectedInfo'),
+        btnCheckPracColor: document.getElementById('btnCheckPracColor'),
+        pracFeedback: document.getElementById('pracFeedback'),
+
+        chalTypeBtns: document.querySelectorAll('.chal-type-btn'),
+        chalScore: document.getElementById('chalScore'),
+        btnNextChallenge: document.getElementById('btnNextChallenge'),
+        chalTrapView: document.getElementById('chalTrapView'),
+        chalTrapPrompt: document.getElementById('chalTrapPrompt'),
+        chalTrapGrid: document.getElementById('chalTrapGrid'),
+        chalSetView: document.getElementById('chalSetView'),
+        chalSetPrompt: document.getElementById('chalSetPrompt'),
+        chalSetCounter: document.getElementById('chalSetCounter'),
+        chalDivProof: document.getElementById('chalDivProof'),
+        btnCheckChalSet: document.getElementById('btnCheckChalSet'),
+        chalSetSvgBox: document.getElementById('chalSetSvgBox'),
+        chalFeedback: document.getElementById('chalFeedback')
+      };
+
+      /* ======================================================================
+         5. LOGIC CHẾ ĐỘ 1: KHÁM PHÁ
+         ====================================================================== */
+      function syncTrayTotal() {
+        const valid = getValidTotals(state.n);
+        if (!valid.includes(state.trayTotal)) {
+          state.trayTotal = valid[Math.min(1, valid.length - 1)];
+        }
+      }
+
+      function renderExplore() {
+        syncTrayTotal();
+
+        // Cập nhật nút mô hình & chia không đều
+        els.modelTabs.forEach(t => t.classList.toggle('active', t.dataset.model === state.model));
+        els.btnUnequal.classList.toggle('is-on', state.unequal);
+        els.btnUnequal.textContent = state.unequal ? 'Chia không đều: Đang bật' : 'Chia không đều: Tắt';
+        els.unequalWarning.classList.toggle('hidden', !state.unequal);
+
+        // Cập nhật thanh trượt & nút 2..9
+        els.denSlider.value = String(state.n);
+        els.denValueLabel.textContent = `${state.n} phần`;
+        els.denButtons.forEach(b => b.classList.toggle('active', parseInt(b.dataset.n, 10) === state.n));
+
+        // Hiển thị chọn tổng số quả dâu tây nếu ở mô hình Khay
+        els.trayTotalSection.classList.toggle('hidden', state.model !== 'tray');
+        if (state.model === 'tray') {
+          const valid = getValidTotals(state.n);
+          els.trayTotalChips.innerHTML = valid.map(v =>
+            `<button type="button" class="total-chip ${v === state.trayTotal ? 'active' : ''}" data-total="${v}">${v} quả</button>`
+          ).join('');
+          els.trayTotalChips.querySelectorAll('.total-chip').forEach(btn => {
+            btn.addEventListener('click', () => {
+              state.trayTotal = parseInt(btn.dataset.total, 10);
+              renderExplore();
+            });
+          });
+        }
+
+        // Vẽ SVG mô hình
+        const selSet = state.selectedPart !== null ? new Set([state.selectedPart]) : new Set();
+        if (state.model === 'pie') {
+          els.exploreSvgBox.innerHTML = buildPieSVG(state.n, selSet, state.unequal, true);
+        } else if (state.model === 'choco') {
+          els.exploreSvgBox.innerHTML = buildChocoSVG(state.n, selSet, state.unequal, true);
+        } else {
+          els.exploreSvgBox.innerHTML = buildTraySVG(state.n, state.trayTotal, selSet, state.unequal, true);
+        }
+
+        // Gắn sự kiện click lên từng phần
+        els.exploreSvgBox.querySelectorAll('.part-slice').forEach(el => {
+          el.addEventListener('click', () => {
+            const idx = parseInt(el.dataset.part, 10);
+            state.selectedPart = (state.selectedPart === idx) ? null : idx;
+            renderExplore();
+          });
+        });
+
+        // Cập nhật Bảng kiểm 2 điều kiện vàng
+        const passEqual = !state.unequal;
+        const passOne = state.selectedPart !== null;
+
+        els.condEqual.className = 'check-item ' + (passEqual ? 'is-pass' : 'is-fail');
+        els.condEqual.querySelector('.check-dot').textContent = passEqual ? '✓' : '!';
+
+        els.condOne.className = 'check-item ' + (passOne ? 'is-pass' : '');
+        els.condOne.querySelector('.check-dot').textContent = passOne ? '✓' : '○';
+
+        // Cập nhật Công tắc Bước A & Khung kiến thức
+        els.abstractToggle.classList.toggle('is-on', state.showAbstract);
+        els.abstractToggle.setAttribute('aria-checked', String(state.showAbstract));
+
+        if (!passEqual) {
+          els.readingText.textContent = 'Không là phân số';
+          els.readingSub.textContent = 'Vì các phần chia không bằng nhau';
+          els.fractionSymbolSlot.innerHTML = '<span style="font-size:38px; font-weight:900; color:var(--orange);">✕</span>';
+        } else if (!passOne) {
+          els.readingText.textContent = 'Chưa chọn phần nào';
+          els.readingSub.textContent = `Đã chia đều ${state.n} phần – hãy bấm chọn 1 phần!`;
+          els.fractionSymbolSlot.innerHTML = '<span style="font-size:38px; font-weight:900; color:#94a3b8;">?</span>';
+        } else {
+          els.readingText.textContent = FRAC_NAMES[state.n];
+          els.readingSub.textContent = state.model === 'tray'
+            ? `Chia đều ${state.trayTotal} quả thành ${state.n} nhóm, lấy 1 nhóm (${state.trayTotal / state.n} quả)`
+            : `Chia đều ${state.n} phần bằng nhau, lấy đúng 1 phần`;
+          els.fractionSymbolSlot.innerHTML = state.showAbstract
+            ? fracHTML(state.n, 'frac-xl')
+            : '<span style="font-size:17px; font-weight:800; color:#64748b;">(Đang ẩn Bước A)</span>';
+        }
+      }
+
+      /* ======================================================================
+         6. LOGIC CHẾ ĐỘ 2: THỰC HÀNH (LUÂN PHIÊN 2 DẠNG BÀI)
+         ====================================================================== */
+      function generatePractice() {
+        const models = ['pie', 'choco', 'tray'];
+        const model = models[randInt(0, 2)];
+        const n = randInt(2, 9);
+        const validTotals = getValidTotals(n);
+        const total = validTotals[randInt(0, validTotals.length - 1)];
+        const kind = Math.random() < 0.5 ? 'identify' : 'color';
+
+        let options = [];
+        if (kind === 'identify') {
+          const pool = [2, 3, 4, 5, 6, 7, 8, 9].filter(x => x !== n);
+          options = shuffle([n, ...shuffle(pool).slice(0, 3)]);
+        }
+
+        state.pracItem = {
+          kind,
+          model,
+          n,
+          total,
+          targetIdx: randInt(0, n - 1),
+          options,
+          selectedSet: new Set(),
+          solved: false
+        };
+
+        els.pracFeedback.className = 'feedback-bar';
+        els.pracFeedback.textContent = kind === 'identify'
+          ? 'Hãy đếm tổng số phần bằng nhau rồi chọn thẻ phân số đúng bên phải!'
+          : 'Hãy bấm chạm vào hình bên trái để tô màu đúng số phần yêu cầu rồi bấm Kiểm tra!';
+        renderPractice();
+      }
+
+      function renderPractice() {
+        const p = state.pracItem;
+        if (!p) return;
+
+        els.pracScore.textContent = `Đúng: ${state.pracScore} câu`;
+        const modelLabel = p.model === 'pie' ? 'chiếc bánh' : (p.model === 'choco' ? 'thanh sô-cô-la' : 'khay dâu tây');
+
+        if (p.kind === 'identify') {
+          els.pracPrompt.innerHTML = `Phần đã tô màu biểu diễn phân số nào của ${modelLabel}?`;
+          els.pracIdentifyArea.classList.remove('hidden');
+          els.pracColorArea.classList.add('hidden');
+
+          const fixedSet = new Set([p.targetIdx]);
+          if (p.model === 'pie') els.pracSvgBox.innerHTML = buildPieSVG(p.n, fixedSet, false, false);
+          else if (p.model === 'choco') els.pracSvgBox.innerHTML = buildChocoSVG(p.n, fixedSet, false, false);
+          else els.pracSvgBox.innerHTML = buildTraySVG(p.n, p.total, fixedSet, false, false);
+
+          els.pracIdentifyArea.innerHTML = p.options.map(opt => `
+            <button type="button" class="choice-card" data-opt="${opt}">
+              ${fracHTML(opt, 'frac-lg')}
+              <span class="choice-card-name">${FRAC_NAMES[opt]}</span>
+            </button>
+          `).join('');
+
+          els.pracIdentifyArea.querySelectorAll('.choice-card').forEach(card => {
+            card.addEventListener('click', () => {
+              if (p.solved) return;
+              const chosen = parseInt(card.dataset.opt, 10);
+              if (chosen === p.n) {
+                p.solved = true;
+                state.pracScore++;
+                card.classList.add('correct');
+                els.pracScore.textContent = `Đúng: ${state.pracScore} câu`;
+                els.pracFeedback.className = 'feedback-bar ok';
+                els.pracFeedback.innerHTML = `<span>Chính xác! Hình được chia đều thành ${p.n} phần và tô màu 1 phần nên là <strong>${FRAC_NAMES[p.n]}</strong> (${fracHTML(p.n, 'frac-sm')}).</span>`;
+              } else {
+                card.classList.add('wrong');
+                els.pracFeedback.className = 'feedback-bar warn';
+                els.pracFeedback.textContent = `Chưa đúng rồi! Con hãy đếm lại thật kỹ xem hình được chia thành tất cả mấy phần bằng nhau nhé!`;
+              }
+            });
+          });
+        } else {
+          // Dạng 2: Tự tay tô màu
+          els.pracPrompt.innerHTML = `Hãy bấm chọn đúng ${fracHTML(p.n, 'frac-md')} ${modelLabel} (${FRAC_NAMES[p.n]})`;
+          els.pracIdentifyArea.classList.add('hidden');
+          els.pracColorArea.classList.remove('hidden');
+          els.pracSelectedInfo.textContent = `Đang chọn: ${p.selectedSet.size} phần`;
+
+          if (p.model === 'pie') els.pracSvgBox.innerHTML = buildPieSVG(p.n, p.selectedSet, false, !p.solved);
+          else if (p.model === 'choco') els.pracSvgBox.innerHTML = buildChocoSVG(p.n, p.selectedSet, false, !p.solved);
+          else els.pracSvgBox.innerHTML = buildTraySVG(p.n, p.total, p.selectedSet, false, !p.solved);
+
+          if (!p.solved) {
+            els.pracSvgBox.querySelectorAll('.part-slice').forEach(el => {
+              el.addEventListener('click', () => {
+                const idx = parseInt(el.dataset.part, 10);
+                if (p.selectedSet.has(idx)) p.selectedSet.delete(idx);
+                else p.selectedSet.add(idx);
+                renderPractice();
+              });
+            });
+          }
+        }
+      }
+
+      function checkPracticeColor() {
+        const p = state.pracItem;
+        if (!p || p.kind !== 'color' || p.solved) return;
+        const cnt = p.selectedSet.size;
+        if (cnt === 0) {
+          els.pracFeedback.className = 'feedback-bar warn';
+          els.pracFeedback.textContent = 'Con chưa bấm chọn phần nào trên hình! Hãy bấm chọn 1 phần nhé.';
+        } else if (cnt > 1) {
+          els.pracFeedback.className = 'feedback-bar warn';
+          els.pracFeedback.innerHTML = `<span>Con đang chọn ${cnt} phần. Nhớ nhé: phân số đơn vị ${fracHTML(p.n, 'frac-sm')} chỉ lấy đúng <strong>1 phần</strong> thôi! Hãy bấm lại vào phần thừa để bỏ chọn.</span>`;
+        } else {
+          p.solved = true;
+          state.pracScore++;
+          els.pracScore.textContent = `Đúng: ${state.pracScore} câu`;
+          els.pracFeedback.className = 'feedback-bar ok';
+          els.pracFeedback.innerHTML = `<span>Xuất sắc! Con đã chọn đúng 1 trong ${p.n} phần bằng nhau, biểu diễn đúng phân số <strong>${FRAC_NAMES[p.n]}</strong>!</span>`;
+          renderPractice();
+        }
+      }
+
+      /* ======================================================================
+         7. LOGIC CHẾ ĐỘ 3: THỬ THÁCH (DẠNG A: BẪY | DẠNG B: NHÓM VẬT THỰC TẾ)
+         ====================================================================== */
+      function generateChallengeTrap() {
+        const n = randInt(3, 6);
+        const altN = n === 4 ? 3 : 4;
+        const shapes = [
+          { type: 'pie', n, sel: new Set([0]), unequal: false, isCorrect: true, reason: 'Chia đều thành ' + n + ' phần bằng nhau và tô đúng 1 phần.' },
+          { type: 'pie', n, sel: new Set([0]), unequal: true, isCorrect: false, reason: 'Hình này bị chia KHÔNG đều (có miếng to, miếng nhỏ) nên không đúng.' },
+          { type: 'choco', n, sel: new Set([0, 1]), unequal: false, isCorrect: false, reason: 'Hình này tô màu tới 2 phần, không phải 1 phần.' },
+          { type: 'choco', n: altN, sel: new Set([0]), unequal: false, isCorrect: false, reason: `Hình này chia thành ${altN} phần bằng nhau (là 1/${altN}), không phải ${n} phần.` }
+        ];
+        // Đôi khi đổi hình đúng thành thanh sô-cô-la cho đa dạng
+        if (Math.random() < 0.5) {
+          shapes[0].type = 'choco';
+          shapes[1].type = 'choco';
+          shapes[2].type = 'pie';
+          shapes[3].type = 'pie';
+        }
+
+        state.chalTrap = {
+          n,
+          cards: shuffle(shapes),
+          solved: false
+        };
+        els.chalFeedback.className = 'feedback-bar';
+        els.chalFeedback.textContent = 'Hãy quan sát kỹ 4 hình (chú ý các phần có bằng nhau không và tô mấy phần) rồi bấm chọn hình đúng!';
+        renderChallenge();
+      }
+
+      function generateChallengeSet() {
+        const n = randInt(2, 6);
+        const validTotals = getValidTotals(n).filter(t => t >= 8 && t <= 24);
+        const total = validTotals[randInt(0, validTotals.length - 1)];
+        const theme = SET_THEMES[randInt(0, SET_THEMES.length - 1)];
+
+        state.chalSet = {
+          n,
+          total,
+          expectedCount: total / n,
+          theme,
+          selectedItems: new Set(),
+          solved: false
+        };
+        els.chalDivProof.classList.add('hidden');
+        els.chalFeedback.className = 'feedback-bar';
+        els.chalFeedback.textContent = `Hãy bấm trực tiếp lên từng ${theme.name} để chọn đủ số lượng rồi bấm Kiểm tra!`;
+        renderChallenge();
+      }
+
+      function renderChallenge() {
+        els.chalScore.textContent = `Vượt qua: ${state.chalScore} thử thách`;
+        els.chalTypeBtns.forEach(b => b.classList.toggle('active', b.dataset.ctype === state.chalType));
+        els.chalTrapView.classList.toggle('hidden', state.chalType !== 'trap');
+        els.chalSetView.classList.toggle('hidden', state.chalType !== 'set');
+
+        if (state.chalType === 'trap' && state.chalTrap) {
+          const ct = state.chalTrap;
+          els.chalTrapPrompt.innerHTML = `Hình nào dưới đây đã tô màu đúng ${fracHTML(ct.n, 'frac-md')} hình?`;
+          const labels = ['Hình A', 'Hình B', 'Hình C', 'Hình D'];
+
+          els.chalTrapGrid.innerHTML = ct.cards.map((c, idx) => {
+            const svg = c.type === 'pie'
+              ? buildPieSVG(c.n, c.sel, c.unequal, false)
+              : buildChocoSVG(c.n, c.sel, c.unequal, false);
+            return `
+              <div class="trap-card" data-idx="${idx}">
+                <div class="trap-label">${labels[idx]}</div>
+                <div class="trap-svg-wrap">${svg}</div>
+              </div>
+            `;
+          }).join('');
+
+          els.chalTrapGrid.querySelectorAll('.trap-card').forEach(cardEl => {
+            cardEl.addEventListener('click', () => {
+              if (ct.solved) return;
+              const idx = parseInt(cardEl.dataset.idx, 10);
+              const picked = ct.cards[idx];
+              if (picked.isCorrect) {
+                ct.solved = true;
+                state.chalScore++;
+                cardEl.classList.add('correct');
+                els.chalScore.textContent = `Vượt qua: ${state.chalScore} thử thách`;
+                els.chalFeedback.className = 'feedback-bar ok';
+                els.chalFeedback.textContent = `Chính xác! ${labels[idx]} đúng vì: ${picked.reason}`;
+              } else {
+                cardEl.classList.add('wrong');
+                els.chalFeedback.className = 'feedback-bar warn';
+                els.chalFeedback.textContent = `${labels[idx]} chưa đúng! Lý do: ${picked.reason}`;
+              }
+            });
+          });
+        } else if (state.chalType === 'set' && state.chalSet) {
+          const cs = state.chalSet;
+          els.chalSetPrompt.innerHTML = `Hãy bấm chọn đúng ${fracHTML(cs.n, 'frac-md')} của <strong>${cs.total} ${cs.theme.name}</strong>`;
+          els.chalSetCounter.textContent = `Đang chọn: ${cs.selectedItems.size} ${cs.theme.unit}`;
+
+          // Sắp xếp lưới theo đúng n hàng (hoặc n cột) để khi kiểm chứng vẽ khung chia n nhóm bằng nhau cực đẹp
+          const cols = cs.expectedCount;
+          const rows = cs.n;
+          const cellW = Math.min(82, Math.floor(620 / Math.max(cols, 4)));
+          const cellH = Math.min(62, Math.floor(290 / Math.max(rows, 3)));
+          const gridW = cols * cellW;
+          const gridH = rows * cellH;
+          const startX = (700 - gridW) / 2;
+          const startY = (330 - gridH) / 2;
+
+          let groupFrames = '';
+          if (cs.solved) {
+            for (let r = 0; r < rows; r++) {
+              const gy = startY + r * cellH;
+              groupFrames += `<rect x="${startX - 8}" y="${gy + 2}" width="${gridW + 16}" height="${cellH - 4}" rx="12"
+                fill="${r === 0 ? '#dcfce7' : 'rgba(245,243,255,0.6)'}" stroke="#6d28d9" stroke-width="2.8" stroke-dasharray="7 4"/>`;
+            }
+          }
+
+          let itemsHTML = '';
+          let idx = 0;
+          for (let r = 0; r < rows; r++) {
+            for (let c = 0; c < cols; c++) {
+              const ix = startX + c * cellW + cellW / 2;
+              const iy = startY + r * cellH + cellH / 2;
+              const isSel = cs.selectedItems.has(idx);
+              itemsHTML += `
+                <g class="part-slice" data-item="${idx}">
+                  <circle cx="${ix}" cy="${iy}" r="${Math.min(cellW, cellH) * 0.44}"
+                    fill="${isSel ? '#ffedd5' : 'transparent'}"
+                    stroke="${isSel ? '#ea580c' : 'transparent'}" stroke-width="3.5"/>
+                  ${drawItemMiniSVG(cs.theme.key, ix, iy, cellH < 52 ? 0.9 : 1.15)}
+                </g>
+              `;
+              idx++;
+            }
+          }
+
+          els.chalSetSvgBox.innerHTML = `<svg viewBox="0 0 700 330" aria-label="Nhóm ${cs.total} ${cs.theme.name}">
+            ${groupFrames}
+            ${itemsHTML}
+          </svg>`;
+
+          if (!cs.solved) {
+            els.chalSetSvgBox.querySelectorAll('.part-slice').forEach(el => {
+              el.addEventListener('click', () => {
+                const i = parseInt(el.dataset.item, 10);
+                if (cs.selectedItems.has(i)) cs.selectedItems.delete(i);
+                else cs.selectedItems.add(i);
+                renderChallenge();
+              });
+            });
+          }
+        }
+      }
+
+      function checkChallengeSet() {
+        const cs = state.chalSet;
+        if (!cs || cs.solved) return;
+        const picked = cs.selectedItems.size;
+        if (picked === cs.expectedCount) {
+          cs.solved = true;
+          state.chalScore++;
+          els.chalDivProof.textContent = `Kiểm chứng: ${cs.total} : ${cs.n} = ${cs.expectedCount} ${cs.theme.unit}`;
+          els.chalDivProof.classList.remove('hidden');
+          els.chalFeedback.className = 'feedback-bar ok';
+          els.chalFeedback.textContent = `Xuất sắc! Chia đều ${cs.total} ${cs.theme.name} thành ${cs.n} nhóm bằng nhau thì mỗi nhóm có ${cs.total} : ${cs.n} = ${cs.expectedCount} ${cs.theme.unit}!`;
+          renderChallenge();
+        } else {
+          els.chalFeedback.className = 'feedback-bar warn';
+          els.chalFeedback.textContent = `Con đang chọn ${picked} ${cs.theme.unit}, chưa đúng rồi! Gợi ý: Hãy lấy tổng số vật (${cs.total}) chia đều cho ${cs.n} phần nhé!`;
+        }
+      }
+
+      /* ======================================================================
+         8. CHUYỂN CHẾ ĐỘ & GẮN SỰ KIỆN
+         ====================================================================== */
+      function switchMode(newMode) {
+        state.mode = newMode;
+        els.modeBtns.forEach(b => b.classList.toggle('active', b.dataset.mode === newMode));
+        els.viewExplore.classList.toggle('hidden', newMode !== 'explore');
+        els.viewPractice.classList.toggle('hidden', newMode !== 'practice');
+        els.viewChallenge.classList.toggle('hidden', newMode !== 'challenge');
+
+        if (newMode === 'explore') renderExplore();
+        else if (newMode === 'practice') {
+          if (!state.pracItem) generatePractice();
+          else renderPractice();
+        } else {
+          if (state.chalType === 'trap' && !state.chalTrap) generateChallengeTrap();
+          else if (state.chalType === 'set' && !state.chalSet) generateChallengeSet();
+          else renderChallenge();
+        }
+      }
+
+      function bindEvents() {
+        els.modeBtns.forEach(b => b.addEventListener('click', () => switchMode(b.dataset.mode)));
+
+        // Explore
+        els.modelTabs.forEach(t => t.addEventListener('click', () => {
+          state.model = t.dataset.model;
+          state.selectedPart = 0;
+          renderExplore();
+        }));
+        els.btnUnequal.addEventListener('click', () => {
+          state.unequal = !state.unequal;
+          renderExplore();
+        });
+        els.denSlider.addEventListener('input', e => {
+          state.n = parseInt(e.target.value, 10);
+          if (state.selectedPart !== null && state.selectedPart >= state.n) state.selectedPart = 0;
+          renderExplore();
+        });
+        els.denButtons.forEach(b => b.addEventListener('click', () => {
+          state.n = parseInt(b.dataset.n, 10);
+          if (state.selectedPart !== null && state.selectedPart >= state.n) state.selectedPart = 0;
+          renderExplore();
+        }));
+
+        const toggleAbs = () => {
+          state.showAbstract = !state.showAbstract;
+          renderExplore();
+        };
+        els.abstractToggle.addEventListener('click', toggleAbs);
+        els.abstractToggle.addEventListener('keydown', e => {
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleAbs(); }
+        });
+
+        // Practice
+        els.btnNextPractice.addEventListener('click', generatePractice);
+        els.btnCheckPracColor.addEventListener('click', checkPracticeColor);
+
+        // Challenge
+        els.chalTypeBtns.forEach(b => b.addEventListener('click', () => {
+          state.chalType = b.dataset.ctype;
+          if (state.chalType === 'trap') generateChallengeTrap();
+          else generateChallengeSet();
+        }));
+        els.btnNextChallenge.addEventListener('click', () => {
+          if (state.chalType === 'trap') generateChallengeTrap();
+          else generateChallengeSet();
+        });
+        els.btnCheckChalSet.addEventListener('click', checkChallengeSet);
+      }
+
+      bindEvents();
+      renderExplore();
+    })();
+  </script>
+</body>
+</html>

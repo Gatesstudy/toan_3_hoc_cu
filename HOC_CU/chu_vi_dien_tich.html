@@ -1,0 +1,1768 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Phòng thí nghiệm Chu vi và Diện tích</title>
+  <style>
+    /* ==========================================================================
+       1. BIẾN THIẾT KẾ CHUẨN SƯ PHẠM TIỂU HỌC (100% NGOẠI TUYẾN - MÀN HÌNH 16:9)
+       ========================================================================== */
+    :root {
+      --bg-cream: #FAF8F2;
+      --bg-cream-deep: #F2EDE1;
+      --surface: #FFFFFF;
+      --border: #DFD8C8;
+      --text-main: #1E293B;
+      --text-muted: #475569;
+
+      --red: #DC2626;
+      --red-dark: #B91C1C;
+      --red-soft: #FEF2F2;
+      --red-border: #FCA5A5;
+
+      --blue: #2563EB;
+      --blue-bright: #3B82F6;
+      --blue-dark: #1D4ED8;
+      --blue-soft: #DBEAFE;
+      --blue-pale: #EFF6FF;
+      --blue-border: #93C5FD;
+
+      --green: #16A34A;
+      --green-soft: #F0FDF4;
+      --green-border: #86EFAC;
+      --green-text: #166534;
+
+      --amber: #D97706;
+      --amber-soft: #FFFBEB;
+      --amber-border: #FCD34D;
+      --amber-text: #92400E;
+
+      --purple: #7C3AED;
+      --purple-dark: #6D28D9;
+      --purple-soft: #F5F3FF;
+      --purple-border: #C4B5FD;
+
+      --teal: #0D9488;
+      --teal-dark: #0F766E;
+      --teal-soft: #F0FDFA;
+
+      --font-main: "Segoe UI", Roboto, Arial, sans-serif;
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 20px;
+      --shadow-sm: 0 2px 8px rgba(30, 41, 59, 0.06);
+      --shadow-md: 0 6px 18px rgba(30, 41, 59, 0.10);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      font-family: var(--font-main);
+      font-size: 18px;
+      line-height: 1.38;
+      color: var(--text-main);
+      background: var(--bg-cream);
+      overflow: hidden;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    sup {
+      font-size: 0.68em;
+      line-height: 0;
+      vertical-align: super;
+      font-weight: 800;
+    }
+
+    /* ==========================================================================
+       2. KHUNG BỐ CỤC TỔNG THỂ 100VH x 100VW (KHÔNG CUỘN TRANG TRÊN DESKTOP/TV)
+       ========================================================================== */
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      width: 100vw;
+      height: 100vh;
+      max-width: 1920px;
+      margin: 0 auto;
+      padding: 10px 16px 12px;
+      gap: 10px;
+    }
+
+    /* --- HEADER --- */
+    .app-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 8px 16px;
+      box-shadow: var(--shadow-sm);
+      flex-shrink: 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      background: var(--blue-pale);
+      border: 2px solid var(--blue-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-text h1 {
+      font-size: 23px;
+      font-weight: 800;
+      color: var(--text-main);
+      line-height: 1.15;
+    }
+
+    .brand-text p {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .mode-switcher {
+      display: flex;
+      gap: 6px;
+      background: var(--bg-cream-deep);
+      padding: 4px;
+      border-radius: 14px;
+      border: 2px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .mode-btn {
+      font-family: var(--font-main);
+      font-size: 19px;
+      font-weight: 700;
+      padding: 8px 18px;
+      border: none;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.16s ease;
+      white-space: nowrap;
+    }
+
+    .mode-btn:hover {
+      background: rgba(255, 255, 255, 0.72);
+      color: var(--text-main);
+    }
+
+    .mode-btn.active[data-mode="explore"] {
+      background: var(--blue);
+      color: #FFFFFF;
+      box-shadow: 0 3px 8px rgba(37, 99, 235, 0.28);
+    }
+
+    .mode-btn.active[data-mode="practice"] {
+      background: var(--teal);
+      color: #FFFFFF;
+      box-shadow: 0 3px 8px rgba(13, 148, 136, 0.28);
+    }
+
+    .mode-btn.active[data-mode="challenge"] {
+      background: var(--purple);
+      color: #FFFFFF;
+      box-shadow: 0 3px 8px rgba(124, 58, 237, 0.28);
+    }
+
+    /* --- KHU VỰC CHÍNH 2 CỘT (60% TRÁI | 40% PHẢI) --- */
+    .main-grid {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 60fr 40fr;
+      gap: 12px;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 12px 14px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    /* ==========================================================================
+       3. CỘT TRÁI: MẶT PHẲNG LƯỚI Ô VUÔNG TRỰC QUAN
+       ========================================================================== */
+    .visual-panel {
+      gap: 8px;
+    }
+
+    .visual-top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-shrink: 0;
+      flex-wrap: wrap;
+    }
+
+    .shape-title-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .shape-name-tag {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .square-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: var(--amber-soft);
+      border: 2px solid var(--amber);
+      color: var(--amber-text);
+      font-size: 16px;
+      font-weight: 800;
+      animation: popIn 0.25s ease;
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0.85); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .unit-legend {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-muted);
+      background: var(--bg-cream);
+      border: 1.5px solid var(--border);
+      padding: 4px 12px;
+      border-radius: 10px;
+    }
+
+    .unit-swatch {
+      width: 18px;
+      height: 18px;
+      background: var(--blue-soft);
+      border: 2px solid var(--blue-bright);
+      border-radius: 4px;
+      display: inline-block;
+    }
+
+    /* Khung chứa SVG căn giữa 1:1 chuẩn xác */
+    .canvas-stage {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #FCFBF7;
+      border: 2px solid #E5E7EB;
+      border-radius: 16px;
+      padding: 6px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    #labSvg {
+      width: 100%;
+      height: 100%;
+      max-width: 100%;
+      max-height: 100%;
+      display: block;
+    }
+
+    /* Dòng tường thuật trực quan phía dưới mặt phẳng lưới */
+    .live-narration {
+      flex-shrink: 0;
+      min-height: 62px;
+      padding: 8px 14px;
+      border-radius: 14px;
+      border: 2px solid var(--border);
+      background: var(--bg-cream);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .live-narration.is-perim {
+      background: var(--red-soft);
+      border-color: var(--red);
+    }
+
+    .live-narration.is-area {
+      background: var(--blue-pale);
+      border-color: var(--blue-bright);
+    }
+
+    .live-narration.is-ok {
+      background: var(--green-soft);
+      border-color: var(--green);
+    }
+
+    .narration-steps {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text-main);
+      line-height: 1.35;
+      flex: 1;
+      min-width: 240px;
+    }
+
+    .narration-result {
+      font-size: 24px;
+      font-weight: 900;
+      padding: 5px 14px;
+      border-radius: 12px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .res-perim {
+      background: var(--red);
+      color: #FFFFFF;
+    }
+
+    .res-area {
+      background: var(--blue);
+      color: #FFFFFF;
+    }
+
+    /* ==========================================================================
+       4. CỘT PHẢI: ĐIỀU KHIỂN, THANH TRƯỢT, CÔNG THỨC & PHÂN HÓA
+       ========================================================================== */
+    .control-panel {
+      gap: 10px;
+      overflow-y: auto;
+    }
+
+    .card-box {
+      background: var(--bg-cream);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .card-title {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* Thanh trượt kích thước */
+    .slider-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .slider-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .slider-val {
+      font-size: 22px;
+      font-weight: 900;
+      color: var(--blue-dark);
+      background: var(--surface);
+      border: 2px solid var(--blue-border);
+      padding: 1px 10px;
+      border-radius: 8px;
+      min-width: 78px;
+      text-align: center;
+    }
+
+    .slider-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Hàng nút chọn nhanh màu đường viền hình (không dùng màu đen) */
+    .color-picker-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      background: var(--bg-cream);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      flex-shrink: 0;
+    }
+
+    .color-picker-label {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text-main);
+      white-space: nowrap;
+    }
+
+    .color-swatches {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .color-swatch-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 2px solid var(--border);
+      background: var(--surface);
+      font-family: var(--font-main);
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text-main);
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .color-swatch-btn:hover {
+      transform: translateY(-1px);
+    }
+
+    .color-swatch-btn.active {
+      border-color: var(--swatch-color);
+      box-shadow: 0 0 0 2px rgba(109, 40, 217, 0.18);
+      background: #FAF5FF;
+    }
+
+    .color-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--swatch-color);
+      flex-shrink: 0;
+    }
+
+    .step-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      border: 2px solid var(--border);
+      background: var(--surface);
+      color: var(--text-main);
+      font-size: 24px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: background 0.12s ease, transform 0.1s ease;
+    }
+
+    .step-btn:hover {
+      background: var(--blue-pale);
+      border-color: var(--blue-border);
+      color: var(--blue-dark);
+    }
+
+    .step-btn:active {
+      transform: scale(0.93);
+    }
+
+    input[type="range"] {
+      flex: 1;
+      height: 10px;
+      border-radius: 999px;
+      background: #CBD5E1;
+      outline: none;
+      accent-color: var(--blue);
+      cursor: pointer;
+    }
+
+    /* Nút hành động chuẩn */
+    .btn-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .btn {
+      font-family: var(--font-main);
+      font-size: 18px;
+      font-weight: 800;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 2px solid transparent;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.12s ease, background 0.15s ease, box-shadow 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn:active { transform: scale(0.96); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .btn-red {
+      background: var(--red);
+      color: #FFFFFF;
+      box-shadow: 0 3px 10px rgba(220, 38, 38, 0.25);
+    }
+    .btn-red:hover:not(:disabled) { background: var(--red-dark); }
+
+    .btn-blue {
+      background: var(--blue);
+      color: #FFFFFF;
+      box-shadow: 0 3px 10px rgba(37, 99, 235, 0.25);
+    }
+    .btn-blue:hover:not(:disabled) { background: var(--blue-dark); }
+
+    .btn-teal {
+      background: var(--teal);
+      color: #FFFFFF;
+      box-shadow: 0 3px 10px rgba(13, 148, 136, 0.25);
+    }
+    .btn-teal:hover:not(:disabled) { background: var(--teal-dark); }
+
+    .btn-purple {
+      background: var(--purple);
+      color: #FFFFFF;
+      box-shadow: 0 3px 10px rgba(124, 58, 237, 0.25);
+    }
+    .btn-purple:hover:not(:disabled) { background: var(--purple-dark); }
+
+    .btn-soft {
+      background: var(--surface);
+      color: var(--text-main);
+      border-color: var(--border);
+    }
+    .btn-soft:hover:not(:disabled) { background: var(--bg-cream-deep); }
+
+    /* Công tắc bật/tắt Công thức trừu tượng (Bước A) */
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 12px;
+      background: #EEF2FF;
+      border: 2px solid #A5B4FC;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+
+    .toggle-label {
+      font-size: 17px;
+      font-weight: 800;
+      color: #312E81;
+    }
+
+    .switch-pill {
+      width: 52px;
+      height: 28px;
+      border-radius: 999px;
+      background: #94A3B8;
+      position: relative;
+      transition: background 0.2s ease;
+      flex-shrink: 0;
+    }
+
+    .switch-pill::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      transition: transform 0.2s ease;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+    }
+
+    .toggle-row.is-on .switch-pill {
+      background: #4338CA;
+    }
+
+    .toggle-row.is-on .switch-pill::after {
+      transform: translateX(24px);
+    }
+
+    /* Hộp công thức trừu tượng (Bước A) */
+    .formula-card {
+      background: var(--surface);
+      border: 2px solid #818CF8;
+      border-radius: 14px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .formula-line {
+      padding: 8px 10px;
+      border-radius: 10px;
+      font-size: 19px;
+      font-weight: 800;
+      line-height: 1.35;
+    }
+
+    .formula-line.f-perim {
+      background: var(--red-soft);
+      border-left: 5px solid var(--red);
+      color: #991B1B;
+    }
+
+    .formula-line.f-area {
+      background: var(--blue-pale);
+      border-left: 5px solid var(--blue);
+      color: #1E3A8A;
+    }
+
+    .formula-sub {
+      font-size: 16px;
+      font-weight: 700;
+      opacity: 0.9;
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    /* Chế độ Thực hành: Ô nhập dự đoán */
+    .predict-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .predict-field {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .predict-field label {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text-muted);
+    }
+
+    .predict-input-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .predict-input-wrap input {
+      width: 100%;
+      padding: 6px 8px;
+      border: 2px solid #CBD5E1;
+      border-radius: 8px;
+      font-family: var(--font-main);
+      font-size: 22px;
+      font-weight: 900;
+      text-align: center;
+      color: var(--text-main);
+      outline: none;
+    }
+
+    .predict-input-wrap input:focus {
+      border-color: var(--teal);
+    }
+
+    .predict-unit {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text-main);
+      white-space: nowrap;
+    }
+
+    .feedback-box {
+      padding: 9px 12px;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      background: var(--surface);
+      font-size: 17px;
+      font-weight: 700;
+      line-height: 1.35;
+    }
+
+    .feedback-box.ok {
+      background: var(--green-soft);
+      border-color: var(--green);
+      color: var(--green-text);
+    }
+
+    .feedback-box.warn {
+      background: var(--amber-soft);
+      border-color: var(--amber);
+      color: var(--amber-text);
+    }
+
+    .feedback-box.err {
+      background: var(--red-soft);
+      border-color: var(--red);
+      color: #991B1B;
+    }
+
+    /* Chế độ Thử thách: Chọn mục tiêu & Bảng so sánh */
+    .target-switcher {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .target-btn {
+      font-family: var(--font-main);
+      font-size: 20px;
+      font-weight: 800;
+      padding: 8px 10px;
+      border-radius: 12px;
+      border: 2px solid var(--purple-border);
+      background: var(--surface);
+      color: var(--purple-dark);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .target-btn.active {
+      background: var(--purple);
+      color: #FFFFFF;
+      border-color: var(--purple);
+      box-shadow: 0 3px 8px rgba(124, 58, 237, 0.28);
+    }
+
+    .compare-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--surface);
+      border-radius: 10px;
+      overflow: hidden;
+      border: 2px solid var(--border);
+      font-size: 16px;
+    }
+
+    .compare-table th {
+      background: var(--purple-soft);
+      color: #4C1D95;
+      font-weight: 800;
+      padding: 7px 6px;
+      text-align: center;
+      border-bottom: 2px solid var(--purple-border);
+    }
+
+    .compare-table td {
+      padding: 7px 6px;
+      text-align: center;
+      font-weight: 700;
+      border-bottom: 1px solid #E5E7EB;
+    }
+
+    .compare-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .conclusion-banner {
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--green-soft);
+      border: 2px solid var(--green);
+      color: var(--green-text);
+      font-size: 17px;
+      font-weight: 800;
+      line-height: 1.38;
+    }
+
+    .hidden { display: none !important; }
+
+    /* Responsive cho màn hình nhỏ hơn 1024px (khi phụ huynh mở trên máy tính bảng/điện thoại) */
+    @media (max-width: 1024px) {
+      html, body { overflow: auto; }
+      .app-shell { height: auto; min-height: 100vh; }
+      .app-header { flex-direction: column; align-items: stretch; }
+      .main-grid { grid-template-columns: 1fr; }
+      .canvas-stage { min-height: 360px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ======================================================================
+         HEADER: TIÊU ĐỀ & 3 NÚT CHẾ ĐỘ PHÂN HÓA
+         ====================================================================== -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 44 44" width="34" height="34">
+            <rect x="6" y="10" width="32" height="24" rx="2" fill="#DBEAFE" stroke="#DC2626" stroke-width="3.5" />
+            <line x1="16.6" y1="10" x2="16.6" y2="34" stroke="#3B82F6" stroke-width="1.8" />
+            <line x1="27.3" y1="10" x2="27.3" y2="34" stroke="#3B82F6" stroke-width="1.8" />
+            <line x1="6" y1="22" x2="38" y2="22" stroke="#3B82F6" stroke-width="1.8" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>Phòng thí nghiệm Chu vi &amp; Diện tích</h1>
+        </div>
+      </div>
+
+      <nav class="mode-switcher" aria-label="Chọn chế độ phân hóa">
+        <button type="button" class="mode-btn active" data-mode="explore">Khám phá</button>
+        <button type="button" class="mode-btn" data-mode="practice">Thực hành</button>
+        <button type="button" class="mode-btn" data-mode="challenge">Thử thách</button>
+      </nav>
+    </header>
+
+    <!-- ======================================================================
+         KHU VỰC CHÍNH 2 CỘT: MẶT PHẲNG LƯỚI (60%) | ĐIỀU KHIỂN & PHÂN TÍCH (40%)
+         ====================================================================== -->
+    <main class="main-grid">
+      <!-- CỘT TRÁI: MẶT PHẲNG LƯỚI Ô VUÔNG ĐƠN VỊ 1 CM² -->
+      <section class="panel visual-panel" aria-label="Mặt phẳng lưới ô vuông trực quan">
+        <div class="visual-top-bar">
+          <div class="shape-title-group">
+            <span id="shapeNameTag" class="shape-name-tag">Hình chữ nhật (5 cm × 3 cm)</span>
+            <span id="squareBadge" class="square-badge hidden">★ Hình vuông đặc biệt!</span>
+          </div>
+          <div class="unit-legend">
+            <span class="unit-swatch"></span>
+            <span>Mỗi ô vuông = 1 cm<sup>2</sup></span>
+          </div>
+        </div>
+
+        <div class="canvas-stage">
+          <svg id="labSvg" viewBox="0 0 620 600" preserveAspectRatio="xMidYMid meet" aria-label="Hình trực quan trên lưới ô vuông"></svg>
+        </div>
+
+        <div id="liveNarration" class="live-narration">
+          <div id="narrationSteps" class="narration-steps">
+            Hãy kéo thanh trượt để thay đổi kích thước, sau đó bấm <strong>Đo Chu vi</strong> (viền đỏ bên ngoài) hoặc <strong>Đo Diện tích</strong> (lát ô vuông xanh bên trong).
+          </div>
+          <div id="narrationResult" class="narration-result hidden"></div>
+        </div>
+      </section>
+
+      <!-- CỘT PHẢI: BẢNG ĐIỀU KHIỂN & PHÂN TÍCH TOÁN HỌC -->
+      <section class="panel control-panel" aria-label="Bảng điều khiển và phân tích">
+        <!-- 0. CHỌN NHANH MÀU ĐƯỜNG VIỀN HÌNH (KHÔNG DÙNG MÀU ĐEN) -->
+        <div class="color-picker-row" aria-label="Chọn màu đường viền hình">
+          <span class="color-picker-label">Màu viền hình:</span>
+          <div class="color-swatches">
+            <button type="button" class="color-swatch-btn active" data-color="#6d28d9" style="--swatch-color:#6d28d9;" title="Tím đậm">
+              <span class="color-dot"></span>Tím
+            </button>
+            <button type="button" class="color-swatch-btn" data-color="#0f766e" style="--swatch-color:#0f766e;" title="Xanh ngọc đậm">
+              <span class="color-dot"></span>Ngọc
+            </button>
+            <button type="button" class="color-swatch-btn" data-color="#c2410c" style="--swatch-color:#c2410c;" title="Cam đất">
+              <span class="color-dot"></span>Cam
+            </button>
+            <button type="button" class="color-swatch-btn" data-color="#1d4ed8" style="--swatch-color:#1d4ed8;" title="Xanh lam đậm">
+              <span class="color-dot"></span>Lam
+            </button>
+          </div>
+        </div>
+
+        <!-- 1. KHỐI THANH TRƯỢT ĐIỀU CHỈNH KÍCH THƯỚC (Dùng cho Khám phá & Thử thách) -->
+        <div id="sliderCard" class="card-box">
+          <div class="card-title">
+            <span>Điều chỉnh kích thước (1 cm – 10 cm)</span>
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-header">
+              <span id="lblHoriz">Cạnh ngang (Chiều dài):</span>
+              <span id="valHoriz" class="slider-val">5 cm</span>
+            </div>
+            <div class="slider-controls">
+              <button type="button" class="step-btn" id="wMinus" aria-label="Giảm cạnh ngang">−</button>
+              <input type="range" id="wSlider" min="1" max="10" value="5" aria-label="Thanh trượt cạnh ngang" />
+              <button type="button" class="step-btn" id="wPlus" aria-label="Tăng cạnh ngang">+</button>
+            </div>
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-header">
+              <span id="lblVert">Cạnh dọc (Chiều rộng):</span>
+              <span id="valVert" class="slider-val">3 cm</span>
+            </div>
+            <div class="slider-controls">
+              <button type="button" class="step-btn" id="hMinus" aria-label="Giảm cạnh dọc">−</button>
+              <input type="range" id="hSlider" min="1" max="10" value="3" aria-label="Thanh trượt cạnh dọc" />
+              <button type="button" class="step-btn" id="hPlus" aria-label="Tăng cạnh dọc">+</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. KHỐI CHẾ ĐỘ KHÁM PHÁ -->
+        <div id="exploreControls" style="display:flex; flex-direction:column; gap:10px;">
+          <div class="card-box">
+            <div class="card-title">Thao tác đo trực quan (Bước C – P)</div>
+            <div class="btn-grid">
+              <button type="button" id="btnMeasurePerim" class="btn btn-red">Đo Chu vi (cm)</button>
+              <button type="button" id="btnMeasureArea" class="btn btn-blue">Đo Diện tích (cm<sup>2</sup>)</button>
+            </div>
+            <button type="button" id="btnResetEffect" class="btn btn-soft" style="width:100%;">Đặt lại hiệu ứng</button>
+          </div>
+
+          <!-- Công tắc bật/tắt Công thức trừu tượng (Bước A) -->
+          <div id="formulaToggleRow" class="toggle-row" role="switch" aria-checked="false" tabindex="0">
+            <span class="toggle-label">Hiện công thức trừu tượng (Bước A)</span>
+            <div class="switch-pill" aria-hidden="true"></div>
+          </div>
+
+          <div id="formulaCard" class="formula-card hidden">
+            <div id="formulaPerimLine" class="formula-line f-perim"></div>
+            <div id="formulaAreaLine" class="formula-line f-area"></div>
+          </div>
+        </div>
+
+        <!-- 3. KHỐI CHẾ ĐỘ THỰC HÀNH -->
+        <div id="practiceControls" class="hidden" style="display:flex; flex-direction:column; gap:10px;">
+          <div class="card-box">
+            <div class="card-title">Luyện tập tính độc lập (Ẩn lưới &amp; công thức)</div>
+            <p style="font-size:16px; font-weight:600; color:var(--text-muted);">
+              Học sinh tự tính Chu vi và Diện tích vào bảng con (hoặc nhập dự đoán bên dưới), sau đó bấm Kiểm chứng trực quan.
+            </p>
+            <button type="button" id="btnRandomShape" class="btn btn-teal" style="width:100%;">
+              Tạo hình ngẫu nhiên
+            </button>
+
+            <div class="predict-grid">
+              <div class="predict-field">
+                <label for="inpPredPerim">Dự đoán Chu vi:</label>
+                <div class="predict-input-wrap">
+                  <input type="number" id="inpPredPerim" min="1" max="100" placeholder="?" />
+                  <span class="predict-unit">cm</span>
+                </div>
+              </div>
+              <div class="predict-field">
+                <label for="inpPredArea">Dự đoán Diện tích:</label>
+                <div class="predict-input-wrap">
+                  <input type="number" id="inpPredArea" min="1" max="200" placeholder="?" />
+                  <span class="predict-unit">cm<sup>2</sup></span>
+                </div>
+              </div>
+            </div>
+
+            <button type="button" id="btnVerifyPractice" class="btn btn-blue" style="width:100%;">
+              Kiểm chứng trực quan
+            </button>
+          </div>
+
+          <div id="practiceFeedback" class="feedback-box hidden"></div>
+        </div>
+
+        <!-- 4. KHỐI CHẾ ĐỘ THỬ THÁCH -->
+        <div id="challengeControls" class="hidden" style="display:flex; flex-direction:column; gap:10px;">
+          <div class="card-box" style="background:var(--purple-soft); border-color:var(--purple-border);">
+            <div class="card-title" style="color:#4C1D95;">Chọn mục tiêu Diện tích:</div>
+            <div class="target-switcher">
+              <button type="button" class="target-btn active" data-target="12">12 cm<sup>2</sup></button>
+              <button type="button" class="target-btn" data-target="16">16 cm<sup>2</sup></button>
+            </div>
+            <p id="challengePrompt" style="font-size:17px; font-weight:700; color:#4C1D95;">
+              Hãy kéo thanh trượt để tạo ra các hình chữ nhật (hoặc hình vuông) khác nhau có cùng diện tích bằng 12 cm<sup>2</sup> rồi bấm Ghi nhận hình này!
+            </p>
+            <div class="btn-grid">
+              <button type="button" id="btnRecordShape" class="btn btn-purple">Ghi nhận hình này</button>
+              <button type="button" id="btnClearTable" class="btn btn-soft">Làm mới bảng</button>
+            </div>
+          </div>
+
+          <div id="challengeFeedback" class="feedback-box hidden"></div>
+
+          <div class="card-box" style="padding:10px;">
+            <div class="card-title">
+              <span>Bảng so sánh các hình đã tìm được</span>
+              <span id="challengeCountBadge" style="font-size:15px; color:var(--purple-dark);">0 / 2 hình</span>
+            </div>
+            <table class="compare-table" aria-label="Bảng so sánh các hình đã tìm được">
+              <thead>
+                <tr>
+                  <th>Tên hình</th>
+                  <th>Kích thước</th>
+                  <th>Diện tích</th>
+                  <th>Chu vi</th>
+                </tr>
+              </thead>
+              <tbody id="challengeTableBody">
+                <tr>
+                  <td colspan="4" style="color:#94A3B8; font-weight:600; padding:12px;">Chưa có hình nào được ghi nhận.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div id="challengeConclusion" class="conclusion-banner hidden"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ======================================================================
+         1. HẰNG SỐ HÌNH HỌC SVG (LƯỚI 10 x 10 Ô CHUẨN 1:1)
+         ====================================================================== */
+      const GRID_MAX = 10;
+      const CELL = 46;              // Mỗi ô 1 cm² là 46x46px -> 10x10 = 460x460px
+      const BOARD_SIZE = GRID_MAX * CELL;
+      const OFFSET_X = 80;          // Căn giữa trong viewBox 620 x 600
+      const OFFSET_Y = 70;
+      const SVG_NS = 'http://www.w3.org/2000/svg';
+
+      /* ======================================================================
+         2. TRẠNG THÁI ỨNG DỤNG
+         ====================================================================== */
+      const state = {
+        mode: 'explore',            // 'explore' | 'practice' | 'challenge'
+        w: 5,                       // Cạnh ngang (1..10 cm)
+        h: 3,                       // Cạnh dọc (1..10 cm)
+        borderColor: '#6d28d9',     // Màu đường viền hình mặc định: Tím đậm (không dùng màu đen)
+        showFormula: false,         // Công tắc Bước A ở chế độ Khám phá
+        practiceVerified: false,    // Đã bấm Kiểm chứng ở chế độ Thực hành chưa
+        challengeTarget: 12,        // 12 hoặc 16 cm²
+        recordedShapes: [],         // [{ key, name, longSide, shortSide, area, perim }]
+        timers: [],                 // Quản lý toàn bộ setTimeout để dọn sạch khi đổi trạng thái
+        rafId: null                 // Quản lý requestAnimationFrame hiệu ứng viền đỏ
+      };
+
+      /* ======================================================================
+         3. THAM CHIẾU DOM
+         ====================================================================== */
+      const els = {
+        modeBtns: document.querySelectorAll('.mode-btn'),
+        colorBtns: document.querySelectorAll('.color-swatch-btn'),
+        shapeNameTag: document.getElementById('shapeNameTag'),
+        squareBadge: document.getElementById('squareBadge'),
+        labSvg: document.getElementById('labSvg'),
+        liveNarration: document.getElementById('liveNarration'),
+        narrationSteps: document.getElementById('narrationSteps'),
+        narrationResult: document.getElementById('narrationResult'),
+
+        sliderCard: document.getElementById('sliderCard'),
+        lblHoriz: document.getElementById('lblHoriz'),
+        lblVert: document.getElementById('lblVert'),
+        valHoriz: document.getElementById('valHoriz'),
+        valVert: document.getElementById('valVert'),
+        wSlider: document.getElementById('wSlider'),
+        hSlider: document.getElementById('hSlider'),
+        wMinus: document.getElementById('wMinus'),
+        wPlus: document.getElementById('wPlus'),
+        hMinus: document.getElementById('hMinus'),
+        hPlus: document.getElementById('hPlus'),
+
+        exploreControls: document.getElementById('exploreControls'),
+        btnMeasurePerim: document.getElementById('btnMeasurePerim'),
+        btnMeasureArea: document.getElementById('btnMeasureArea'),
+        btnResetEffect: document.getElementById('btnResetEffect'),
+        formulaToggleRow: document.getElementById('formulaToggleRow'),
+        formulaCard: document.getElementById('formulaCard'),
+        formulaPerimLine: document.getElementById('formulaPerimLine'),
+        formulaAreaLine: document.getElementById('formulaAreaLine'),
+
+        practiceControls: document.getElementById('practiceControls'),
+        btnRandomShape: document.getElementById('btnRandomShape'),
+        inpPredPerim: document.getElementById('inpPredPerim'),
+        inpPredArea: document.getElementById('inpPredArea'),
+        btnVerifyPractice: document.getElementById('btnVerifyPractice'),
+        practiceFeedback: document.getElementById('practiceFeedback'),
+
+        challengeControls: document.getElementById('challengeControls'),
+        targetBtns: document.querySelectorAll('.target-btn'),
+        challengePrompt: document.getElementById('challengePrompt'),
+        btnRecordShape: document.getElementById('btnRecordShape'),
+        btnClearTable: document.getElementById('btnClearTable'),
+        challengeFeedback: document.getElementById('challengeFeedback'),
+        challengeCountBadge: document.getElementById('challengeCountBadge'),
+        challengeTableBody: document.getElementById('challengeTableBody'),
+        challengeConclusion: document.getElementById('challengeConclusion')
+      };
+
+      /* ======================================================================
+         4. HÀM TIỆN ÍCH & DỌN DẸP HIỆU ỨNG
+         ====================================================================== */
+      function clearAnimations() {
+        state.timers.forEach(id => clearTimeout(id));
+        state.timers = [];
+        if (state.rafId !== null) {
+          cancelAnimationFrame(state.rafId);
+          state.rafId = null;
+        }
+      }
+
+      function schedule(fn, delay) {
+        const id = setTimeout(fn, delay);
+        state.timers.push(id);
+        return id;
+      }
+
+      function clamp(val, min, max) {
+        return Math.max(min, Math.min(max, val));
+      }
+
+      function randInt(min, max) {
+        return Math.floor(Math.random() * (max - min + 1)) + min;
+      }
+
+      function createSvgEl(tag, attrs = {}) {
+        const el = document.createElementNS(SVG_NS, tag);
+        for (const [k, v] of Object.entries(attrs)) {
+          el.setAttribute(k, String(v));
+        }
+        return el;
+      }
+
+      function getShapeMetrics() {
+        const w = state.w;
+        const h = state.h;
+        const isSquare = w === h;
+        const longSide = Math.max(w, h);
+        const shortSide = Math.min(w, h);
+        const perim = (w + h) * 2;
+        const area = w * h;
+        // Căn giữa hình trên lưới 10x10
+        const startCol = Math.floor((GRID_MAX - w) / 2);
+        const startRow = Math.floor((GRID_MAX - h) / 2);
+        const rx = OFFSET_X + startCol * CELL;
+        const ry = OFFSET_Y + startRow * CELL;
+        const rw = w * CELL;
+        const rh = h * CELL;
+        return { w, h, isSquare, longSide, shortSide, perim, area, rx, ry, rw, rh };
+      }
+
+      /* ======================================================================
+         5. VẼ MẶT PHẲNG LƯỚI & HÌNH CHỮ NHẬT / HÌNH VUÔNG BẰNG SVG
+         ====================================================================== */
+      function renderSvgBase() {
+        const svg = els.labSvg;
+        svg.innerHTML = '';
+        const m = getShapeMetrics();
+        const showInnerGrid = (state.mode !== 'practice') || state.practiceVerified;
+
+        // 1. Nền lưới 10x10 nhạt làm mặt phẳng tham chiếu
+        const bgGroup = createSvgEl('g', { id: 'bgGridGroup' });
+        bgGroup.appendChild(createSvgEl('rect', {
+          x: OFFSET_X, y: OFFSET_Y, width: BOARD_SIZE, height: BOARD_SIZE,
+          fill: '#FFFFFF', stroke: '#CBD5E1', 'stroke-width': 2, rx: 4
+        }));
+
+        for (let i = 1; i < GRID_MAX; i++) {
+          // Đường dọc
+          bgGroup.appendChild(createSvgEl('line', {
+            x1: OFFSET_X + i * CELL, y1: OFFSET_Y,
+            x2: OFFSET_X + i * CELL, y2: OFFSET_Y + BOARD_SIZE,
+            stroke: '#E2E8F0', 'stroke-width': 1.2
+          }));
+          // Đường ngang
+          bgGroup.appendChild(createSvgEl('line', {
+            x1: OFFSET_X, y1: OFFSET_Y + i * CELL,
+            x2: OFFSET_X + BOARD_SIZE, y2: OFFSET_Y + i * CELL,
+            stroke: '#E2E8F0', 'stroke-width': 1.2
+          }));
+        }
+        svg.appendChild(bgGroup);
+
+        // 2. Hình chữ nhật / hình vuông chính
+        const shapeGroup = createSvgEl('g', { id: 'mainShapeGroup' });
+        shapeGroup.appendChild(createSvgEl('rect', {
+          id: 'mainShapeRect',
+          x: m.rx, y: m.ry, width: m.rw, height: m.rh,
+          fill: showInnerGrid ? '#F8FAFC' : '#F1F5F9',
+          stroke: state.borderColor, 'stroke-width': 4, rx: 2
+        }));
+
+        // Lưới ô vuông 1 cm² bên trong hình (ẩn khi đang Thực hành chưa kiểm chứng)
+        if (showInnerGrid) {
+          for (let c = 1; c < m.w; c++) {
+            shapeGroup.appendChild(createSvgEl('line', {
+              x1: m.rx + c * CELL, y1: m.ry,
+              x2: m.rx + c * CELL, y2: m.ry + m.rh,
+              stroke: '#94A3B8', 'stroke-width': 1.6
+            }));
+          }
+          for (let r = 1; r < m.h; r++) {
+            shapeGroup.appendChild(createSvgEl('line', {
+              x1: m.rx, y1: m.ry + r * CELL,
+              x2: m.rx + m.rw, y2: m.ry + r * CELL,
+              stroke: '#94A3B8', 'stroke-width': 1.6
+            }));
+          }
+        } else {
+          // Dấu hỏi lớn ở giữa khi ẩn lưới trong chế độ Thực hành
+          const qText = createSvgEl('text', {
+            x: m.rx + m.rw / 2,
+            y: m.ry + m.rh / 2 + 12,
+            'text-anchor': 'middle',
+            'font-size': 36,
+            'font-weight': 900,
+            fill: '#94A3B8'
+          });
+          qText.textContent = '?';
+          shapeGroup.appendChild(qText);
+        }
+        svg.appendChild(shapeGroup);
+
+        // 3. Lớp chứa hiệu ứng lát ô vuông Diện tích
+        svg.appendChild(createSvgEl('g', { id: 'areaLayer' }));
+
+        // 4. Lớp chứa hiệu ứng đường viền đỏ Chu vi
+        svg.appendChild(createSvgEl('g', { id: 'perimLayer' }));
+
+        // 5. Nhãn kích thước 4 cạnh bên ngoài hình (cỡ chữ cực lớn)
+        const labelGroup = createSvgEl('g', { id: 'dimensionLabels' });
+        const addDimLabel = (x, y, text, anchor = 'middle') => {
+          const t = createSvgEl('text', {
+            x, y,
+            'text-anchor': anchor,
+            'font-size': 23,
+            'font-weight': 900,
+            fill: '#0F172A'
+          });
+          t.textContent = text;
+          labelGroup.appendChild(t);
+        };
+
+        // Trên & Dưới
+        addDimLabel(m.rx + m.rw / 2, m.ry - 16, `${m.w} cm`, 'middle');
+        addDimLabel(m.rx + m.rw / 2, m.ry + m.rh + 32, `${m.w} cm`, 'middle');
+        // Trái & Phải
+        addDimLabel(m.rx - 14, m.ry + m.rh / 2 + 8, `${m.h} cm`, 'end');
+        addDimLabel(m.rx + m.rw + 14, m.ry + m.rh / 2 + 8, `${m.h} cm`, 'start');
+
+        svg.appendChild(labelGroup);
+      }
+
+      /* ======================================================================
+         6. HIỆU ỨNG ĐO CHU VI (ĐƯỜNG VIỀN ĐỎ ĐẬM CHẠY 4 CẠNH + CỘNG DỒN)
+         ====================================================================== */
+      function runMeasurePerimeter(onComplete) {
+        clearAnimations();
+        renderSvgBase();
+
+        const m = getShapeMetrics();
+        const perimLayer = document.getElementById('perimLayer');
+        if (!perimLayer) return;
+
+        els.liveNarration.className = 'live-narration is-perim';
+        els.narrationResult.classList.add('hidden');
+        els.narrationSteps.innerHTML = `Bắt đầu đo đường viền bên ngoài (Chu vi)...`;
+
+        // 4 cạnh theo chiều kim đồng hồ: Trên -> Phải -> Dưới -> Trái
+        const edges = [
+          { x1: m.rx, y1: m.ry, x2: m.rx + m.rw, y2: m.ry, len: m.w, name: 'Cạnh trên' },
+          { x1: m.rx + m.rw, y1: m.ry, x2: m.rx + m.rw, y2: m.ry + m.rh, len: m.h, name: 'Cạnh phải' },
+          { x1: m.rx + m.rw, y1: m.ry + m.rh, x2: m.rx, y2: m.ry + m.rh, len: m.w, name: 'Cạnh dưới' },
+          { x1: m.rx, y1: m.ry + m.rh, x2: m.rx, y2: m.ry, len: m.h, name: 'Cạnh trái' }
+        ];
+
+        // Điểm sáng dẫn đường màu đỏ cam
+        const dot = createSvgEl('circle', {
+          cx: edges[0].x1, cy: edges[0].y1, r: 9,
+          fill: '#FEF08A', stroke: '#DC2626', 'stroke-width': 4
+        });
+        perimLayer.appendChild(dot);
+
+        let runningSum = 0;
+        const stepStrings = [];
+        const EDGE_DURATION = 420; // ms mỗi cạnh
+
+        function animateEdge(idx) {
+          if (idx >= edges.length) {
+            dot.remove();
+            els.narrationResult.className = 'narration-result res-perim';
+            els.narrationResult.innerHTML = `Chu vi = ${m.perim} cm`;
+            els.narrationResult.classList.remove('hidden');
+            if (typeof onComplete === 'function') onComplete();
+            return;
+          }
+
+          const e = edges[idx];
+          const pxLen = Math.hypot(e.x2 - e.x1, e.y2 - e.y1);
+          const line = createSvgEl('line', {
+            x1: e.x1, y1: e.y1, x2: e.x2, y2: e.y2,
+            stroke: '#DC2626', 'stroke-width': 7, 'stroke-linecap': 'round',
+            'stroke-dasharray': pxLen,
+            'stroke-dashoffset': pxLen
+          });
+          perimLayer.insertBefore(line, dot);
+
+          const startTime = performance.now();
+
+          function frame(now) {
+            const p = Math.min(1, (now - startTime) / EDGE_DURATION);
+            line.setAttribute('stroke-dashoffset', String(pxLen * (1 - p)));
+            dot.setAttribute('cx', String(e.x1 + (e.x2 - e.x1) * p));
+            dot.setAttribute('cy', String(e.y1 + (e.y2 - e.y1) * p));
+
+            if (p < 1) {
+              state.rafId = requestAnimationFrame(frame);
+            } else {
+              state.rafId = null;
+              runningSum += e.len;
+              if (idx === 0) {
+                stepStrings.push(`<strong>${e.len} cm</strong>`);
+              } else {
+                stepStrings.push(`+ ${e.len} cm = <strong>${runningSum} cm</strong>`);
+              }
+              els.narrationSteps.innerHTML = `Cộng dồn 4 cạnh: ${stepStrings.join(' → ')}`;
+              schedule(() => animateEdge(idx + 1), 160);
+            }
+          }
+
+          state.rafId = requestAnimationFrame(frame);
+        }
+
+        animateEdge(0);
+      }
+
+      /* ======================================================================
+         7. HIỆU ỨNG ĐO DIỆN TÍCH (LÁT Ô VUÔNG XANH THEO HÀNG + ĐÁNH SỐ 1..N)
+         ====================================================================== */
+      function runMeasureArea(onComplete) {
+        clearAnimations();
+        renderSvgBase();
+
+        const m = getShapeMetrics();
+        const areaLayer = document.getElementById('areaLayer');
+        if (!areaLayer) return;
+
+        els.liveNarration.className = 'live-narration is-area';
+        els.narrationResult.classList.add('hidden');
+        els.narrationSteps.innerHTML = `Bắt đầu lát kín các ô vuông 1 cm<sup>2</sup> theo từng hàng...`;
+
+        // Tốc độ lát tự động tối ưu theo tổng số ô để không quá lâu khi hình lớn (tối đa ~2.2 giây)
+        const cellDelay = m.area <= 16 ? 75 : (m.area <= 40 ? 40 : 20);
+        const rowSummaries = [];
+        let count = 0;
+
+        for (let r = 0; r < m.h; r++) {
+          for (let c = 0; c < m.w; c++) {
+            const currentIdx = count + 1;
+            const isEndOfRow = (c === m.w - 1);
+            const rowNum = r + 1;
+            const totalAtRow = rowNum * m.w;
+            const delay = count * cellDelay;
+
+            schedule(() => {
+              const cx = m.rx + c * CELL;
+              const cy = m.ry + r * CELL;
+
+              const rect = createSvgEl('rect', {
+                x: cx + 1.5, y: cy + 1.5,
+                width: CELL - 3, height: CELL - 3,
+                fill: '#DBEAFE', stroke: '#3B82F6', 'stroke-width': 2.2, rx: 4
+              });
+              areaLayer.appendChild(rect);
+
+              const numText = createSvgEl('text', {
+                x: cx + CELL / 2,
+                y: cy + CELL / 2 + 7,
+                'text-anchor': 'middle',
+                'font-size': currentIdx >= 100 ? 15 : 19,
+                'font-weight': 800,
+                fill: '#1D4ED8'
+              });
+              numText.textContent = String(currentIdx);
+              areaLayer.appendChild(numText);
+
+              if (isEndOfRow) {
+                rowSummaries.push(`Hàng ${rowNum}: <strong>${totalAtRow} ô</strong>`);
+                const displayRows = rowSummaries.length <= 4
+                  ? rowSummaries.join(' → ')
+                  : `${rowSummaries[0]} → ... → ${rowSummaries[rowSummaries.length - 1]}`;
+                els.narrationSteps.innerHTML = `Đếm theo hàng: ${displayRows}`;
+              }
+
+              if (currentIdx === m.area) {
+                const displayRows = rowSummaries.length <= 3
+                  ? rowSummaries.join(' → ')
+                  : `${rowSummaries[0]} → ... → Hàng ${m.h}: <strong>${m.area} ô</strong>`;
+                els.narrationSteps.innerHTML = `${displayRows} &nbsp;(<strong style="color:#1D4ED8;">${m.w} ô × ${m.h} hàng = ${m.area} ô</strong>)`;
+                els.narrationResult.className = 'narration-result res-area';
+                els.narrationResult.innerHTML = `Diện tích = ${m.area} cm<sup>2</sup>`;
+                els.narrationResult.classList.remove('hidden');
+                if (typeof onComplete === 'function') onComplete();
+              }
+            }, delay);
+
+            count++;
+          }
+        }
+      }
+
+      /* ======================================================================
+         8. CẬP NHẬT GIAO DIỆN TOÀN BỘ (RENDER ALL)
+         ====================================================================== */
+      function resetNarrationDefault() {
+        els.liveNarration.className = 'live-narration';
+        els.narrationResult.classList.add('hidden');
+        if (state.mode === 'explore') {
+          els.narrationSteps.innerHTML = `Kéo thanh trượt để đổi kích thước, sau đó bấm <strong>Đo Chu vi</strong> (viền đỏ) hoặc <strong>Đo Diện tích</strong> (ô xanh).`;
+        } else if (state.mode === 'practice') {
+          els.narrationSteps.innerHTML = state.practiceVerified
+            ? `Đã kiểm chứng trực quan! Bấm <strong>Tạo hình ngẫu nhiên</strong> để luyện tập tiếp.`
+            : `Hãy tự tính Chu vi (cm) và Diện tích (cm<sup>2</sup>) trên bảng con rồi bấm <strong>Kiểm chứng trực quan</strong>.`;
+        } else {
+          els.narrationSteps.innerHTML = `Hãy điều chỉnh hai cạnh sao cho tổng số ô vuông bên trong đúng bằng <strong>${state.challengeTarget} cm<sup>2</sup></strong> rồi bấm <strong>Ghi nhận hình này</strong>.`;
+        }
+      }
+
+      function renderUI() {
+        const m = getShapeMetrics();
+
+        // Cập nhật nhãn tiêu đề hình & Huy hiệu Hình vuông đặc biệt
+        if (m.isSquare) {
+          els.shapeNameTag.textContent = `Hình vuông (Cạnh ${m.w} cm)`;
+          els.squareBadge.classList.remove('hidden');
+          els.lblHoriz.textContent = 'Cạnh ngang (Cạnh hình vuông):';
+          els.lblVert.textContent = 'Cạnh dọc (Cạnh hình vuông):';
+        } else {
+          els.shapeNameTag.textContent = `Hình chữ nhật (Dài ${m.longSide} cm, Rộng ${m.shortSide} cm)`;
+          els.squareBadge.classList.add('hidden');
+          els.lblHoriz.textContent = m.w > m.h ? 'Cạnh ngang (Chiều dài):' : 'Cạnh ngang (Chiều rộng):';
+          els.lblVert.textContent = m.h > m.w ? 'Cạnh dọc (Chiều dài):' : 'Cạnh dọc (Chiều rộng):';
+        }
+
+        // Đồng bộ thanh trượt
+        els.wSlider.value = String(m.w);
+        els.hSlider.value = String(m.h);
+        els.valHoriz.textContent = `${m.w} cm`;
+        els.valVert.textContent = `${m.h} cm`;
+
+        // Cập nhật Công thức trừu tượng (Bước A)
+        els.formulaToggleRow.classList.toggle('is-on', state.showFormula);
+        els.formulaToggleRow.setAttribute('aria-checked', String(state.showFormula));
+        els.formulaCard.classList.toggle('hidden', !state.showFormula);
+
+        if (m.isSquare) {
+          els.formulaPerimLine.innerHTML =
+            `<span class="formula-sub">Chu vi hình vuông = Cạnh × 4</span>` +
+            `${m.w} × 4 = <strong>${m.perim} cm</strong>`;
+          els.formulaAreaLine.innerHTML =
+            `<span class="formula-sub">Diện tích hình vuông = Cạnh × Cạnh</span>` +
+            `${m.w} × ${m.w} = <strong>${m.area} cm<sup>2</sup></strong>`;
+        } else {
+          els.formulaPerimLine.innerHTML =
+            `<span class="formula-sub">Chu vi hình chữ nhật = (Dài + Rộng) × 2</span>` +
+            `(${m.longSide} + ${m.shortSide}) × 2 = <strong>${m.perim} cm</strong>`;
+          els.formulaAreaLine.innerHTML =
+            `<span class="formula-sub">Diện tích hình chữ nhật = Dài × Rộng</span>` +
+            `${m.longSide} × ${m.shortSide} = <strong>${m.area} cm<sup>2</sup></strong>`;
+        }
+
+        renderSvgBase();
+      }
+
+      /* ======================================================================
+         9. CHUYỂN CHẾ ĐỘ PHÂN HÓA
+         ====================================================================== */
+      function switchMode(newMode) {
+        clearAnimations();
+        state.mode = newMode;
+        els.modeBtns.forEach(b => b.classList.toggle('active', b.dataset.mode === newMode));
+
+        const isExplore = newMode === 'explore';
+        const isPractice = newMode === 'practice';
+        const isChallenge = newMode === 'challenge';
+
+        els.sliderCard.classList.toggle('hidden', isPractice);
+        els.exploreControls.classList.toggle('hidden', !isExplore);
+        els.practiceControls.classList.toggle('hidden', !isPractice);
+        els.challengeControls.classList.toggle('hidden', !isChallenge);
+
+        if (isPractice) {
+          generateRandomPracticeShape();
+        } else if (isChallenge) {
+          setChallengeTarget(state.challengeTarget);
+        } else {
+          resetNarrationDefault();
+          renderUI();
+        }
+      }
+
+      /* ======================================================================
+         10. LOGIC CHẾ ĐỘ THỰC HÀNH
+         ====================================================================== */
+      function generateRandomPracticeShape() {
+        clearAnimations();
+        state.practiceVerified = false;
+        // Xác suất ~25% tạo hình vuông đặc biệt
+        if (Math.random() < 0.25) {
+          const s = randInt(2, 9);
+          state.w = s;
+          state.h = s;
+        } else {
+          state.w = randInt(2, 10);
+          state.h = randInt(2, 10);
+        }
+        els.inpPredPerim.value = '';
+        els.inpPredArea.value = '';
+        els.practiceFeedback.classList.add('hidden');
+        resetNarrationDefault();
+        renderUI();
+      }
+
+      function verifyPractice() {
+        clearAnimations();
+        state.practiceVerified = true;
+        renderUI();
+
+        const m = getShapeMetrics();
+        const rawP = els.inpPredPerim.value.trim();
+        const rawA = els.inpPredArea.value.trim();
+
+        // Chạy kiểm chứng lần lượt Chu vi -> Diện tích
+        runMeasurePerimeter(() => {
+          schedule(() => {
+            runMeasureArea(() => {
+              els.practiceFeedback.classList.remove('hidden');
+              if (rawP === '' && rawA === '') {
+                els.practiceFeedback.className = 'feedback-box ok';
+                els.practiceFeedback.innerHTML =
+                  `Kết quả chính xác: <strong>Chu vi = ${m.perim} cm</strong> và <strong>Diện tích = ${m.area} cm<sup>2</sup></strong>. Các con hãy đối chiếu với bảng con của mình nhé!`;
+              } else {
+                const uP = parseInt(rawP, 10);
+                const uA = parseInt(rawA, 10);
+                const pOk = uP === m.perim;
+                const aOk = uA === m.area;
+
+                if (pOk && aOk) {
+                  els.practiceFeedback.className = 'feedback-box ok';
+                  els.practiceFeedback.innerHTML =
+                    `Xuất sắc! Con tính đúng cả <strong>Chu vi (${m.perim} cm)</strong> và <strong>Diện tích (${m.area} cm<sup>2</sup>)</strong>!`;
+                } else if (pOk && !aOk) {
+                  els.practiceFeedback.className = 'feedback-box warn';
+                  els.practiceFeedback.innerHTML =
+                    `Con tính đúng Chu vi (${m.perim} cm) rồi! Chú ý Diện tích đúng là <strong>${m.w} × ${m.h} = ${m.area} cm<sup>2</sup></strong> nhé.`;
+                } else if (!pOk && aOk) {
+                  els.practiceFeedback.className = 'feedback-box warn';
+                  els.practiceFeedback.innerHTML =
+                    `Con tính đúng Diện tích (${m.area} cm<sup>2</sup>) rồi! Chú ý Chu vi đúng là <strong>(${m.w} + ${m.h}) × 2 = ${m.perim} cm</strong> nhé.`;
+                } else {
+                  els.practiceFeedback.className = 'feedback-box err';
+                  els.practiceFeedback.innerHTML =
+                    `Chưa chính xác! Hãy xem lại mô hình: <strong>Chu vi = ${m.perim} cm</strong> (viền ngoài) và <strong>Diện tích = ${m.area} cm<sup>2</sup></strong> (ô bên trong).`;
+                }
+              }
+            });
+          }, 550);
+        });
+      }
+
+      /* ======================================================================
+         11. LOGIC CHẾ ĐỘ THỬ THÁCH (BÀI TOÁN NGƯỢC CÙNG DIỆN TÍCH)
+         ====================================================================== */
+      function setChallengeTarget(targetArea) {
+        clearAnimations();
+        state.challengeTarget = targetArea;
+        state.recordedShapes = [];
+        els.targetBtns.forEach(b => b.classList.toggle('active', parseInt(b.dataset.target, 10) === targetArea));
+        els.challengePrompt.innerHTML =
+          `Hãy kéo thanh trượt để tạo ra các hình chữ nhật (hoặc hình vuông) khác nhau có cùng diện tích bằng <strong>${targetArea} cm<sup>2</sup></strong> rồi bấm <strong>Ghi nhận hình này</strong>!`;
+        els.challengeFeedback.classList.add('hidden');
+        els.challengeConclusion.classList.add('hidden');
+        renderChallengeTable();
+        resetNarrationDefault();
+        renderUI();
+      }
+
+      function renderChallengeTable() {
+        const list = state.recordedShapes;
+        els.challengeCountBadge.textContent = `${list.length} / 2 hình`;
+        const tbody = els.challengeTableBody;
+
+        if (list.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="4" style="color:#94A3B8; font-weight:600; padding:12px;">Chưa có hình nào được ghi nhận.</td></tr>`;
+          return;
+        }
+
+        tbody.innerHTML = list.map(item => `
+          <tr>
+            <td style="color:${item.isSquare ? '#92400E' : '#1E293B'};">${item.name}</td>
+            <td>${item.longSide} cm × ${item.shortSide} cm</td>
+            <td style="color:#1D4ED8;">${item.area} cm<sup>2</sup></td>
+            <td style="color:#DC2626; font-weight:900;">${item.perim} cm</td>
+          </tr>
+        `).join('');
+      }
+
+      function recordChallengeShape() {
+        const m = getShapeMetrics();
+        const target = state.challengeTarget;
+        els.challengeFeedback.classList.remove('hidden');
+
+        if (m.area !== target) {
+          els.challengeFeedback.className = 'feedback-box warn';
+          els.challengeFeedback.innerHTML =
+            `Hình này có diện tích <strong>${m.area} cm<sup>2</sup></strong>, hãy điều chỉnh thanh trượt để được đúng <strong>${target} cm<sup>2</sup></strong> nhé!`;
+          return;
+        }
+
+        // Chuẩn hóa cặp kích thước (Dài x Rộng) không phân biệt xoay ngang/dọc
+        const key = `${m.longSide}x${m.shortSide}`;
+        const exists = state.recordedShapes.some(s => s.key === key);
+        if (exists) {
+          els.challengeFeedback.className = 'feedback-box warn';
+          els.challengeFeedback.innerHTML =
+            `Con đã ghi nhận hình kích thước <strong>${m.longSide} cm × ${m.shortSide} cm</strong> rồi! Hãy tìm một cặp kích thước khác nhé.`;
+          return;
+        }
+
+        const shapeEntry = {
+          key,
+          isSquare: m.isSquare,
+          name: m.isSquare ? 'Hình vuông' : 'Hình chữ nhật',
+          longSide: m.longSide,
+          shortSide: m.shortSide,
+          area: m.area,
+          perim: m.perim
+        };
+        state.recordedShapes.push(shapeEntry);
+        renderChallengeTable();
+
+        // Chạy nhanh hiệu ứng lát diện tích để khẳng định
+        runMeasureArea();
+
+        els.challengeFeedback.className = 'feedback-box ok';
+        els.challengeFeedback.innerHTML =
+          `Đã ghi nhận <strong>${shapeEntry.name} (${m.longSide} cm × ${m.shortSide} cm)</strong> có diện tích ${m.area} cm<sup>2</sup> và chu vi ${m.perim} cm!`;
+
+        // Khi đã tìm đủ cả 2 hình trong phạm vi 1..10 cm
+        if (state.recordedShapes.length >= 2) {
+          els.challengeConclusion.classList.remove('hidden');
+          if (target === 16) {
+            els.challengeConclusion.innerHTML =
+              `★ Tuyệt vời! Các hình có cùng diện tích 16 cm<sup>2</sup> nhưng chu vi lại khác nhau (20 cm và 16 cm). Đặc biệt, <strong>Hình vuông 4 cm × 4 cm có chu vi nhỏ nhất</strong>!`;
+          } else {
+            els.challengeConclusion.innerHTML =
+              `★ Tuyệt vời! Các hình có cùng diện tích 12 cm<sup>2</sup> nhưng chu vi lại khác nhau (16 cm và 14 cm)!`;
+          }
+        }
+      }
+
+      /* ======================================================================
+         12. GẮN SỰ KIỆN & KHỞI CHẠY
+         ====================================================================== */
+      function setDimensions(newW, newH) {
+        clearAnimations();
+        state.w = clamp(newW, 1, 10);
+        state.h = clamp(newH, 1, 10);
+        resetNarrationDefault();
+        renderUI();
+      }
+
+      function bindEvents() {
+        els.modeBtns.forEach(btn => btn.addEventListener('click', () => switchMode(btn.dataset.mode)));
+
+        // Đổi nhanh màu đường viền hình (cập nhật tức thì không làm gián đoạn hiệu ứng)
+        els.colorBtns.forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.borderColor = btn.dataset.color;
+            els.colorBtns.forEach(b => b.classList.toggle('active', b === btn));
+            const mainRect = document.getElementById('mainShapeRect');
+            if (mainRect) {
+              mainRect.setAttribute('stroke', state.borderColor);
+            }
+          });
+        });
+
+        els.wSlider.addEventListener('input', e => setDimensions(parseInt(e.target.value, 10), state.h));
+        els.hSlider.addEventListener('input', e => setDimensions(state.w, parseInt(e.target.value, 10)));
+        els.wMinus.addEventListener('click', () => setDimensions(state.w - 1, state.h));
+        els.wPlus.addEventListener('click', () => setDimensions(state.w + 1, state.h));
+        els.hMinus.addEventListener('click', () => setDimensions(state.w, state.h - 1));
+        els.hPlus.addEventListener('click', () => setDimensions(state.w, state.h + 1));
+
+        els.btnMeasurePerim.addEventListener('click', () => runMeasurePerimeter());
+        els.btnMeasureArea.addEventListener('click', () => runMeasureArea());
+        els.btnResetEffect.addEventListener('click', () => {
+          clearAnimations();
+          resetNarrationDefault();
+          renderUI();
+        });
+
+        const toggleFormula = () => {
+          state.showFormula = !state.showFormula;
+          renderUI();
+        };
+        els.formulaToggleRow.addEventListener('click', toggleFormula);
+        els.formulaToggleRow.addEventListener('keydown', e => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            toggleFormula();
+          }
+        });
+
+        // Chế độ Thực hành
+        els.btnRandomShape.addEventListener('click', generateRandomPracticeShape);
+        els.btnVerifyPractice.addEventListener('click', verifyPractice);
+        [els.inpPredPerim, els.inpPredArea].forEach(inp => {
+          inp.addEventListener('keydown', e => { if (e.key === 'Enter') verifyPractice(); });
+        });
+
+        // Chế độ Thử thách
+        els.targetBtns.forEach(btn => {
+          btn.addEventListener('click', () => setChallengeTarget(parseInt(btn.dataset.target, 10)));
+        });
+        els.btnRecordShape.addEventListener('click', recordChallengeShape);
+        els.btnClearTable.addEventListener('click', () => setChallengeTarget(state.challengeTarget));
+      }
+
+      bindEvents();
+      resetNarrationDefault();
+      renderUI();
+    })();
+  </script>
+</body>
+</html>

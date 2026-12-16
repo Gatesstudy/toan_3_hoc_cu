@@ -1,0 +1,2095 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bảng đặt tính thông minh có đèn báo nhớ</title>
+  <style>
+    /* ==========================================================================
+       1. BIẾN THIẾT KẾ CHUẨN SƯ PHẠM TIỂU HỌC (100% NGOẠI TUYẾN - MÀN HÌNH 16:9)
+       ========================================================================== */
+    :root {
+      --bg-cream: #fbf8f1;
+      --bg-cream-deep: #f3ede0;
+      --surface: #ffffff;
+      --border-soft: #e2dac9;
+      --grid-line: #93c5fd;
+      --grid-line-soft: #dbeafe;
+      --text-main: #1e293b;
+      --text-muted: #475569;
+
+      /* Màu phân hàng pastel dịu mắt */
+      --col-5-bg: #fce7f3; --col-5-txt: #9d174d; /* Chục nghìn */
+      --col-4-bg: #f3e8ff; --col-4-txt: #6b21a8; /* Nghìn */
+      --col-3-bg: #dcfce7; --col-3-txt: #166534; /* Trăm */
+      --col-2-bg: #fef9c3; --col-2-txt: #854d0e; /* Chục */
+      --col-1-bg: #dbeafe; --col-1-txt: #1e40af; /* Đơn vị */
+      --col-6-bg: #ffe4e6; --col-6-txt: #9f1239; /* Trăm nghìn (nếu tích = 100 000) */
+
+      --blue: #2563eb;
+      --blue-dark: #1d4ed8;
+      --blue-soft: #eff6ff;
+      --blue-border: #93c5fd;
+
+      --teal: #0d9488;
+      --teal-dark: #0f766e;
+      --teal-soft: #f0fdfa;
+
+      --purple: #7c3aed;
+      --purple-dark: #6d28d9;
+      --purple-soft: #f5f3ff;
+      --purple-border: #c4b5fd;
+
+      --orange: #f97316;
+      --orange-dark: #c2410c;
+      --orange-soft: #fff7ed;
+
+      --green: #16a34a;
+      --green-soft: #f0fdf4;
+      --green-border: #86efac;
+
+      --red: #dc2626;
+      --red-soft: #fef2f2;
+      --red-border: #fca5a5;
+
+      --font-main: "Segoe UI", Roboto, Arial, sans-serif;
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 20px;
+      --shadow-sm: 0 2px 8px rgba(30, 41, 59, 0.06);
+      --shadow-md: 0 6px 18px rgba(30, 41, 59, 0.10);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      font-family: var(--font-main);
+      font-size: 20px;
+      line-height: 1.35;
+      color: var(--text-main);
+      background: var(--bg-cream);
+      overflow: hidden;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* ==========================================================================
+       2. KHUNG BỐ CỤC TỔNG THỂ 100VH x 100VW (CHUẨN TIVI 16:9)
+       ========================================================================== */
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      width: 100vw;
+      height: 100vh;
+      max-width: 1920px;
+      margin: 0 auto;
+      padding: 8px 14px 10px;
+      gap: 10px;
+    }
+
+    /* --- THANH TIÊU ĐỀ (~60px) --- */
+    .app-header {
+      height: 62px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--surface);
+      border: 2px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      padding: 6px 14px;
+      box-shadow: var(--shadow-sm);
+      flex-shrink: 0;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--blue-soft);
+      border: 2px solid var(--blue-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--text-main);
+      white-space: nowrap;
+    }
+
+    /* 2 thẻ chuyển đổi Phép nhân / Phép chia */
+    .op-switcher {
+      display: flex;
+      gap: 6px;
+      background: var(--blue-soft);
+      padding: 4px;
+      border-radius: 12px;
+      border: 2px solid var(--blue-border);
+      margin-left: 6px;
+    }
+
+    .op-btn {
+      font-family: var(--font-main);
+      font-size: 19px;
+      font-weight: 800;
+      padding: 6px 16px;
+      border: none;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--blue-dark);
+      cursor: pointer;
+      transition: all 0.18s ease;
+      white-space: nowrap;
+    }
+
+    .op-btn.active {
+      background: var(--blue);
+      color: #ffffff;
+      box-shadow: 0 3px 8px rgba(37, 99, 235, 0.28);
+    }
+
+    /* 3 nút chế độ phân hóa */
+    .mode-switcher {
+      display: flex;
+      gap: 6px;
+      background: var(--bg-cream-deep);
+      padding: 4px;
+      border-radius: 13px;
+      border: 2px solid var(--border-soft);
+      flex-shrink: 0;
+    }
+
+    .mode-btn {
+      font-family: var(--font-main);
+      font-size: 19px;
+      font-weight: 800;
+      padding: 6px 16px;
+      border: none;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.18s ease;
+      white-space: nowrap;
+    }
+
+    .mode-btn:hover {
+      background: rgba(255, 255, 255, 0.7);
+      color: var(--text-main);
+    }
+
+    .mode-btn.active[data-mode="explore"] {
+      background: var(--blue);
+      color: #ffffff;
+      box-shadow: 0 3px 8px rgba(37, 99, 235, 0.28);
+    }
+
+    .mode-btn.active[data-mode="practice"] {
+      background: var(--teal);
+      color: #ffffff;
+      box-shadow: 0 3px 8px rgba(13, 148, 136, 0.28);
+    }
+
+    .mode-btn.active[data-mode="challenge"] {
+      background: var(--purple);
+      color: #ffffff;
+      box-shadow: 0 3px 8px rgba(124, 58, 237, 0.28);
+    }
+
+    /* --- KHU VỰC CHÍNH 2 CỘT (63% TRÁI | 37% PHẢI) --- */
+    .main-grid {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 63fr 37fr;
+      gap: 12px;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 2px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      padding: 10px 14px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    /* ==========================================================================
+       3. CỘT TRÁI: THANH ĐIỀU KHIỂN + BẢNG Ô LY ĐẶT TÍNH + LỜI DẪN SƯ PHẠM
+       ========================================================================== */
+    .left-panel {
+      gap: 8px;
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 6px 10px;
+      background: var(--bg-cream);
+      border: 2px solid var(--border-soft);
+      border-radius: 12px;
+      flex-shrink: 0;
+    }
+
+    .tb-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .tb-label {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--text-muted);
+    }
+
+    .digit-btn {
+      font-family: var(--font-main);
+      font-size: 17px;
+      font-weight: 800;
+      padding: 5px 11px;
+      border-radius: 8px;
+      border: 2px solid var(--border-soft);
+      background: var(--surface);
+      color: var(--text-main);
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .digit-btn.active {
+      background: var(--blue);
+      color: #ffffff;
+      border-color: var(--blue);
+    }
+
+    .custom-input {
+      width: 105px;
+      padding: 4px 8px;
+      font-family: var(--font-main);
+      font-size: 19px;
+      font-weight: 800;
+      text-align: center;
+      color: var(--blue-dark);
+      background: #ffffff;
+      border: 2px solid var(--blue-border);
+      border-radius: 8px;
+      outline: none;
+    }
+
+    .custom-input.small {
+      width: 54px;
+    }
+
+    .btn {
+      font-family: var(--font-main);
+      font-size: 17px;
+      font-weight: 800;
+      padding: 6px 13px;
+      border-radius: 10px;
+      border: 2px solid transparent;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.12s ease, background 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn:active { transform: scale(0.96); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-blue { background: var(--blue); color: #ffffff; }
+    .btn-blue:hover:not(:disabled) { background: var(--blue-dark); }
+
+    .btn-teal { background: var(--teal); color: #ffffff; }
+    .btn-teal:hover:not(:disabled) { background: var(--teal-dark); }
+
+    .btn-purple { background: var(--purple); color: #ffffff; }
+    .btn-purple:hover:not(:disabled) { background: var(--purple-dark); }
+
+    .btn-orange { background: var(--orange); color: #ffffff; }
+    .btn-orange:hover:not(:disabled) { background: var(--orange-dark); }
+
+    .btn-soft {
+      background: var(--surface);
+      color: var(--text-main);
+      border-color: var(--border-soft);
+    }
+    .btn-soft:hover:not(:disabled) { background: var(--bg-cream-deep); }
+
+    /* Công tắc Giải thích bằng lời */
+    .explain-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 10px;
+      border-radius: 10px;
+      background: #eef2ff;
+      border: 2px solid #a5b4fc;
+      color: #312e81;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .explain-toggle.is-on {
+      background: #4338ca;
+      border-color: #4338ca;
+      color: #ffffff;
+    }
+
+    /* --- BẢNG Ô LY VỞ TIỂU HỌC PHÓNG LỚN --- */
+    .notebook-stage {
+      flex: 1;
+      min-height: 0;
+      border: 2px solid var(--grid-line);
+      border-radius: 16px;
+      background-color: #ffffff;
+      background-image:
+        linear-gradient(to right, var(--grid-line-soft) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-line-soft) 1px, transparent 1px);
+      background-size: 28px 28px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 14px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Bảng đặt tính PHÉP NHÂN */
+    .mul-grid {
+      display: grid;
+      align-items: center;
+      justify-items: center;
+      gap: 4px 6px;
+    }
+
+    .place-header {
+      font-size: 14px;
+      font-weight: 800;
+      padding: 4px 6px;
+      border-radius: 8px;
+      text-align: center;
+      width: 100%;
+      white-space: nowrap;
+    }
+
+    .arrow-cell {
+      height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    @keyframes bounceDown {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(5px); }
+    }
+
+    .active-arrow {
+      animation: bounceDown 0.9s ease-in-out infinite;
+    }
+
+    /* Ô đèn báo nhớ */
+    .carry-bulb {
+      width: 52px;
+      height: 44px;
+      border-radius: 14px;
+      border: 2px dashed var(--grid-line);
+      background: #f8fafc;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 24px;
+      font-weight: 900;
+      color: var(--orange-dark);
+      transition: all 0.2s ease;
+    }
+
+    .carry-bulb.is-waiting {
+      border: 3px solid var(--orange);
+      background: var(--orange-soft);
+      box-shadow: 0 0 0 4px rgba(249, 115, 22, 0.22);
+    }
+
+    .carry-bulb.has-carry {
+      border: 2.5px solid #fb923c;
+      background: #ffedd5;
+      color: #c2410c;
+    }
+
+    @keyframes flashCarryOrange {
+      0%, 100% { transform: translateX(0) scale(1); background: #ffedd5; box-shadow: 0 0 0 0 rgba(249,115,22,0.5); }
+      25% { transform: translateX(-5px) scale(1.12); background: #f97316; color: #ffffff; box-shadow: 0 0 0 8px rgba(249,115,22,0.35); }
+      50% { transform: translateX(5px) scale(1.12); background: #f97316; color: #ffffff; }
+      75% { transform: translateX(-4px) scale(1.08); background: #fb923c; color: #ffffff; }
+    }
+
+    .carry-bulb.forgot-flash {
+      animation: flashCarryOrange 0.65s ease-in-out 2;
+      border-color: #ea580c;
+    }
+
+    /* Ô chữ số đặt tính (32px - 40px) */
+    .digit-cell {
+      width: 64px;
+      height: 60px;
+      border-radius: 12px;
+      border: 2px solid var(--grid-line-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 38px;
+      font-weight: 900;
+      color: var(--text-main);
+      position: relative;
+      transition: all 0.16s ease;
+    }
+
+    .digit-cell.op-sign {
+      border-color: transparent;
+      background: transparent !important;
+      font-size: 36px;
+      color: var(--blue-dark);
+      width: 44px;
+    }
+
+    .digit-cell.is-active-col {
+      box-shadow: inset 0 0 0 3px var(--blue);
+    }
+
+    .digit-cell.input-target {
+      border: 3px solid var(--blue);
+      background: #ffffff !important;
+      color: var(--blue-dark);
+      box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.22);
+    }
+
+    .digit-cell.filled-ok {
+      color: var(--blue-dark);
+      border-color: var(--blue-border);
+    }
+
+    .digit-cell.hidden-q {
+      background: var(--purple-soft) !important;
+      border: 3px dashed var(--purple);
+      color: var(--purple-dark);
+      cursor: pointer;
+    }
+
+    .digit-cell.hidden-q.selected {
+      background: #ede9fe !important;
+      border-style: solid;
+      box-shadow: 0 0 0 4px rgba(124, 58, 237, 0.26);
+    }
+
+    .digit-cell.hidden-q.wrong {
+      background: var(--red-soft) !important;
+      border-color: var(--red);
+      color: var(--red);
+    }
+
+    .digit-cell.hidden-q.correct {
+      background: var(--green-soft) !important;
+      border: 3px solid var(--green);
+      color: var(--green);
+    }
+
+    .mul-divider {
+      grid-column: 1 / -1;
+      width: 100%;
+      height: 4px;
+      background: var(--blue-dark);
+      border-radius: 4px;
+      margin: 2px 0;
+    }
+
+    /* --- BẢNG ĐẶT TÍNH PHÉP CHIA CHUẨN VIỆT NAM --- */
+    .div-layout {
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      gap: 0;
+    }
+
+    .div-left {
+      display: flex;
+      flex-direction: column;
+      padding-right: 12px;
+      border-right: 4px solid var(--blue-dark);
+    }
+
+    .div-right {
+      display: flex;
+      flex-direction: column;
+      padding-left: 12px;
+      min-width: 210px;
+    }
+
+    .div-row {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin-bottom: 4px;
+    }
+
+    .div-cell {
+      width: 54px;
+      height: 52px;
+      border-radius: 10px;
+      border: 2px solid var(--grid-line-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 34px;
+      font-weight: 900;
+      color: var(--text-main);
+      position: relative;
+      transition: all 0.15s ease;
+    }
+
+    .div-cell.empty {
+      border-color: transparent;
+      background: transparent !important;
+    }
+
+    .div-cell.group-hl {
+      background: #fef08a !important;
+      border: 2.5px solid #eab308;
+      color: #854d0e;
+    }
+
+    .div-cell.input-target {
+      border: 3px solid var(--blue);
+      background: #ffffff !important;
+      color: var(--blue-dark);
+      box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.22);
+    }
+
+    .div-cell.drop-source {
+      border: 3px solid var(--blue-dark);
+      background: #dbeafe !important;
+      color: var(--blue-dark);
+    }
+
+    .div-cell.drop-target {
+      border: 3px dashed var(--blue-dark);
+      background: #eff6ff !important;
+      cursor: pointer;
+    }
+
+    .div-cell.hidden-q {
+      background: var(--purple-soft) !important;
+      border: 3px dashed var(--purple);
+      color: var(--purple-dark);
+      cursor: pointer;
+    }
+
+    .div-cell.hidden-q.selected {
+      border-style: solid;
+      background: #ede9fe !important;
+      box-shadow: 0 0 0 4px rgba(124, 58, 237, 0.25);
+    }
+
+    .div-cell.hidden-q.wrong {
+      background: var(--red-soft) !important;
+      border-color: var(--red);
+      color: var(--red);
+    }
+
+    .div-cell.hidden-q.correct {
+      background: var(--green-soft) !important;
+      border: 3px solid var(--green);
+      color: var(--green);
+    }
+
+    .div-divisor-box {
+      border-bottom: 4px solid var(--blue-dark);
+      padding-bottom: 4px;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .div-quotient-row {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* Nút hạ chữ số nổi bật trong phép chia */
+    .drop-action-wrap {
+      margin-top: 8px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      justify-content: center;
+    }
+
+    @keyframes pulseBlueBtn {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.45); transform: scale(1); }
+      50% { box-shadow: 0 0 0 8px rgba(37, 99, 235, 0.12); transform: scale(1.04); }
+    }
+
+    .btn-drop-digit {
+      background: var(--blue-dark);
+      color: #ffffff;
+      font-size: 20px;
+      font-weight: 900;
+      padding: 8px 18px;
+      border-radius: 12px;
+      border: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      animation: pulseBlueBtn 1.3s ease-in-out infinite;
+    }
+
+    /* Khung phản hồi & giải thích bằng lời phía dưới bảng */
+    .feedback-bar {
+      min-height: 64px;
+      padding: 8px 14px;
+      border-radius: 14px;
+      border: 2px solid var(--blue-border);
+      background: var(--blue-soft);
+      color: #1e3a8a;
+      font-size: 19px;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 3px;
+      flex-shrink: 0;
+    }
+
+    .feedback-bar.is-orange {
+      background: var(--orange-soft);
+      border-color: var(--orange);
+      color: #9a3412;
+    }
+
+    .feedback-bar.is-green {
+      background: var(--green-soft);
+      border-color: var(--green);
+      color: #166534;
+    }
+
+    .feedback-bar.is-red {
+      background: var(--red-soft);
+      border-color: var(--red);
+      color: #991b1b;
+    }
+
+    .explain-line {
+      font-size: 18px;
+      font-weight: 800;
+      color: #4338ca;
+    }
+
+    /* ==========================================================================
+       4. CỘT PHẢI: BÀN PHÍM SỐ CỠ LỚN + HỘP HƯỚNG DẪN / TRẢ LỜI NHANH
+       ========================================================================== */
+    .right-panel {
+      gap: 10px;
+      justify-content: space-between;
+    }
+
+    .guide-card {
+      background: var(--bg-cream);
+      border: 2px solid var(--border-soft);
+      border-radius: 14px;
+      padding: 10px 12px;
+      font-size: 17px;
+      font-weight: 600;
+      color: var(--text-main);
+      line-height: 1.4;
+      flex-shrink: 0;
+    }
+
+    .guide-card strong {
+      color: var(--blue-dark);
+    }
+
+    /* Hộp nhập kết quả nhanh ở chế độ Thực hành */
+    .practice-quick-box {
+      background: var(--teal-soft);
+      border: 2px solid #99f6e4;
+      border-radius: 14px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .pq-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 18px;
+      font-weight: 800;
+      color: #115e59;
+    }
+
+    .pq-input {
+      width: 150px;
+      padding: 6px 10px;
+      font-family: var(--font-main);
+      font-size: 24px;
+      font-weight: 900;
+      text-align: center;
+      border: 2px solid #5eead4;
+      border-radius: 10px;
+      color: var(--text-main);
+      background: #ffffff;
+      outline: none;
+    }
+
+    .pq-input:focus {
+      border-color: var(--teal);
+      box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.2);
+    }
+
+    /* Bàn phím số cảm ứng cỡ lớn */
+    .numpad-wrap {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      justify-content: center;
+    }
+
+    .numpad-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      flex: 1;
+      max-height: 310px;
+    }
+
+    .num-key {
+      font-family: var(--font-main);
+      font-size: 30px;
+      font-weight: 900;
+      border-radius: 14px;
+      border: 2px solid var(--blue-border);
+      background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
+      color: var(--text-main);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 0 #cbd5e1;
+      transition: transform 0.08s ease, background 0.12s ease;
+    }
+
+    .num-key:hover {
+      background: var(--blue-soft);
+      color: var(--blue-dark);
+    }
+
+    .num-key:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #cbd5e1;
+    }
+
+    .num-key.key-del {
+      font-size: 21px;
+      background: var(--red-soft);
+      border-color: var(--red-border);
+      color: var(--red);
+      box-shadow: 0 3px 0 #fca5a5;
+    }
+
+    .num-key.key-ok {
+      font-size: 21px;
+      background: var(--green);
+      border-color: #15803d;
+      color: #ffffff;
+      box-shadow: 0 3px 0 #15803d;
+    }
+
+    .right-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .hidden { display: none !important; }
+
+    /* Responsive cho máy tính bảng / điện thoại */
+    @media (max-width: 1024px) {
+      html, body { overflow: auto; }
+      .app-shell { height: auto; min-height: 100vh; }
+      .app-header { height: auto; flex-wrap: wrap; }
+      .main-grid { grid-template-columns: 1fr; }
+      .notebook-stage { min-height: 320px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ======================================================================
+         HEADER: TIÊU ĐỀ + CHỌN PHÉP TÍNH + 3 CHẾ ĐỘ PHÂN HÓA
+         ====================================================================== -->
+    <header class="app-header">
+      <div class="header-left">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 44 44" width="32" height="32">
+            <rect x="5" y="6" width="34" height="32" rx="6" fill="#ffffff" stroke="#2563eb" stroke-width="2.5"/>
+            <line x1="16" y1="6" x2="16" y2="38" stroke="#93c5fd" stroke-width="1.8"/>
+            <line x1="28" y1="6" x2="28" y2="38" stroke="#93c5fd" stroke-width="1.8"/>
+            <line x1="5" y1="18" x2="39" y2="18" stroke="#93c5fd" stroke-width="1.8"/>
+            <circle cx="22" cy="12" r="4" fill="#f97316"/>
+            <text x="22" y="33" text-anchor="middle" font-size="14" font-weight="900" fill="#1d4ed8">× :</text>
+          </svg>
+        </div>
+        <div class="brand-title">Bảng đặt tính thông minh có đèn báo nhớ</div>
+
+        <div class="op-switcher" role="tablist" aria-label="Chọn phép tính">
+          <button type="button" class="op-btn active" data-op="mul">Phép nhân (×)</button>
+          <button type="button" class="op-btn" data-op="div">Phép chia (:)</button>
+        </div>
+      </div>
+
+      <nav class="mode-switcher" aria-label="Chọn chế độ phân hóa">
+        <button type="button" class="mode-btn active" data-mode="explore">Khám phá</button>
+        <button type="button" class="mode-btn" data-mode="practice">Thực hành</button>
+        <button type="button" class="mode-btn" data-mode="challenge">Thử thách</button>
+      </nav>
+    </header>
+
+    <!-- ======================================================================
+         KHU VỰC CHÍNH 2 CỘT (63% TRÁI | 37% PHẢI)
+         ====================================================================== -->
+    <main class="main-grid">
+      <!-- CỘT TRÁI: THANH ĐIỀU KHIỂN + BẢNG Ô LY + PHẢN HỒI -->
+      <section class="panel left-panel">
+        <div class="toolbar">
+          <div class="tb-group">
+            <span class="tb-label">Số chữ số:</span>
+            <button type="button" class="digit-btn" data-digits="2">2</button>
+            <button type="button" class="digit-btn active" data-digits="3">3</button>
+            <button type="button" class="digit-btn" data-digits="4">4</button>
+            <button type="button" class="digit-btn" data-digits="5">5</button>
+          </div>
+
+          <div id="customInputGroup" class="tb-group">
+            <input type="number" id="inpNumA" class="custom-input" value="127" aria-label="Số thứ nhất" />
+            <span id="customOpSymbol" style="font-size:22px; font-weight:900; color:var(--blue-dark);">×</span>
+            <input type="number" id="inpNumB" class="custom-input small" min="2" max="9" value="3" aria-label="Số thứ hai" />
+            <button type="button" id="btnApplyCustom" class="btn btn-soft">Đặt tính</button>
+          </div>
+
+          <div class="tb-group">
+            <button type="button" id="btnNewProblem" class="btn btn-blue">Tạo mới</button>
+            <button type="button" id="btnExplainToggle" class="explain-toggle is-on">Giải thích bằng lời: Bật</button>
+          </div>
+        </div>
+
+        <!-- BẢNG Ô LY ĐẶT TÍNH PHÓNG LỚN -->
+        <div id="notebookStage" class="notebook-stage" aria-label="Bảng ô ly đặt tính"></div>
+
+        <!-- KHUNG LỜI DẪN & PHẢN HỒI SƯ PHẠM -->
+        <div id="feedbackBar" class="feedback-bar">
+          <div id="feedbackMain">Hãy nhập chữ số kết quả vào ô đang sáng khung xanh nhé!</div>
+          <div id="feedbackExplain" class="explain-line"></div>
+        </div>
+      </section>
+
+      <!-- CỘT PHẢI: HƯỚNG DẪN + TRẢ LỜI NHANH + BÀN PHÍM SỐ CỠ LỚN -->
+      <section class="panel right-panel">
+        <div id="guideCard" class="guide-card"></div>
+
+        <!-- Khung trả lời nhanh cho chế độ Thực hành -->
+        <div id="practiceQuickBox" class="practice-quick-box hidden">
+          <div id="pqMulRow" class="pq-row">
+            <label for="pqProduct">Kết quả (Tích):</label>
+            <input type="number" id="pqProduct" class="pq-input" placeholder="?" />
+          </div>
+          <div id="pqDivRows" class="hidden" style="display:flex; flex-direction:column; gap:6px;">
+            <div class="pq-row">
+              <label for="pqQuotient">Thương:</label>
+              <input type="number" id="pqQuotient" class="pq-input" placeholder="?" />
+            </div>
+            <div class="pq-row">
+              <label for="pqRemainder">Số dư:</label>
+              <input type="number" id="pqRemainder" class="pq-input" placeholder="0" />
+            </div>
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+            <button type="button" id="btnCheckQuick" class="btn btn-teal">Kiểm tra ngay</button>
+            <button type="button" id="btnStepVerify" class="btn btn-blue">Kiểm chứng từng bước</button>
+          </div>
+          <button type="button" id="btnShowFull" class="btn btn-soft" style="width:100%;">Hiện toàn bộ bài giải</button>
+        </div>
+
+        <!-- BÀN PHÍM SỐ CỠ LỚN (0-9) -->
+        <div class="numpad-wrap">
+          <div class="numpad-grid" id="numpadGrid">
+            <button type="button" class="num-key" data-key="1">1</button>
+            <button type="button" class="num-key" data-key="2">2</button>
+            <button type="button" class="num-key" data-key="3">3</button>
+            <button type="button" class="num-key" data-key="4">4</button>
+            <button type="button" class="num-key" data-key="5">5</button>
+            <button type="button" class="num-key" data-key="6">6</button>
+            <button type="button" class="num-key" data-key="7">7</button>
+            <button type="button" class="num-key" data-key="8">8</button>
+            <button type="button" class="num-key" data-key="9">9</button>
+            <button type="button" class="num-key key-del" data-key="del">Xóa</button>
+            <button type="button" class="num-key" data-key="0">0</button>
+            <button type="button" class="num-key key-ok" data-key="ok">Kiểm tra</button>
+          </div>
+        </div>
+
+        <div class="right-actions">
+          <button type="button" id="btnRetry" class="btn btn-soft" style="padding:10px;">Làm lại</button>
+          <button type="button" id="btnRightNew" class="btn btn-purple" style="padding:10px;">Đổi bài khác</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ======================================================================
+         1. HẰNG SỐ HÀNG SỐ & ICON SVG NỘI BỘ
+         ====================================================================== */
+      const PLACE_INFO = [
+        { name: 'Đơn vị', bg: 'var(--col-1-bg)', txt: 'var(--col-1-txt)' },
+        { name: 'Chục', bg: 'var(--col-2-bg)', txt: 'var(--col-2-txt)' },
+        { name: 'Trăm', bg: 'var(--col-3-bg)', txt: 'var(--col-3-txt)' },
+        { name: 'Nghìn', bg: 'var(--col-4-bg)', txt: 'var(--col-4-txt)' },
+        { name: 'Chục nghìn', bg: 'var(--col-5-bg)', txt: 'var(--col-5-txt)' },
+        { name: 'Trăm nghìn', bg: 'var(--col-6-bg)', txt: 'var(--col-6-txt)' }
+      ];
+
+      const BULB_SVG = `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M9 18h6"></path>
+        <path d="M10 22h4"></path>
+        <path d="M12 2a7 7 0 0 0-4 12.7V16h8v-1.3A7 7 0 0 0 12 2z"></path>
+      </svg>`;
+
+      const DOWN_ARROW_SVG = `<svg class="active-arrow" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#2563eb" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <line x1="12" y1="3" x2="12" y2="19"></line>
+        <polyline points="6 13 12 19 18 13"></polyline>
+      </svg>`;
+
+      /* ======================================================================
+         2. TRẠNG THÁI ỨNG DỤNG
+         ====================================================================== */
+      const state = {
+        op: 'mul',           // 'mul' | 'div'
+        mode: 'explore',     // 'explore' | 'practice' | 'challenge'
+        digits: 3,           // 2 | 3 | 4 | 5
+        numA: 127,
+        numB: 3,
+        showExplain: true,
+
+        // Trạng thái Phép nhân (Khám phá / Kiểm chứng từng bước)
+        mulSteps: [],        // danh sách bước: { type: 'digit'|'carry'|'lead', colPos, expected, carryIn, multDigit, explain }
+        mulStepIdx: 0,
+        mulResultDigits: {}, // colPos -> digit
+        mulCarries: {},      // colPos -> carry digit
+        mulFlashCol: -1,     // cột đèn báo nhớ đang nhấp nháy cam vì quên cộng nhớ
+        mulDone: false,
+
+        // Trạng thái Phép chia (Khám phá / Kiểm chứng từng bước)
+        divPlan: null,       // { dividendStr, divisor, quotientStr, turns: [...] }
+        divTurnIdx: 0,
+        divPhase: 'quotient', // 'quotient' | 'remainder' | 'drop' | 'done'
+        divEnteredQ: [],     // các chữ số thương đã nhập
+        divRowsData: [],     // các dòng số dư & hạ chữ số đã hiện
+
+        // Trạng thái Thực hành
+        practiceRevealMode: 'none', // 'none' | 'step' | 'full'
+
+        // Trạng thái Thử thách (Bài toán ngược ẩn 1-2 chữ số)
+        challengeSlots: [],  // [{ id, kind, pos, expected, userVal, status }]
+        selectedSlotId: null,
+        challengeSolved: false
+      };
+
+      /* ======================================================================
+         3. THAM CHIẾU DOM
+         ====================================================================== */
+      const els = {
+        opBtns: document.querySelectorAll('.op-btn'),
+        modeBtns: document.querySelectorAll('.mode-btn'),
+        digitBtns: document.querySelectorAll('.digit-btn'),
+        customInputGroup: document.getElementById('customInputGroup'),
+        inpNumA: document.getElementById('inpNumA'),
+        inpNumB: document.getElementById('inpNumB'),
+        customOpSymbol: document.getElementById('customOpSymbol'),
+        btnApplyCustom: document.getElementById('btnApplyCustom'),
+        btnNewProblem: document.getElementById('btnNewProblem'),
+        btnExplainToggle: document.getElementById('btnExplainToggle'),
+        notebookStage: document.getElementById('notebookStage'),
+        feedbackBar: document.getElementById('feedbackBar'),
+        feedbackMain: document.getElementById('feedbackMain'),
+        feedbackExplain: document.getElementById('feedbackExplain'),
+        guideCard: document.getElementById('guideCard'),
+        practiceQuickBox: document.getElementById('practiceQuickBox'),
+        pqMulRow: document.getElementById('pqMulRow'),
+        pqDivRows: document.getElementById('pqDivRows'),
+        pqProduct: document.getElementById('pqProduct'),
+        pqQuotient: document.getElementById('pqQuotient'),
+        pqRemainder: document.getElementById('pqRemainder'),
+        btnCheckQuick: document.getElementById('btnCheckQuick'),
+        btnStepVerify: document.getElementById('btnStepVerify'),
+        btnShowFull: document.getElementById('btnShowFull'),
+        numpadGrid: document.getElementById('numpadGrid'),
+        btnRetry: document.getElementById('btnRetry'),
+        btnRightNew: document.getElementById('btnRightNew')
+      };
+
+      /* ======================================================================
+         4. TIỆN ÍCH SINH PHÉP TÍNH CHUẨN TOÁN LỚP 3 (<= 100 000)
+         ====================================================================== */
+      function randInt(min, max) {
+        return Math.floor(Math.random() * (max - min + 1)) + min;
+      }
+
+      function generateProblem() {
+        const minA = Math.pow(10, state.digits - 1);
+        const maxA = Math.pow(10, state.digits) - 1;
+        const b = randInt(2, 9);
+
+        if (state.op === 'mul') {
+          const maxAllowedA = Math.min(maxA, Math.floor(100000 / b));
+          let a = randInt(minA, Math.max(minA, maxAllowedA));
+          // Ưu tiên có ít nhất 1 lượt nhớ để học sinh trải nghiệm đèn báo nhớ
+          for (let tries = 0; tries < 12; tries++) {
+            const candidate = randInt(minA, Math.max(minA, maxAllowedA));
+            if (hasAnyCarry(candidate, b) && candidate * b <= 100000) {
+              a = candidate;
+              break;
+            }
+          }
+          state.numA = a;
+          state.numB = b;
+        } else {
+          // Phép chia: hỗ trợ cả chia hết, chia có dư và thỉnh thoảng có số 0 ở giữa thương
+          const a = randInt(minA, maxA);
+          state.numA = a;
+          state.numB = b;
+        }
+        initCurrentProblem();
+      }
+
+      function hasAnyCarry(a, b) {
+        let carry = 0;
+        let n = a;
+        while (n > 0) {
+          const d = n % 10;
+          const t = d * b + carry;
+          if (t >= 10) return true;
+          carry = Math.floor(t / 10);
+          n = Math.floor(n / 10);
+        }
+        return false;
+      }
+
+      /* ======================================================================
+         5. XÂY DỰNG KẾ HOẠCH TỪNG BƯỚC CHO PHÉP NHÂN & PHÉP CHIA
+         ====================================================================== */
+      function buildMulSteps(a, b) {
+        const aStr = String(a);
+        const len = aStr.length;
+        const steps = [];
+        let carry = 0;
+
+        for (let colPos = 0; colPos < len; colPos++) {
+          const d = parseInt(aStr[len - 1 - colPos], 10);
+          const raw = d * b;
+          const total = raw + carry;
+          const writeDigit = total % 10;
+          const nextCarry = Math.floor(total / 10);
+          const isLastCol = (colPos === len - 1);
+
+          let explain = carry > 0
+            ? `${b} nhân ${d} bằng ${raw}, thêm ${carry} bằng ${total}`
+            : `${b} nhân ${d} bằng ${total}`;
+
+          if (!isLastCol && nextCarry > 0) {
+            explain += `, viết ${writeDigit} nhớ ${nextCarry}.`;
+          } else if (isLastCol && nextCarry > 0) {
+            explain += `, viết ${total}.`;
+          } else {
+            explain += `, viết ${writeDigit}.`;
+          }
+
+          steps.push({
+            type: 'digit',
+            colPos,
+            expected: writeDigit,
+            carryIn: carry,
+            multDigit: d,
+            rawMod10: raw % 10,
+            explain
+          });
+
+          if (!isLastCol && nextCarry > 0) {
+            steps.push({
+              type: 'carry',
+              colPos: colPos + 1,
+              expected: nextCarry,
+              explain: `Điền số nhớ ${nextCarry} vào ô đèn báo nhớ ở hàng ${PLACE_INFO[colPos + 1].name}.`
+            });
+          } else if (isLastCol && nextCarry > 0) {
+            steps.push({
+              type: 'lead',
+              colPos: colPos + 1,
+              expected: nextCarry,
+              explain: `Viết nốt chữ số ${nextCarry} vào hàng ${PLACE_INFO[colPos + 1].name} để hoàn thành tích.`
+            });
+          }
+          carry = nextCarry;
+        }
+        return steps;
+      }
+
+      function buildDivPlan(dividend, divisor) {
+        const str = String(dividend);
+        const len = str.length;
+        const turns = [];
+
+        // Xác định nhóm chữ số bắt đầu chia (1 chữ số đầu hoặc 2 chữ số đầu)
+        let idx = 0;
+        let currentVal = parseInt(str[0], 10);
+        let startCols = [0];
+        if (currentVal < divisor && len > 1) {
+          currentVal = parseInt(str.slice(0, 2), 10);
+          idx = 1;
+          startCols = [0, 1];
+        }
+
+        let turnNum = 0;
+        while (true) {
+          const q = Math.floor(currentVal / divisor);
+          const prod = q * divisor;
+          const rem = currentVal - prod;
+          const hasNext = idx + 1 < len;
+          const nextDigit = hasNext ? parseInt(str[idx + 1], 10) : null;
+
+          turns.push({
+            turnNum,
+            alignCol: idx,           // cột đặt chữ số số dư
+            workingVal: currentVal,
+            q,
+            prod,
+            rem,
+            hasNext,
+            nextCol: hasNext ? idx + 1 : -1,
+            nextDigit,
+            qExplain: `${currentVal} chia ${divisor} được ${q}, viết ${q}.`,
+            rExplain: `${q} nhân ${divisor} bằng ${prod}, ${currentVal} trừ ${prod} bằng ${rem}, viết ${rem}.`,
+            dropExplain: hasNext ? `Hạ ${nextDigit} xuống cạnh ${rem}, được ${rem * 10 + nextDigit}.` : ''
+          });
+
+          if (!hasNext) break;
+          idx++;
+          currentVal = rem * 10 + nextDigit;
+          turnNum++;
+        }
+
+        return {
+          dividendStr: str,
+          divisor,
+          quotientStr: turns.map(t => t.q).join(''),
+          finalRem: turns[turns.length - 1].rem,
+          startCols,
+          turns
+        };
+      }
+
+      /* ======================================================================
+         6. SINH BÀI TOÁN NGƯỢC (CHẾ ĐỘ THỬ THÁCH - ĐẢM BẢO DUY NHẤT 1 ĐÁP ÁN)
+         ====================================================================== */
+      function buildChallengeSlots() {
+        state.challengeSlots = [];
+        state.selectedSlotId = null;
+        state.challengeSolved = false;
+
+        if (state.op === 'mul') {
+          const aStr = String(state.numA);
+          const pStr = String(state.numA * state.numB);
+          const aLen = aStr.length;
+          const pLen = pStr.length;
+
+          // Thử che 2 chữ số (1 ở thừa số A và 1 ở tích, hoặc 2 ở tích) và kiểm tra nghiệm duy nhất
+          const candidateA = randInt(0, aLen - 1);
+          const candidateP = randInt(0, pLen - 1);
+
+          // Kiểm tra xem khi che vị trí candidateA của A (với B và phần còn lại của tích đã biết) có duy nhất 1 chữ số thỏa mãn không
+          let uniqueA = 0;
+          for (let d = (candidateA === 0 ? 1 : 0); d <= 9; d++) {
+            const testA = parseInt(aStr.slice(0, candidateA) + d + aStr.slice(candidateA + 1), 10);
+            const testP = String(testA * state.numB);
+            if (testP.length === pLen) {
+              let match = true;
+              for (let i = 0; i < pLen; i++) {
+                if (i !== candidateP && testP[i] !== pStr[i]) { match = false; break; }
+              }
+              if (match) uniqueA++;
+            }
+          }
+
+          if (uniqueA === 1) {
+            state.challengeSlots.push({
+              id: 'a_' + (aLen - 1 - candidateA),
+              kind: 'mulA',
+              colPos: aLen - 1 - candidateA,
+              expected: parseInt(aStr[candidateA], 10),
+              userVal: '',
+              status: ''
+            });
+            state.challengeSlots.push({
+              id: 'p_' + (pLen - 1 - candidateP),
+              kind: 'mulP',
+              colPos: pLen - 1 - candidateP,
+              expected: parseInt(pStr[candidateP], 10),
+              userVal: '',
+              status: ''
+            });
+          } else {
+            // Dự phòng chắc chắn duy nhất 1 nghiệm: che 2 chữ số ở tích (A và B đã biết)
+            const p1 = 0;
+            const p2 = pLen - 1;
+            state.challengeSlots.push({
+              id: 'p_' + (pLen - 1 - p1),
+              kind: 'mulP',
+              colPos: pLen - 1 - p1,
+              expected: parseInt(pStr[p1], 10),
+              userVal: '',
+              status: ''
+            });
+            if (p2 !== p1) {
+              state.challengeSlots.push({
+                id: 'p_' + (pLen - 1 - p2),
+                kind: 'mulP',
+                colPos: pLen - 1 - p2,
+                expected: parseInt(pStr[p2], 10),
+                userVal: '',
+                status: ''
+              });
+            }
+          }
+        } else {
+          // Phép chia: che 1 chữ số ở thương và 1 chữ số ở số bị chia (luôn kiểm tra duy nhất 1 nghiệm)
+          const plan = state.divPlan;
+          const qLen = plan.quotientStr.length;
+          const dLen = plan.dividendStr.length;
+          const hideQIdx = randInt(0, qLen - 1);
+          const hideDIdx = dLen - 1; // chữ số cuối số bị chia luôn xác định duy nhất từ thương * số chia + số dư
+
+          state.challengeSlots.push({
+            id: 'divD_' + hideDIdx,
+            kind: 'divD',
+            idx: hideDIdx,
+            expected: parseInt(plan.dividendStr[hideDIdx], 10),
+            userVal: '',
+            status: ''
+          });
+          state.challengeSlots.push({
+            id: 'divQ_' + hideQIdx,
+            kind: 'divQ',
+            idx: hideQIdx,
+            expected: parseInt(plan.quotientStr[hideQIdx], 10),
+            userVal: '',
+            status: ''
+          });
+        }
+
+        if (state.challengeSlots.length > 0) {
+          state.selectedSlotId = state.challengeSlots[0].id;
+        }
+      }
+
+      /* ======================================================================
+         7. KHỞI TẠO LẠI BÀI TOÁN HIỆN TẠI
+         ====================================================================== */
+      function initCurrentProblem() {
+        els.inpNumA.value = state.numA;
+        els.inpNumB.value = state.numB;
+
+        state.mulSteps = buildMulSteps(state.numA, state.numB);
+        state.mulStepIdx = 0;
+        state.mulResultDigits = {};
+        state.mulCarries = {};
+        state.mulFlashCol = -1;
+        state.mulDone = false;
+
+        state.divPlan = buildDivPlan(state.numA, state.numB);
+        state.divTurnIdx = 0;
+        state.divPhase = 'quotient';
+        state.divEnteredQ = [];
+        state.divRowsData = [];
+
+        state.practiceRevealMode = 'none';
+        els.pqProduct.value = '';
+        els.pqQuotient.value = '';
+        els.pqRemainder.value = '';
+
+        if (state.mode === 'challenge') {
+          buildChallengeSlots();
+        }
+
+        updateFeedbackDefault();
+        renderAll();
+      }
+
+      /* ======================================================================
+         8. HIỂN THỊ GIAO DIỆN (RENDER)
+         ====================================================================== */
+      function renderAll() {
+        renderToolbarAndGuide();
+        if (state.op === 'mul') renderMulBoard();
+        else renderDivBoard();
+      }
+
+      function renderToolbarAndGuide() {
+        els.opBtns.forEach(b => b.classList.toggle('active', b.dataset.op === state.op));
+        els.modeBtns.forEach(b => b.classList.toggle('active', b.dataset.mode === state.mode));
+        els.digitBtns.forEach(b => b.classList.toggle('active', parseInt(b.dataset.digits, 10) === state.digits));
+        els.customOpSymbol.textContent = state.op === 'mul' ? '×' : ':';
+
+        const isExplore = state.mode === 'explore';
+        const isPractice = state.mode === 'practice';
+        const isChallenge = state.mode === 'challenge';
+
+        els.customInputGroup.classList.toggle('hidden', isChallenge);
+        els.btnExplainToggle.classList.toggle('hidden', !isExplore);
+        els.btnExplainToggle.classList.toggle('is-on', state.showExplain);
+        els.btnExplainToggle.textContent = state.showExplain ? 'Giải thích bằng lời: Bật' : 'Giải thích bằng lời: Tắt';
+
+        els.btnNewProblem.textContent = isPractice ? 'Tạo phép tính ngẫu nhiên' : (isChallenge ? 'Thử thách mới' : 'Tạo mới');
+        els.btnRightNew.textContent = isChallenge ? 'Thử thách mới' : 'Đổi bài khác';
+
+        els.practiceQuickBox.classList.toggle('hidden', !isPractice);
+        els.pqMulRow.classList.toggle('hidden', state.op !== 'mul');
+        els.pqDivRows.classList.toggle('hidden', state.op !== 'div');
+
+        if (isExplore) {
+          els.guideCard.innerHTML = state.op === 'mul'
+            ? `<strong>Chế độ Khám phá (Phép nhân):</strong> Tính từ <strong>phải sang trái</strong>. Bấm số trên bàn phím để điền kết quả và điền số nhớ vào <strong>ô đèn báo nhớ</strong> phía trên.`
+            : `<strong>Chế độ Khám phá (Phép chia):</strong> Tính từ <strong>trái sang phải</strong>. Nhập chữ số thương, nhập số dư rồi bấm nút <strong>Hạ chữ số</strong> để không bị hạ sót.`;
+        } else if (isPractice) {
+          els.guideCard.innerHTML = `<strong>Chế độ Thực hành:</strong> Đã ẩn màu phân hàng và đèn nhắc nhớ. Học sinh tự tính vào bảng con, sau đó nhập nhanh đáp án hoặc bấm <strong>Kiểm chứng từng bước</strong>.`;
+        } else {
+          els.guideCard.innerHTML = `<strong>Chế độ Thử thách:</strong> Nhấn chọn từng ô dấu <strong>?</strong> màu tím trên bảng đặt tính, bấm số thích hợp trên bàn phím rồi nhấn <strong>Kiểm tra</strong>.`;
+        }
+      }
+
+      /* --- VẼ BẢNG ĐẶT TÍNH PHÉP NHÂN --- */
+      function renderMulBoard() {
+        const aStr = String(state.numA);
+        const prodStr = String(state.numA * state.numB);
+        const totalCols = Math.max(aStr.length, prodStr.length);
+        const showColors = (state.mode === 'explore');
+        const isStepInteractive = (state.mode === 'explore') || (state.mode === 'practice' && state.practiceRevealMode === 'step');
+        const showFullResult = (state.mode === 'practice' && state.practiceRevealMode === 'full') || (state.mode === 'challenge');
+
+        const curStep = isStepInteractive && !state.mulDone ? state.mulSteps[state.mulStepIdx] : null;
+
+        // Tổng số cột CSS: 1 cột dấu × + totalCols cột chữ số
+        const grid = document.createElement('div');
+        grid.className = 'mul-grid';
+        grid.style.gridTemplateColumns = `48px repeat(${totalCols}, 68px)`;
+
+        // DÒNG 1: TIÊU ĐỀ HÀNG SỐ (chỉ hiện ở Khám phá)
+        if (showColors) {
+          grid.appendChild(document.createElement('div'));
+          for (let c = totalCols - 1; c >= 0; c--) {
+            const ph = document.createElement('div');
+            ph.className = 'place-header';
+            ph.style.background = PLACE_INFO[c].bg;
+            ph.style.color = PLACE_INFO[c].txt;
+            ph.textContent = PLACE_INFO[c].name;
+            grid.appendChild(ph);
+          }
+        }
+
+        // DÒNG 2: MŨI TÊN CHỈ DẪN HÀNG ĐANG TÍNH (chỉ hiện ở Khám phá)
+        if (showColors) {
+          grid.appendChild(document.createElement('div'));
+          for (let c = totalCols - 1; c >= 0; c--) {
+            const ac = document.createElement('div');
+            ac.className = 'arrow-cell';
+            if (curStep && curStep.colPos === c) {
+              ac.innerHTML = DOWN_ARROW_SVG;
+            }
+            grid.appendChild(ac);
+          }
+        }
+
+        // DÒNG 3: Ô ĐÈN BÁO NHỚ (chỉ hiện ở Khám phá)
+        if (showColors) {
+          grid.appendChild(document.createElement('div'));
+          for (let c = totalCols - 1; c >= 0; c--) {
+            if (c === 0) {
+              grid.appendChild(document.createElement('div'));
+              continue;
+            }
+            const bulb = document.createElement('div');
+            bulb.className = 'carry-bulb';
+            const isWait = curStep && curStep.type === 'carry' && curStep.colPos === c;
+            const hasVal = state.mulCarries[c] !== undefined;
+            if (isWait) bulb.classList.add('is-waiting');
+            if (hasVal) bulb.classList.add('has-carry');
+            if (state.mulFlashCol === c) bulb.classList.add('forgot-flash');
+
+            bulb.innerHTML = `${BULB_SVG}<span>${hasVal ? state.mulCarries[c] : (isWait ? '?' : '')}</span>`;
+            grid.appendChild(bulb);
+          }
+        }
+
+        // DÒNG 4: THỪA SỐ THỨ NHẤT (numA)
+        grid.appendChild(document.createElement('div'));
+        for (let c = totalCols - 1; c >= 0; c--) {
+          const cell = document.createElement('div');
+          cell.className = 'digit-cell';
+          if (showColors) cell.style.background = PLACE_INFO[c].bg;
+          if (curStep && curStep.type === 'digit' && curStep.colPos === c) cell.classList.add('is-active-col');
+
+          const charIdx = aStr.length - 1 - c;
+          if (charIdx >= 0) {
+            const slot = state.mode === 'challenge'
+              ? state.challengeSlots.find(s => s.kind === 'mulA' && s.colPos === c)
+              : null;
+            if (slot) {
+              setupChallengeCell(cell, slot);
+            } else {
+              cell.textContent = aStr[charIdx];
+            }
+          } else {
+            cell.style.borderColor = 'transparent';
+            cell.style.background = 'transparent';
+          }
+          grid.appendChild(cell);
+        }
+
+        // DÒNG 5: DẤU × VÀ THỪA SỐ THỨ HAI (numB)
+        const signCell = document.createElement('div');
+        signCell.className = 'digit-cell op-sign';
+        signCell.textContent = '×';
+        grid.appendChild(signCell);
+
+        for (let c = totalCols - 1; c >= 0; c--) {
+          const cell = document.createElement('div');
+          cell.className = 'digit-cell';
+          if (c === 0) {
+            if (showColors) cell.style.background = PLACE_INFO[0].bg;
+            cell.textContent = String(state.numB);
+          } else {
+            cell.style.borderColor = 'transparent';
+            cell.style.background = 'transparent';
+          }
+          grid.appendChild(cell);
+        }
+
+        // ĐƯỜNG KẺ NGANG
+        const divLine = document.createElement('div');
+        divLine.className = 'mul-divider';
+        grid.appendChild(divLine);
+
+        // DÒNG 6: KẾT QUẢ (TÍCH)
+        grid.appendChild(document.createElement('div'));
+        for (let c = totalCols - 1; c >= 0; c--) {
+          const cell = document.createElement('div');
+          cell.className = 'digit-cell';
+          if (showColors) cell.style.background = PLACE_INFO[c].bg;
+
+          const pIdx = prodStr.length - 1 - c;
+          if (showFullResult) {
+            const slot = state.mode === 'challenge'
+              ? state.challengeSlots.find(s => s.kind === 'mulP' && s.colPos === c)
+              : null;
+            if (slot) {
+              setupChallengeCell(cell, slot);
+            } else if (pIdx >= 0) {
+              cell.textContent = prodStr[pIdx];
+              cell.classList.add('filled-ok');
+            }
+          } else if (isStepInteractive) {
+            const isTarget = curStep && (curStep.type === 'digit' || curStep.type === 'lead') && curStep.colPos === c;
+            if (state.mulResultDigits[c] !== undefined) {
+              cell.textContent = state.mulResultDigits[c];
+              cell.classList.add('filled-ok');
+            } else if (isTarget) {
+              cell.classList.add('input-target');
+              cell.textContent = '?';
+            }
+          } else {
+            // Chế độ Thực hành chưa kiểm chứng -> để trống gọn gàng
+            cell.textContent = '';
+          }
+          grid.appendChild(cell);
+        }
+
+        els.notebookStage.innerHTML = '';
+        els.notebookStage.appendChild(grid);
+      }
+
+      /* --- VẼ BẢNG ĐẶT TÍNH PHÉP CHIA CHUẨN VIỆT NAM --- */
+      function renderDivBoard() {
+        const plan = state.divPlan;
+        const dStr = plan.dividendStr;
+        const dLen = dStr.length;
+        const qLen = plan.quotientStr.length;
+        const showColors = (state.mode === 'explore');
+        const isStepInteractive = (state.mode === 'explore') || (state.mode === 'practice' && state.practiceRevealMode === 'step');
+        const showFull = (state.mode === 'practice' && state.practiceRevealMode === 'full') || (state.mode === 'challenge');
+
+        const curTurn = (isStepInteractive && state.divPhase !== 'done') ? plan.turns[state.divTurnIdx] : null;
+
+        const layout = document.createElement('div');
+        layout.className = 'div-layout';
+
+        /* BÊN TRÁI: SỐ BỊ CHIA & CÁC DÒNG SỐ DƯ / HẠ CHỮ SỐ */
+        const leftCol = document.createElement('div');
+        leftCol.className = 'div-left';
+
+        // Dòng 0: Số bị chia
+        const topRow = document.createElement('div');
+        topRow.className = 'div-row';
+        for (let i = 0; i < dLen; i++) {
+          const cell = document.createElement('div');
+          cell.className = 'div-cell';
+          const placeIdx = dLen - 1 - i;
+          if (showColors && placeIdx < PLACE_INFO.length) {
+            cell.style.background = PLACE_INFO[placeIdx].bg;
+          }
+
+          if (isStepInteractive && state.divTurnIdx === 0 && state.divPhase === 'quotient' && plan.startCols.includes(i)) {
+            cell.classList.add('group-hl');
+          }
+          if (curTurn && state.divPhase === 'drop' && curTurn.nextCol === i) {
+            cell.classList.add('drop-source');
+          }
+
+          const slot = state.mode === 'challenge'
+            ? state.challengeSlots.find(s => s.kind === 'divD' && s.idx === i)
+            : null;
+          if (slot) {
+            setupChallengeCell(cell, slot);
+          } else {
+            cell.textContent = dStr[i];
+          }
+          topRow.appendChild(cell);
+        }
+        leftCol.appendChild(topRow);
+
+        // Các dòng số dư và chữ số hạ xuống
+        const numTurnsToShow = showFull
+          ? plan.turns.length
+          : (isStepInteractive ? state.divTurnIdx + 1 : 0);
+
+        for (let tIdx = 0; tIdx < numTurnsToShow; tIdx++) {
+          const t = plan.turns[tIdx];
+          const row = document.createElement('div');
+          row.className = 'div-row';
+
+          const isCurrentTurn = isStepInteractive && tIdx === state.divTurnIdx;
+          const remShown = showFull || tIdx < state.divTurnIdx || (isCurrentTurn && (state.divPhase === 'drop' || state.divPhase === 'done'));
+          const remTarget = isCurrentTurn && state.divPhase === 'remainder';
+          const dropShown = showFull ? t.hasNext : (tIdx < state.divTurnIdx && t.hasNext);
+          const dropTarget = isCurrentTurn && state.divPhase === 'drop' && t.hasNext;
+
+          // Nếu đang ở lượt hiện tại và mới ở pha quotient thì chưa cần vẽ ô số dư trống phía dưới
+          if (!remShown && !remTarget) continue;
+
+          for (let col = 0; col < dLen; col++) {
+            const cell = document.createElement('div');
+            cell.className = 'div-cell';
+            if (col === t.alignCol) {
+              if (remShown) {
+                cell.textContent = String(t.rem);
+                cell.style.color = (tIdx === plan.turns.length - 1 && t.rem > 0) ? 'var(--orange-dark)' : 'var(--blue-dark)';
+              } else if (remTarget) {
+                cell.classList.add('input-target');
+                cell.textContent = '?';
+              }
+            } else if (t.hasNext && col === t.nextCol) {
+              if (dropShown) {
+                cell.textContent = String(t.nextDigit);
+                cell.style.color = 'var(--text-main)';
+              } else if (dropTarget) {
+                cell.classList.add('drop-target');
+                cell.innerHTML = DOWN_ARROW_SVG;
+                cell.title = `Bấm để hạ chữ số ${t.nextDigit}`;
+                cell.addEventListener('click', () => handleDropDigit());
+              } else {
+                cell.classList.add('empty');
+              }
+            } else {
+              cell.classList.add('empty');
+            }
+            row.appendChild(cell);
+          }
+          leftCol.appendChild(row);
+        }
+
+        /* BÊN PHẢI: SỐ CHIA TRÊN VẠCH NGANG & THƯƠNG DƯỚI VẠCH NGANG */
+        const rightCol = document.createElement('div');
+        rightCol.className = 'div-right';
+
+        const divisorBox = document.createElement('div');
+        divisorBox.className = 'div-divisor-box';
+        const dCell = document.createElement('div');
+        dCell.className = 'div-cell';
+        dCell.style.background = 'var(--blue-soft)';
+        dCell.style.color = 'var(--blue-dark)';
+        dCell.textContent = String(plan.divisor);
+        divisorBox.appendChild(dCell);
+        rightCol.appendChild(divisorBox);
+
+        const qRow = document.createElement('div');
+        qRow.className = 'div-quotient-row';
+        for (let qi = 0; qi < qLen; qi++) {
+          const qCell = document.createElement('div');
+          qCell.className = 'div-cell';
+          if (showFull) {
+            const slot = state.mode === 'challenge'
+              ? state.challengeSlots.find(s => s.kind === 'divQ' && s.idx === qi)
+              : null;
+            if (slot) {
+              setupChallengeCell(qCell, slot);
+            } else {
+              qCell.textContent = plan.quotientStr[qi];
+              qCell.style.color = 'var(--blue-dark)';
+            }
+          } else if (isStepInteractive) {
+            if (state.divEnteredQ[qi] !== undefined) {
+              qCell.textContent = String(state.divEnteredQ[qi]);
+              qCell.style.color = 'var(--blue-dark)';
+            } else if (qi === state.divTurnIdx && state.divPhase === 'quotient') {
+              qCell.classList.add('input-target');
+              qCell.textContent = '?';
+            }
+          }
+          qRow.appendChild(qCell);
+        }
+        rightCol.appendChild(qRow);
+
+        layout.appendChild(leftCol);
+        layout.appendChild(rightCol);
+
+        els.notebookStage.innerHTML = '';
+        els.notebookStage.appendChild(layout);
+
+        // Nút bấm trực quan "Hạ [chữ số]" khi đang ở pha hạ chữ số
+        if (curTurn && state.divPhase === 'drop') {
+          const wrap = document.createElement('div');
+          wrap.className = 'drop-action-wrap';
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'btn-drop-digit';
+          btn.innerHTML = `⬇ Hạ chữ số ${curTurn.nextDigit} xuống`;
+          btn.addEventListener('click', handleDropDigit);
+          wrap.appendChild(btn);
+          els.notebookStage.appendChild(wrap);
+        }
+      }
+
+      function setupChallengeCell(cell, slot) {
+        cell.classList.add('hidden-q');
+        if (state.selectedSlotId === slot.id) cell.classList.add('selected');
+        if (slot.status === 'wrong') cell.classList.add('wrong');
+        if (slot.status === 'correct') cell.classList.add('correct');
+        cell.textContent = slot.userVal !== '' ? String(slot.userVal) : '?';
+        cell.addEventListener('click', () => {
+          if (state.challengeSolved) return;
+          state.selectedSlotId = slot.id;
+          renderAll();
+        });
+      }
+
+      /* ======================================================================
+         9. XỬ LÝ NHẬP SỐ & LOGIC SƯ PHẠM THÔNG MINH
+         ====================================================================== */
+      function setFeedback(mainText, explainText, tone) {
+        els.feedbackBar.className = 'feedback-bar' + (tone ? ' is-' + tone : '');
+        els.feedbackMain.textContent = mainText;
+        const showExp = (state.mode === 'explore' && state.showExplain && explainText);
+        els.feedbackExplain.textContent = showExp ? explainText : '';
+        els.feedbackExplain.classList.toggle('hidden', !showExp);
+      }
+
+      function updateFeedbackDefault() {
+        if (state.mode === 'practice' && state.practiceRevealMode === 'none') {
+          setFeedback('Học sinh tự tính vào bảng con, sau đó nhập đáp án nhanh bên phải hoặc bấm Kiểm chứng từng bước.', '', '');
+          return;
+        }
+        if (state.mode === 'challenge') {
+          setFeedback('Hãy nhấn vào ô ? màu tím rồi bấm chữ số thích hợp trên bàn phím, sau đó bấm Kiểm tra.', '', '');
+          return;
+        }
+        if (state.op === 'mul') {
+          const step = state.mulSteps[state.mulStepIdx];
+          if (!step) return;
+          if (step.type === 'digit') {
+            setFeedback(
+              `Lượt tính hàng ${PLACE_INFO[step.colPos].name}: Tính ${state.numB} × ${step.multDigit}${step.carryIn > 0 ? ' rồi cộng thêm số nhớ ' + step.carryIn : ''}.`,
+              step.explain,
+              ''
+            );
+          } else if (step.type === 'carry') {
+            setFeedback(`Hãy điền số nhớ vào ô đèn báo nhớ ở hàng ${PLACE_INFO[step.colPos].name}!`, step.explain, 'orange');
+          } else {
+            setFeedback(`Viết nốt chữ số cuối cùng ở hàng ${PLACE_INFO[step.colPos].name}!`, step.explain, '');
+          }
+        } else {
+          const t = state.divPlan.turns[state.divTurnIdx];
+          if (!t) return;
+          if (state.divPhase === 'quotient') {
+            setFeedback(`Lượt chia ${state.divTurnIdx + 1}: Lấy ${t.workingVal} chia cho ${state.divPlan.divisor} được mấy?`, t.qExplain, '');
+          } else if (state.divPhase === 'remainder') {
+            setFeedback(`Nhập số dư của lượt chia ${t.workingVal} : ${state.divPlan.divisor} (thương ${t.q}).`, t.rExplain, '');
+          } else if (state.divPhase === 'drop') {
+            setFeedback(`Hãy bấm nút "Hạ chữ số ${t.nextDigit} xuống" (hoặc bấm số ${t.nextDigit}) để chia tiếp nhé!`, t.dropExplain, '');
+          }
+        }
+      }
+
+      function handleDigitInput(digit) {
+        // 1. Chế độ Thử thách
+        if (state.mode === 'challenge') {
+          if (state.challengeSolved || !state.selectedSlotId) return;
+          const slot = state.challengeSlots.find(s => s.id === state.selectedSlotId);
+          if (!slot) return;
+          slot.userVal = digit;
+          slot.status = '';
+          // Tự động chuyển sang ô ? trống tiếp theo nếu có
+          const nextEmpty = state.challengeSlots.find(s => s.userVal === '');
+          if (nextEmpty) state.selectedSlotId = nextEmpty.id;
+          renderAll();
+          return;
+        }
+
+        // 2. Chế độ Thực hành chưa bật kiểm chứng từng bước -> nhập vào ô đang focus hoặc ô đầu tiên
+        if (state.mode === 'practice' && state.practiceRevealMode === 'none') {
+          const activeEl = document.activeElement;
+          const validInputs = [els.pqProduct, els.pqQuotient, els.pqRemainder];
+          const target = validInputs.includes(activeEl)
+            ? activeEl
+            : (state.op === 'mul' ? els.pqProduct : els.pqQuotient);
+          if (target.value.length < 6) target.value += String(digit);
+          return;
+        }
+
+        // 3. Chế độ Khám phá hoặc Thực hành (Kiểm chứng từng bước)
+        if (state.op === 'mul') handleMulDigit(digit);
+        else handleDivDigit(digit);
+      }
+
+      function handleMulDigit(digit) {
+        if (state.mulDone) return;
+        const step = state.mulSteps[state.mulStepIdx];
+        if (!step) return;
+
+        state.mulFlashCol = -1;
+
+        if (digit === step.expected) {
+          if (step.type === 'digit' || step.type === 'lead') {
+            state.mulResultDigits[step.colPos] = digit;
+          } else if (step.type === 'carry') {
+            state.mulCarries[step.colPos] = digit;
+          }
+
+          state.mulStepIdx++;
+          if (state.mulStepIdx >= state.mulSteps.length) {
+            state.mulDone = true;
+            setFeedback(
+              `Tuyệt vời! Phép tính hoàn thành: ${state.numA} × ${state.numB} = ${state.numA * state.numB}.`,
+              'Con đã thực hiện đúng thứ tự từ phải sang trái và nhớ cộng đầy đủ số nhớ!',
+              'green'
+            );
+          } else {
+            updateFeedbackDefault();
+          }
+          renderAll();
+          return;
+        }
+
+        // PHÁT HIỆN QUÊN CỘNG SỐ NHỚ THÔNG MINH
+        if (step.type === 'digit' && step.carryIn > 0 && digit === step.rawMod10) {
+          state.mulFlashCol = step.colPos;
+          setFeedback(
+            `Ôi! Con quên cộng số nhớ ${step.carryIn} ở ô đèn báo rồi. Hãy cộng thêm ${step.carryIn} rồi nhập lại nhé!`,
+            step.explain,
+            'orange'
+          );
+          renderAll();
+          return;
+        }
+
+        // Lỗi tính sai thông thường
+        setFeedback(
+          step.type === 'carry'
+            ? `Chưa đúng số nhớ rồi! Con hãy kiểm tra lại xem lượt vừa rồi nhớ mấy nhé.`
+            : `Chưa chính xác! Con hãy nhẩm kỹ lại phép nhân ở hàng ${PLACE_INFO[step.colPos].name} nhé.`,
+          step.explain,
+          'red'
+        );
+      }
+
+      function handleDivDigit(digit) {
+        if (state.divPhase === 'done') return;
+        const t = state.divPlan.turns[state.divTurnIdx];
+        if (!t) return;
+
+        if (state.divPhase === 'quotient') {
+          if (digit === t.q) {
+            state.divEnteredQ[state.divTurnIdx] = digit;
+            state.divPhase = 'remainder';
+            updateFeedbackDefault();
+            renderAll();
+          } else {
+            setFeedback(`Chưa đúng thương rồi! Con hãy nhẩm lại ${t.workingVal} chia ${state.divPlan.divisor} được mấy nhé.`, t.qExplain, 'red');
+          }
+        } else if (state.divPhase === 'remainder') {
+          if (digit === t.rem) {
+            if (t.hasNext) {
+              state.divPhase = 'drop';
+              updateFeedbackDefault();
+            } else {
+              state.divPhase = 'done';
+              const finalText = t.rem === 0
+                ? `Xuất sắc! ${state.numA} : ${state.numB} = ${state.divPlan.quotientStr} (Phép chia hết, số dư = 0).`
+                : `Xuất sắc! ${state.numA} : ${state.numB} = ${state.divPlan.quotientStr} (dư ${t.rem}). Chú ý: Số dư (${t.rem}) < Số chia (${state.numB}).`;
+              setFeedback(finalText, 'Con đã hoàn thành chính xác tất cả các lượt chia!', 'green');
+            }
+            renderAll();
+          } else {
+            setFeedback(`Chưa đúng số dư! Lấy ${t.workingVal} trừ đi (${t.q} × ${state.divPlan.divisor} = ${t.prod}) bằng mấy nào?`, t.rExplain, 'red');
+          }
+        } else if (state.divPhase === 'drop') {
+          if (digit === t.nextDigit) {
+            handleDropDigit();
+          } else {
+            setFeedback(`Chữ số tiếp theo cần hạ là ${t.nextDigit}. Con hãy bấm nút "Hạ chữ số ${t.nextDigit}" nhé!`, t.dropExplain, 'orange');
+          }
+        }
+      }
+
+      function handleDropDigit() {
+        if (state.divPhase !== 'drop') return;
+        state.divTurnIdx++;
+        state.divPhase = 'quotient';
+        updateFeedbackDefault();
+        renderAll();
+      }
+
+      function checkChallenge() {
+        const anyEmpty = state.challengeSlots.some(s => s.userVal === '');
+        if (anyEmpty) {
+          setFeedback('Con hãy điền đầy đủ tất cả các ô dấu ? màu tím trước khi bấm Kiểm tra nhé!', '', 'orange');
+          return;
+        }
+        let allOk = true;
+        state.challengeSlots.forEach(s => {
+          if (parseInt(s.userVal, 10) === s.expected) {
+            s.status = 'correct';
+          } else {
+            s.status = 'wrong';
+            allOk = false;
+          }
+        });
+
+        if (allOk) {
+          state.challengeSolved = true;
+          const summary = state.op === 'mul'
+            ? `Xuất sắc! Phép nhân đúng là ${state.numA} × ${state.numB} = ${state.numA * state.numB}. Con suy luận ngược rất giỏi!`
+            : `Xuất sắc! Phép chia đúng là ${state.numA} : ${state.numB} = ${state.divPlan.quotientStr}${state.divPlan.finalRem > 0 ? ' (dư ' + state.divPlan.finalRem + ')' : ''}.`;
+          setFeedback(summary, '', 'green');
+        } else {
+          const firstWrong = state.challengeSlots.find(s => s.status === 'wrong');
+          if (firstWrong) state.selectedSlotId = firstWrong.id;
+          setFeedback('Có ô màu đỏ chưa chính xác. Con hãy suy luận lại và sửa ô đó nhé!', '', 'red');
+        }
+        renderAll();
+      }
+
+      function checkPracticeQuick() {
+        if (state.op === 'mul') {
+          const val = parseInt(els.pqProduct.value, 10);
+          const expected = state.numA * state.numB;
+          if (isNaN(val)) {
+            setFeedback('Con hãy nhập kết quả Tích vào ô bên phải rồi bấm Kiểm tra ngay!', '', 'orange');
+            return;
+          }
+          if (val === expected) {
+            state.practiceRevealMode = 'full';
+            setFeedback(`Chính xác! ${state.numA} × ${state.numB} = ${expected}.`, '', 'green');
+            renderAll();
+          } else {
+            setFeedback(`Chưa chính xác! Con hãy kiểm tra lại phép tính hoặc bấm "Kiểm chứng từng bước" để tìm chỗ sai nhé.`, '', 'red');
+          }
+        } else {
+          const uQ = parseInt(els.pqQuotient.value, 10);
+          const uR = els.pqRemainder.value === '' ? 0 : parseInt(els.pqRemainder.value, 10);
+          const expQ = parseInt(state.divPlan.quotientStr, 10);
+          const expR = state.divPlan.finalRem;
+          if (isNaN(uQ)) {
+            setFeedback('Con hãy nhập Thương (và Số dư nếu có) rồi bấm Kiểm tra ngay!', '', 'orange');
+            return;
+          }
+          if (uQ === expQ && uR === expR) {
+            state.practiceRevealMode = 'full';
+            setFeedback(`Chính xác! ${state.numA} : ${state.numB} = ${expQ}${expR > 0 ? ' (dư ' + expR + ')' : ' (chia hết)'}.`, '', 'green');
+            renderAll();
+          } else {
+            setFeedback('Chưa chính xác! Hãy kiểm tra lại thương và số dư hoặc bấm "Kiểm chứng từng bước" nhé.', '', 'red');
+          }
+        }
+      }
+
+      /* ======================================================================
+         10. GẮN SỰ KIỆN & KHỞI CHẠY
+         ====================================================================== */
+      function bindEvents() {
+        els.opBtns.forEach(btn => btn.addEventListener('click', () => {
+          state.op = btn.dataset.op;
+          generateProblem();
+        }));
+
+        els.modeBtns.forEach(btn => btn.addEventListener('click', () => {
+          state.mode = btn.dataset.mode;
+          initCurrentProblem();
+        }));
+
+        els.digitBtns.forEach(btn => btn.addEventListener('click', () => {
+          state.digits = parseInt(btn.dataset.digits, 10);
+          generateProblem();
+        }));
+
+        els.btnApplyCustom.addEventListener('click', () => {
+          const a = parseInt(els.inpNumA.value, 10);
+          const b = parseInt(els.inpNumB.value, 10);
+          if (isNaN(a) || isNaN(b) || a < 10 || a > 99999 || b < 2 || b > 9) {
+            setFeedback('Vui lòng nhập số thứ nhất có từ 2 đến 5 chữ số và số thứ hai từ 2 đến 9!', '', 'red');
+            return;
+          }
+          if (state.op === 'mul' && a * b > 100000) {
+            setFeedback(`Tích ${a} × ${b} = ${a * b} vượt quá phạm vi 100 000 của Toán lớp 3. Hãy chọn số nhỏ hơn nhé!`, '', 'red');
+            return;
+          }
+          state.numA = a;
+          state.numB = b;
+          state.digits = String(a).length;
+          initCurrentProblem();
+        });
+
+        els.btnNewProblem.addEventListener('click', generateProblem);
+        els.btnRightNew.addEventListener('click', generateProblem);
+        els.btnRetry.addEventListener('click', initCurrentProblem);
+
+        els.btnExplainToggle.addEventListener('click', () => {
+          state.showExplain = !state.showExplain;
+          renderToolbarAndGuide();
+          updateFeedbackDefault();
+        });
+
+        els.btnCheckQuick.addEventListener('click', checkPracticeQuick);
+        els.btnStepVerify.addEventListener('click', () => {
+          state.practiceRevealMode = 'step';
+          updateFeedbackDefault();
+          renderAll();
+        });
+        els.btnShowFull.addEventListener('click', () => {
+          state.practiceRevealMode = 'full';
+          const msg = state.op === 'mul'
+            ? `Đáp án chuẩn: ${state.numA} × ${state.numB} = ${state.numA * state.numB}.`
+            : `Đáp án chuẩn: ${state.numA} : ${state.numB} = ${state.divPlan.quotientStr}${state.divPlan.finalRem > 0 ? ' (dư ' + state.divPlan.finalRem + ')' : ' (chia hết)'}.`;
+          setFeedback(msg, '', 'green');
+          renderAll();
+        });
+
+        // Bàn phím số cảm ứng
+        els.numpadGrid.addEventListener('click', (e) => {
+          const btn = e.target.closest('.num-key');
+          if (!btn) return;
+          const k = btn.dataset.key;
+          if (k === 'del') {
+            if (state.mode === 'challenge' && state.selectedSlotId && !state.challengeSolved) {
+              const slot = state.challengeSlots.find(s => s.id === state.selectedSlotId);
+              if (slot) { slot.userVal = ''; slot.status = ''; renderAll(); }
+            } else if (state.mode === 'practice' && state.practiceRevealMode === 'none') {
+              const activeEl = document.activeElement;
+              const target = [els.pqProduct, els.pqQuotient, els.pqRemainder].includes(activeEl)
+                ? activeEl
+                : (state.op === 'mul' ? els.pqProduct : els.pqQuotient);
+              target.value = target.value.slice(0, -1);
+            }
+          } else if (k === 'ok') {
+            if (state.mode === 'challenge') checkChallenge();
+            else if (state.mode === 'practice' && state.practiceRevealMode === 'none') checkPracticeQuick();
+          } else {
+            handleDigitInput(parseInt(k, 10));
+          }
+        });
+
+        // Hỗ trợ bàn phím máy tính vật lý
+        window.addEventListener('keydown', (e) => {
+          if (document.activeElement && document.activeElement.tagName === 'INPUT') {
+            if (e.key === 'Enter' && state.mode === 'practice' && state.practiceRevealMode === 'none') {
+              checkPracticeQuick();
+            }
+            return;
+          }
+          if (e.key >= '0' && e.key <= '9') {
+            e.preventDefault();
+            handleDigitInput(parseInt(e.key, 10));
+          } else if (e.key === 'Backspace' && state.mode === 'challenge' && state.selectedSlotId && !state.challengeSolved) {
+            const slot = state.challengeSlots.find(s => s.id === state.selectedSlotId);
+            if (slot) { slot.userVal = ''; slot.status = ''; renderAll(); }
+          } else if (e.key === 'Enter') {
+            if (state.mode === 'challenge') checkChallenge();
+            else if (state.op === 'div' && state.divPhase === 'drop') handleDropDigit();
+          }
+        });
+      }
+
+      bindEvents();
+      initCurrentProblem();
+    })();
+  </script>
+</body>
+</html>

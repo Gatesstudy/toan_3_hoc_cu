@@ -1,0 +1,1936 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Thước thẳng và Ê-ke số kiểm tra góc vuông – Toán lớp 3</title>
+  <style>
+    /* ==========================================================================
+       1. BIẾN THIẾT KẾ CHUẨN SƯ PHẠM TIỂU HỌC (100% NGOẠI TUYẾN - MÀN HÌNH 16:9)
+       ========================================================================== */
+    :root {
+      --bg-cream: #fdfbf7;
+      --bg-cream-deep: #f4efe4;
+      --surface: #ffffff;
+      --border-soft: #e5e0d5;
+      --text-main: #1e293b;
+      --text-muted: #475569;
+
+      --purple: #6d28d9;
+      --purple-dark: #5b21b6;
+      --purple-soft: #f5f3ff;
+      --purple-border: #c4b5fd;
+
+      --blue: #2563eb;
+      --blue-dark: #1d4ed8;
+      --blue-soft: #eff6ff;
+      --blue-border: #93c5fd;
+
+      --teal: #0d9488;
+      --teal-dark: #0f766e;
+      --teal-soft: #f0fdfa;
+      --teal-border: #5eead4;
+
+      --orange: #ea580c;
+      --orange-dark: #c2410c;
+      --orange-soft: #fff7ed;
+      --orange-border: #fdba74;
+
+      --green: #16a34a;
+      --green-dark: #15803d;
+      --green-soft: #f0fdf4;
+      --green-border: #86efac;
+
+      --red: #dc2626;
+      --red-soft: #fef2f2;
+      --red-border: #fca5a5;
+
+      --font-main: "Segoe UI", Arial, sans-serif;
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 18px;
+      --shadow-sm: 0 2px 8px rgba(30, 41, 59, 0.06);
+      --shadow-md: 0 6px 18px rgba(30, 41, 59, 0.09);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      font-family: var(--font-main);
+      font-size: 19px;
+      line-height: 1.35;
+      color: var(--text-main);
+      background: var(--bg-cream);
+      overflow: hidden;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* ==========================================================================
+       2. KHUNG BỐ CỤC TỔNG THỂ 100VW x 100VH (KHÔNG CUỘN TRANG TRÊN TV 16:9)
+       ========================================================================== */
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      width: 100vw;
+      height: 100vh;
+      max-width: 1920px;
+      margin: 0 auto;
+      padding: 8px 14px 10px;
+      gap: 8px;
+    }
+
+    /* --- HEADER --- */
+    .app-header {
+      min-height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--surface);
+      border: 2px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      padding: 6px 12px;
+      box-shadow: var(--shadow-sm);
+      flex-shrink: 0;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex-wrap: wrap;
+    }
+
+    .brand-title {
+      font-size: 19px;
+      font-weight: 900;
+      color: var(--purple-dark);
+      white-space: nowrap;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tab-switcher {
+      display: flex;
+      gap: 5px;
+      background: var(--purple-soft);
+      padding: 4px;
+      border-radius: 12px;
+      border: 2px solid var(--purple-border);
+    }
+
+    .tab-btn {
+      font-family: var(--font-main);
+      font-size: 16px;
+      font-weight: 800;
+      padding: 6px 11px;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--purple-dark);
+      cursor: pointer;
+      transition: all 0.16s ease;
+      white-space: nowrap;
+    }
+
+    .tab-btn:hover { background: rgba(255, 255, 255, 0.75); }
+    .tab-btn.active {
+      background: var(--purple);
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(109, 40, 217, 0.25);
+    }
+
+    .mode-switcher {
+      display: flex;
+      gap: 5px;
+      background: var(--bg-cream-deep);
+      padding: 4px;
+      border-radius: 12px;
+      border: 2px solid var(--border-soft);
+      flex-shrink: 0;
+    }
+
+    .mode-btn {
+      font-family: var(--font-main);
+      font-size: 17px;
+      font-weight: 800;
+      padding: 6px 14px;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.16s ease;
+      white-space: nowrap;
+    }
+
+    .mode-btn:hover { background: rgba(255, 255, 255, 0.75); color: var(--text-main); }
+    .mode-btn.active[data-mode="explore"] { background: var(--blue); color: #ffffff; }
+    .mode-btn.active[data-mode="practice"] { background: var(--teal); color: #ffffff; }
+    .mode-btn.active[data-mode="challenge"] { background: var(--orange); color: #ffffff; }
+
+    /* ==========================================================================
+       3. BỐ CỤC CHÍNH 2 CỘT (65% BẢNG VẼ SVG | 35% BẢNG ĐIỀU KHIỂN)
+       ========================================================================== */
+    .main-grid {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 65fr 35fr;
+      gap: 10px;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 2px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      padding: 10px 14px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      overflow: hidden;
+      gap: 8px;
+    }
+
+    /* --- CỘT TRÁI: BẢNG VẼ SVG --- */
+    .board-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+      flex-wrap: wrap;
+    }
+
+    .board-title {
+      font-size: 19px;
+      font-weight: 900;
+      color: var(--purple-dark);
+    }
+
+    .status-lamp {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 14px;
+      border-radius: 999px;
+      font-size: 17px;
+      font-weight: 800;
+      border: 2px solid var(--border-soft);
+      background: var(--bg-cream);
+      color: var(--text-muted);
+      transition: all 0.2s ease;
+    }
+
+    .status-lamp.is-green {
+      background: var(--green-soft);
+      border-color: var(--green);
+      color: var(--green-dark);
+      box-shadow: 0 0 12px rgba(22, 163, 74, 0.35);
+    }
+
+    .status-lamp.is-orange {
+      background: var(--orange-soft);
+      border-color: var(--orange);
+      color: var(--orange-dark);
+    }
+
+    .status-lamp.is-blue {
+      background: var(--blue-soft);
+      border-color: var(--blue);
+      color: var(--blue-dark);
+    }
+
+    .lamp-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #94a3b8;
+    }
+
+    .status-lamp.is-green .lamp-dot { background: var(--green); box-shadow: 0 0 8px var(--green); }
+    .status-lamp.is-orange .lamp-dot { background: var(--orange); }
+    .status-lamp.is-blue .lamp-dot { background: var(--blue); }
+
+    .svg-stage {
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      background: #fcfbf7;
+      border: 2px solid #e2dccf;
+      border-radius: 14px;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #mainSvg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+    }
+
+    .board-bottom-tip {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .board-bottom-tip.circle-tips {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
+      background: var(--bg-cream);
+      border: 1.5px solid var(--border-soft);
+      border-radius: 10px;
+      padding: 6px 12px;
+      line-height: 1.35;
+    }
+
+    /* --- CỘT PHẢI: BẢNG ĐIỀU KHIỂN --- */
+    .ctrl-panel {
+      overflow-y: auto;
+      justify-content: flex-start;
+    }
+
+    .card-box {
+      background: var(--bg-cream);
+      border: 2px solid var(--border-soft);
+      border-radius: 14px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .card-title {
+      font-size: 17px;
+      font-weight: 900;
+      color: var(--purple-dark);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .btn {
+      font-family: var(--font-main);
+      font-size: 17px;
+      font-weight: 800;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 2px solid transparent;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.1s ease, background 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn:active { transform: scale(0.96); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-blue { background: var(--blue); color: #ffffff; }
+    .btn-blue:hover:not(:disabled) { background: var(--blue-dark); }
+    .btn-teal { background: var(--teal); color: #ffffff; }
+    .btn-teal:hover:not(:disabled) { background: var(--teal-dark); }
+    .btn-purple { background: var(--purple); color: #ffffff; }
+    .btn-purple:hover:not(:disabled) { background: var(--purple-dark); }
+    .btn-orange { background: var(--orange); color: #ffffff; }
+    .btn-orange:hover:not(:disabled) { background: var(--orange-dark); }
+    .btn-green { background: var(--green); color: #ffffff; }
+    .btn-green:hover:not(:disabled) { background: var(--green-dark); }
+    .btn-soft {
+      background: var(--surface);
+      color: var(--text-main);
+      border-color: var(--border-soft);
+    }
+    .btn-soft:hover:not(:disabled) { background: var(--bg-cream-deep); }
+    .btn-soft.active {
+      background: var(--purple-soft);
+      color: var(--purple-dark);
+      border-color: var(--purple);
+    }
+
+    .btn-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+    .btn-grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+
+    .preset-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .preset-chip {
+      font-family: var(--font-main);
+      font-size: 15px;
+      font-weight: 800;
+      padding: 6px 10px;
+      border-radius: 9px;
+      border: 2px solid var(--blue-border);
+      background: var(--surface);
+      color: var(--blue-dark);
+      cursor: pointer;
+    }
+
+    .preset-chip.active {
+      background: var(--blue);
+      color: #ffffff;
+      border-color: var(--blue);
+    }
+
+    .slider-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 17px;
+      font-weight: 800;
+    }
+
+    .slider-row input[type="range"] {
+      flex: 1;
+      height: 8px;
+      accent-color: var(--purple);
+      cursor: pointer;
+    }
+
+    .toggle-pill {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 12px;
+      border-radius: 11px;
+      border: 2px solid var(--border-soft);
+      background: var(--surface);
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text-main);
+      cursor: pointer;
+    }
+
+    .toggle-pill.is-on {
+      background: var(--purple-soft);
+      border-color: var(--purple);
+      color: var(--purple-dark);
+    }
+
+    .toggle-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #cbd5e1;
+      flex-shrink: 0;
+    }
+
+    .toggle-pill.is-on .toggle-dot { background: var(--purple); }
+
+    .rule-box {
+      background: #fffef7;
+      border: 2px solid #fed7aa;
+      border-left: 6px solid #ea580c;
+      border-radius: 12px;
+      padding: 10px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .rule-title {
+      display: inline-block;
+      align-self: flex-start;
+      background: #ffedd5;
+      color: #9a3412;
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      padding: 3px 12px;
+      border-radius: 8px;
+      border: 1.5px solid #fdba74;
+    }
+
+    .rule-content {
+      color: #1e3a8a;
+      font-size: 20px;
+      font-weight: 600;
+      line-height: 1.45;
+    }
+
+    .rule-kw {
+      color: #0f766e;
+      font-weight: 800;
+    }
+
+    .tip-lines {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      line-height: 1.3;
+    }
+
+    .feedback-box {
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 2px solid var(--border-soft);
+      background: var(--surface);
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text-main);
+      line-height: 1.38;
+      flex-shrink: 0;
+    }
+
+    .feedback-box.ok { background: var(--green-soft); border-color: var(--green); color: var(--green-dark); }
+    .feedback-box.warn { background: var(--orange-soft); border-color: var(--orange); color: #9a3412; }
+    .feedback-box.err { background: var(--red-soft); border-color: var(--red); color: #991b1b; }
+
+    .score-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 12px;
+      border-radius: 999px;
+      background: var(--green-soft);
+      border: 2px solid var(--green);
+      color: var(--green-dark);
+      font-size: 16px;
+      font-weight: 900;
+    }
+
+    .ans-input {
+      width: 88px;
+      padding: 5px 8px;
+      border-radius: 10px;
+      border: 2.5px solid var(--blue);
+      font-family: var(--font-main);
+      font-size: 22px;
+      font-weight: 900;
+      text-align: center;
+      color: var(--blue-dark);
+      background: #ffffff;
+      outline: none;
+    }
+
+    .choice-btn-lg {
+      width: 100%;
+      padding: 11px 12px;
+      font-family: var(--font-main);
+      font-size: 18px;
+      font-weight: 800;
+      border-radius: 12px;
+      border: 2.5px solid var(--border-soft);
+      background: var(--surface);
+      color: var(--text-main);
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.14s ease;
+    }
+
+    .choice-btn-lg:hover { border-color: var(--teal); background: var(--teal-soft); }
+    .choice-btn-lg.correct { border-color: var(--green); background: var(--green-soft); color: var(--green-dark); }
+    .choice-btn-lg.wrong { border-color: var(--red); background: var(--red-soft); color: var(--red); }
+
+    /* Con trỏ kéo thả SVG */
+    .draggable-tool { cursor: grab; }
+    .draggable-tool:active { cursor: grabbing; }
+    .rot-handle { cursor: alias; }
+    .drag-point { cursor: ew-resize; }
+    .drag-circle-pt { cursor: grab; }
+    .vertex-hit { cursor: pointer; }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 1024px) {
+      html, body { overflow: auto; }
+      .app-shell { height: auto; min-height: 100vh; }
+      .app-header { flex-direction: column; align-items: stretch; }
+      .main-grid { grid-template-columns: 1fr; }
+      .svg-stage { min-height: 360px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ======================================================================
+         HEADER: TÊN HỌC CỤ + 3 THẺ THỰC HÀNH + 3 CHẾ ĐỘ PHÂN HÓA
+         ====================================================================== -->
+    <header class="app-header">
+      <div class="header-left">
+        <div class="brand-title">
+          <svg viewBox="0 0 36 36" width="32" height="32" aria-hidden="true">
+            <polygon points="5,31 5,6 30,31" fill="rgba(250,204,21,0.65)" stroke="#ca8a04" stroke-width="2.5" stroke-linejoin="round"/>
+            <polygon points="10,26 10,16 20,26" fill="#ffffff" stroke="#ca8a04" stroke-width="1.8"/>
+            <rect x="5" y="25" width="6" height="6" fill="none" stroke="#dc2626" stroke-width="2"/>
+          </svg>
+          <span>Thước thẳng &amp; Ê-ke số</span>
+        </div>
+
+        <div class="tab-switcher" role="tablist">
+          <button type="button" class="tab-btn active" data-tab="angle">1. Góc vuông &amp; Không vuông</button>
+          <button type="button" class="tab-btn" data-tab="mid">2. Điểm ở giữa &amp; Trung điểm</button>
+          <button type="button" class="tab-btn" data-tab="circle">3. Hình tròn (O, OM, AB)</button>
+        </div>
+      </div>
+
+      <nav class="mode-switcher" aria-label="Chọn chế độ phân hóa">
+        <button type="button" class="mode-btn active" data-mode="explore">Khám phá</button>
+        <button type="button" class="mode-btn" data-mode="practice">Thực hành</button>
+        <button type="button" class="mode-btn" data-mode="challenge">Thử thách</button>
+      </nav>
+    </header>
+
+    <!-- ======================================================================
+         NỘI DUNG CHÍNH 2 CỘT (65% BẢNG VẼ SVG | 35% BẢNG ĐIỀU KHIỂN)
+         ====================================================================== -->
+    <main class="main-grid">
+      <!-- CỘT TRÁI: BẢNG VẼ TƯƠNG TÁC SVG -->
+      <section class="panel">
+        <div class="board-topbar">
+          <div id="boardTitle" class="board-title">Bảng thực hành đo góc bằng Ê-ke</div>
+          <div id="statusLamp" class="status-lamp">
+            <span class="lamp-dot"></span>
+            <span id="statusLampText">Hãy kéo Ê-ke vào đỉnh góc</span>
+          </div>
+        </div>
+
+        <div class="svg-stage">
+          <svg id="mainSvg" viewBox="0 0 800 560" preserveAspectRatio="xMidYMid meet" aria-label="Bảng vẽ hình học tương tác"></svg>
+        </div>
+
+        <div class="board-bottom-tip">
+          <span id="boardTipLeft">Kéo Ê-ke bằng chuột/tay • Kéo chấm tròn xanh trên Ê-ke để xoay tự do</span>
+          <span id="boardTipRight" style="color:var(--purple-dark);">Tỉ lệ chuẩn xác</span>
+        </div>
+      </section>
+
+      <!-- CỘT PHẢI: BẢNG ĐIỀU KHIỂN ĐỘNG THEO THẺ & CHẾ ĐỘ -->
+      <aside id="controlPanel" class="panel ctrl-panel"></aside>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ======================================================================
+         1. HẰNG SỐ HÌNH HỌC & DỮ LIỆU CHUẨN TOÁN LỚP 3 (KNTT)
+         ====================================================================== */
+      const SVG_W = 800, SVG_H = 560;
+      const MID_PX_PER_CM = 44;     // Thẻ 2: 1 cm = 44px -> 14 cm = 616px
+      const CIR_PX_PER_CM = 36;     // Thẻ 3: 1 cm = 36px -> d = 12 cm = 432px
+      const EKE_LEG = 176;          // Cạnh góc vuông Ê-ke = 4 cm * 44px = 176px
+
+      // Thẻ 1 – 5 góc mẫu Khám phá
+      const ANGLE_PRESETS = [
+        { name: 'Góc vuông 0°', baseDeg: 0, span: 90 },
+        { name: 'Góc vuông nghiêng 35°', baseDeg: -35, span: 90 },
+        { name: 'Góc vuông ngược 135°', baseDeg: 135, span: 90 },
+        { name: 'Góc nhọn 55°', baseDeg: -10, span: 55 },
+        { name: 'Góc tù 125°', baseDeg: -15, span: 125 }
+      ];
+
+      // Thẻ 1 – 5 hình ghép Thử thách (tọa độ chính xác để góc vuông đúng 90°)
+      const ANGLE_CHALLENGES = [
+        {
+          name: 'Hình ngôi nhà (5 cạnh)',
+          pts: [{x:250,y:250},{x:400,y:130},{x:550,y:250},{x:550,y:440},{x:250,y:440}],
+          rightIndices: [3, 4],
+          hint: 'Kiểm tra hai góc ở chân tường ngôi nhà nhé!'
+        },
+        {
+          name: 'Hình thang vuông (4 cạnh)',
+          pts: [{x:230,y:170},{x:460,y:170},{x:570,y:410},{x:230,y:410}],
+          rightIndices: [0, 3],
+          hint: 'Cạnh bên thẳng đứng tạo mấy góc vuông với hai đáy?'
+        },
+        {
+          name: 'Hình chữ L (6 cạnh)',
+          pts: [{x:240,y:130},{x:380,y:130},{x:380,y:300},{x:570,y:300},{x:570,y:430},{x:240,y:430}],
+          rightIndices: [0, 1, 3, 4, 5],
+          hint: 'Chú ý tìm đủ 5 góc vuông trong của chữ L (đỉnh lõm bên trong là góc lớn hơn góc vuông)!'
+        },
+        {
+          name: 'Hình tứ giác nghiêng (4 cạnh)',
+          pts: [{x:260,y:220},{x:460,y:140},{x:560,y:380},{x:340,y:420}],
+          // Kiểm tra lại: tạo tứ giác có đúng 1 góc vuông chuẩn tại đỉnh 0: (260,220)->(420,100) vector(160,-120), (260,220)->(380,380) vector(120,160) -> dot=0!
+          pts: [{x:250,y:240},{x:410,y:120},{x:560,y:290},{x:370,y:400}],
+          rightIndices: [0],
+          hint: 'Hãy xoay Ê-ke kiểm tra từng đỉnh, chỉ có duy nhất 1 góc vuông!'
+        },
+        {
+          name: 'Hình lá cờ (5 cạnh)',
+          pts: [{x:230,y:150},{x:540,y:150},{x:470,y:270},{x:540,y:390},{x:230,y:390}],
+          rightIndices: [0, 4],
+          hint: 'Kiểm tra các góc ở phần cán cờ bên trái!'
+        }
+      ];
+
+      // Thẻ 2 – 4 trường hợp mẫu Khám phá
+      const MID_PRESETS = [
+        { name: 'Trung điểm (10 cm)', abCm: 10, amCm: 5, offY: 0 },
+        { name: 'Chỉ là điểm ở giữa', abCm: 10, amCm: 3, offY: 0 },
+        { name: 'M không thẳng hàng', abCm: 10, amCm: 5, offY: -65 },
+        { name: 'Trung điểm (8 cm)', abCm: 8, amCm: 4, offY: 0 }
+      ];
+
+      // Thẻ 3 – 8 câu Thử thách Hình tròn
+      const CIRCLE_CHALLENGES = [
+        { type: 'buildD', targetD: 10, text: 'Hãy kéo thanh trượt để tạo hình tròn có đường kính đúng bằng 10 cm, rồi dùng thước đo kiểm chứng bán kính!' },
+        { type: 'buildD', targetD: 8, text: 'Hãy kéo thanh trượt tạo hình tròn có đường kính bằng 8 cm, rồi bấm Kiểm tra!' },
+        { type: 'measureR', r: 5, text: 'Hình tròn bên trái chưa biết bán kính. Hãy kéo thước đo đường kính AB rồi suy luận tìm bán kính OM!' },
+        { type: 'measureR', r: 4, text: 'Hãy dùng thước thẳng đo đường kính AB của hình tròn rồi suy luận tính bán kính OM!' },
+        { type: 'measureD', r: 6, text: 'Hãy dùng thước đo bán kính OM của hình tròn rồi suy luận tính độ dài đường kính AB!' },
+        { type: 'buildD', targetD: 12, text: 'Hãy tạo hình tròn lớn nhất trên bảng có đường kính đúng bằng 12 cm!' },
+        { type: 'countSeg', r: 4, text: 'Quan sát hình tròn bên trái (có tâm O và các đoạn thẳng). Có tất cả bao nhiêu BÁN KÍNH vẽ trong hình?' , ans: 3, kind: 'radii' },
+        { type: 'countSeg', r: 5, text: 'Quan sát hình tròn bên trái (có tâm O và các đoạn thẳng). Có tất cả bao nhiêu ĐƯỜNG KÍNH vẽ trong hình?', ans: 1, kind: 'diams' }
+      ];
+
+      /* ======================================================================
+         2. TRẠNG THÁI ỨNG DỤNG
+         ====================================================================== */
+      const state = {
+        tab: 'angle',      // 'angle' | 'mid' | 'circle'
+        mode: 'explore',   // 'explore' | 'practice' | 'challenge'
+
+        // --- THẺ 1: GÓC VUÔNG ---
+        anglePresetIdx: 0,
+        angleVertex: { x: 350, y: 340 },
+        angleBaseDeg: 0,
+        angleSpan: 90,
+        eke: { x: 110, y: 420, deg: 0 },
+        angleShowRule: true,
+        anglePracScore: 0,
+        anglePracAnswered: false,
+        anglePracFeedback: '',
+        anglePracTone: '',
+        angleChalIdx: 0,
+        angleChalSelected: new Set(),
+        angleChalChecked: false,
+        angleChalFeedback: '',
+        angleChalTone: '',
+
+        // --- THẺ 2: TRUNG ĐIỂM ---
+        midPresetIdx: 0,
+        midAB: 10,         // cm
+        midAM: 5,          // cm (có thể lẻ 0.1 cm ở Thử thách)
+        midOffY: 0,        // px (0 = thẳng hàng)
+        midRuler: { x: 90, y: 340 },
+        midShowRule: true,
+        midPracScore: 0,
+        midPracAnswered: false,
+        midPracFeedback: '',
+        midPracTone: '',
+        midChalChecked: false,
+        midChalFeedback: '',
+        midChalTone: '',
+
+        // --- THẺ 3: HÌNH TRÒN ---
+        cirR: 4,           // cm (2..6)
+        cirShowO: true,
+        cirShowOM: true,
+        cirShowAB: true,
+        cirMDeg: -45,      // góc vị trí điểm M trên đường tròn
+        cirABDeg: 0,       // góc đường kính AB
+        cirRuler: { x: 120, y: 465, deg: 0 },
+        cirShowRule: true,
+        cirPracType: 'measure', // 'measure' | 'trap'
+        cirPracR: 4,
+        cirPracScore: 0,
+        cirPracAnswered: false,
+        cirPracFeedback: '',
+        cirPracTone: '',
+        cirChalIdx: 0,
+        cirChalFeedback: '',
+        cirChalTone: ''
+      };
+
+      const mainSvg = document.getElementById('mainSvg');
+      const controlPanel = document.getElementById('controlPanel');
+      const boardTitle = document.getElementById('boardTitle');
+      const statusLamp = document.getElementById('statusLamp');
+      const statusLampText = document.getElementById('statusLampText');
+      const boardTipLeft = document.getElementById('boardTipLeft');
+      const boardTipRight = document.getElementById('boardTipRight');
+
+      /* ======================================================================
+         3. TIỆN ÍCH TOÁN HỌC & CHUYỂN ĐỔI TỌA ĐỘ SVG
+         ====================================================================== */
+      function randInt(min, max) {
+        return Math.floor(Math.random() * (max - min + 1)) + min;
+      }
+
+      function normDeg(d) {
+        return ((d % 360) + 360) % 360;
+      }
+
+      function angleDiff(a, b) {
+        let d = normDeg(a) - normDeg(b);
+        if (d > 180) d -= 360;
+        if (d < -180) d += 360;
+        return Math.abs(d);
+      }
+
+      function clientToSvg(clientX, clientY) {
+        const pt = mainSvg.createSVGPoint();
+        pt.x = clientX;
+        pt.y = clientY;
+        const ctm = mainSvg.getScreenCTM();
+        if (!ctm) return { x: 0, y: 0 };
+        const res = pt.matrixTransform(ctm.inverse());
+        return { x: res.x, y: res.y };
+      }
+
+      function setLamp(text, tone = '') {
+        statusLamp.className = 'status-lamp' + (tone ? ' is-' + tone : '');
+        statusLampText.textContent = text;
+      }
+
+      /* ======================================================================
+         4. VẼ DỤNG CỤ SVG: Ê-KE NHỰA VÀNG & THƯỚC THẲNG CM
+         ====================================================================== */
+      function buildGridDefsSVG() {
+        return `<defs>
+          <pattern id="softGrid" width="22" height="22" patternUnits="userSpaceOnUse">
+            <path d="M 22 0 L 0 0 0 22" fill="none" stroke="#e2e8f0" stroke-width="1"/>
+          </pattern>
+        </defs>
+        <rect x="0" y="0" width="${SVG_W}" height="${SVG_H}" fill="url(#softGrid)"/>`;
+      }
+
+      // Ê-ke nhựa màu vàng trong suốt: gốc (0,0) là ĐỈNH GÓC VUÔNG;
+      // Cạnh 1 nằm dọc trục +X (từ 0 đến EKE_LEG), Cạnh 2 nằm dọc trục -Y (từ 0 đến -EKE_LEG)
+      function buildEkeSVG(x, y, deg) {
+        const L = EKE_LEG;
+        let ticks = '';
+        for (let cm = 1; cm <= 4; cm++) {
+          const d = cm * 44;
+          // Vạch trên cạnh ngang (+X)
+          ticks += `<line x1="${d}" y1="0" x2="${d}" y2="-12" stroke="#92400e" stroke-width="2.2"/>`;
+          if (cm < 4) ticks += `<text x="${d}" y="-16" text-anchor="middle" font-size="13" font-weight="800" fill="#92400e">${cm}</text>`;
+          // Vạch trên cạnh đứng (-Y)
+          ticks += `<line x1="0" y1="${-d}" x2="12" y2="${-d}" stroke="#92400e" stroke-width="2.2"/>`;
+          if (cm < 4) ticks += `<text x="19" y="${-d + 5}" text-anchor="middle" font-size="13" font-weight="800" fill="#92400e">${cm}</text>`;
+        }
+        return `
+          <g id="ekeGroup" class="draggable-tool" transform="translate(${x.toFixed(1)}, ${y.toFixed(1)}) rotate(${deg.toFixed(1)})">
+            <polygon points="0,0 ${L},0 0,${-L}" fill="rgba(250, 204, 21, 0.50)" stroke="#ca8a04" stroke-width="3" stroke-linejoin="round"/>
+            <polygon points="34,-34 ${L - 62},-34 34,${-(L - 62)}" fill="rgba(253, 251, 247, 0.85)" stroke="#ca8a04" stroke-width="2" stroke-linejoin="round"/>
+            <rect x="0" y="-22" width="22" height="22" fill="rgba(220, 38, 38, 0.18)" stroke="#dc2626" stroke-width="3"/>
+            <circle cx="0" cy="0" r="5" fill="#dc2626"/>
+            ${ticks}
+            <!-- Tay cầm xoay trực tiếp gắn trên cạnh huyền -->
+            <line x1="${L * 0.5}" y1="${-L * 0.5}" x2="${L * 0.5 + 24}" y2="${-L * 0.5 - 24}" stroke="#2563eb" stroke-width="2.5"/>
+            <circle id="ekeRotHandle" class="rot-handle" cx="${L * 0.5 + 24}" cy="${-L * 0.5 - 24}" r="13" fill="#2563eb" stroke="#ffffff" stroke-width="3"/>
+            <text x="${L * 0.5 + 24}" y="${-L * 0.5 - 19}" text-anchor="middle" font-size="14" font-weight="900" fill="#ffffff" pointer-events="none">↻</text>
+          </g>
+        `;
+      }
+
+      // Thước thẳng nhựa xanh nhạt trong suốt (0..14 cm)
+      // Gốc (0,0) của nhóm là điểm VẠCH SỐ 0 ngay mép trên của thước!
+      function buildRulerSVG(x, y, deg, pxPerCm, maxCm = 14, showRotHandle = false) {
+        const padLeft = 18;
+        const padRight = 18;
+        const w = maxCm * pxPerCm + padLeft + padRight;
+        const h = 64;
+        let ticks = '';
+        for (let i = 0; i <= maxCm * 2; i++) {
+          const cm = i / 2;
+          const tx = cm * pxPerCm;
+          const isWhole = i % 2 === 0;
+          ticks += `<line x1="${tx.toFixed(1)}" y1="0" x2="${tx.toFixed(1)}" y2="${isWhole ? 20 : 12}" stroke="#1e3a8a" stroke-width="${isWhole ? 2.4 : 1.5}"/>`;
+          if (isWhole) {
+            ticks += `<text x="${tx.toFixed(1)}" y="40" text-anchor="middle" font-size="17" font-weight="900" fill="#1e3a8a">${cm}</text>`;
+          }
+        }
+        const rotHandleHTML = showRotHandle
+          ? `<line x1="${maxCm * pxPerCm + padRight}" y1="${h / 2}" x2="${maxCm * pxPerCm + padRight + 24}" y2="${h / 2}" stroke="#2563eb" stroke-width="2.5"/>
+             <circle id="rulerRotHandle" class="rot-handle" cx="${maxCm * pxPerCm + padRight + 24}" cy="${h / 2}" r="13" fill="#2563eb" stroke="#ffffff" stroke-width="3"/>
+             <text x="${maxCm * pxPerCm + padRight + 24}" y="${h / 2 + 5}" text-anchor="middle" font-size="14" font-weight="900" fill="#ffffff" pointer-events="none">↻</text>`
+          : '';
+
+        return `
+          <g id="rulerGroup" class="draggable-tool" transform="translate(${x.toFixed(1)}, ${y.toFixed(1)}) rotate(${deg.toFixed(1)})">
+            <rect x="${-padLeft}" y="0" width="${w}" height="${h}" rx="8" fill="rgba(186, 230, 253, 0.65)" stroke="#0284c7" stroke-width="2.8"/>
+            ${ticks}
+            <text x="${maxCm * pxPerCm - 4}" y="57" text-anchor="end" font-size="13" font-weight="800" fill="#0369a1">cm</text>
+            ${rotHandleHTML}
+          </g>
+        `;
+      }
+
+      /* ======================================================================
+         5. LOGIC NHẬN DIỆN THÔNG MINH ĐẶT Ê-KE (THẺ 1)
+         ====================================================================== */
+      function evaluateEkeOnSingleAngle() {
+        const vx = state.angleVertex.x, vy = state.angleVertex.y;
+        const dist = Math.hypot(state.eke.x - vx, state.eke.y - vy);
+        if (dist > 26) {
+          setLamp('Hãy kéo đỉnh góc vuông màu đỏ của Ê-ke vào đỉnh O', '');
+          return;
+        }
+        // Tia 1 có góc: angleBaseDeg; Tia 2 có góc: angleBaseDeg - angleSpan (vẽ ngược chiều kim đồng hồ trên SVG)
+        // Cạnh 1 của Ê-ke có góc: eke.deg; Cạnh 2 của Ê-ke có góc: eke.deg - 90
+        const ray1 = state.angleBaseDeg;
+        const ray2 = state.angleBaseDeg - state.angleSpan;
+        const align1 = angleDiff(state.eke.deg, ray1) <= 8;
+        const align2 = angleDiff(state.eke.deg - 90, ray2) <= 8;
+
+        if (state.angleSpan === 90 && align1 && align2) {
+          setLamp('ĐÚNG GÓC VUÔNG! Hai cạnh trùng khít với Ê-ke', 'green');
+        } else if (align1 || align2) {
+          if (state.angleSpan === 90) {
+            setLamp('Gần khớp rồi! Xoay nhẹ Ê-ke cho trùng cả hai cạnh', 'blue');
+          } else if (state.angleSpan < 90) {
+            setLamp('GÓC KHÔNG VUÔNG (Tia còn lại lọt vào trong Ê-ke)', 'orange');
+          } else {
+            setLamp('GÓC KHÔNG VUÔNG (Tia còn lại mở ra ngoài Ê-ke)', 'orange');
+          }
+        } else {
+          setLamp('Đỉnh đã khớp! Hãy xoay Ê-ke trùng với một cạnh của góc', 'blue');
+        }
+      }
+
+      /* ======================================================================
+         6. VẼ BẢNG SVG CHO CẢ 3 THẺ
+         ====================================================================== */
+      function renderAngleSVG() {
+        let html = buildGridDefsSVG();
+
+        if (state.mode === 'challenge') {
+          const ch = ANGLE_CHALLENGES[state.angleChalIdx];
+          const ptsStr = ch.pts.map(p => `${p.x},${p.y}`).join(' ');
+          html += `<polygon points="${ptsStr}" fill="rgba(109, 40, 217, 0.08)" stroke="#6d28d9" stroke-width="4.5" stroke-linejoin="round"/>`;
+
+          // Vẽ từng đỉnh có thể bấm chọn
+          const labels = ['A', 'B', 'C', 'D', 'E', 'G'];
+          ch.pts.forEach((p, idx) => {
+            const isSel = state.angleChalSelected.has(idx);
+            const isTrue = ch.rightIndices.includes(idx);
+            let ringFill = isSel ? 'rgba(37, 99, 235, 0.25)' : 'rgba(255,255,255,0.8)';
+            let ringStroke = isSel ? '#2563eb' : '#6d28d9';
+            if (state.angleChalChecked) {
+              if (isSel && isTrue) { ringFill = 'rgba(22,163,74,0.3)'; ringStroke = '#16a34a'; }
+              else if (isSel && !isTrue) { ringFill = 'rgba(220,38,38,0.3)'; ringStroke = '#dc2626'; }
+              else if (!isSel && isTrue) { ringFill = 'rgba(234,88,12,0.25)'; ringStroke = '#ea580c'; }
+            }
+            html += `
+              <g class="vertex-hit" data-vidx="${idx}">
+                <circle cx="${p.x}" cy="${p.y}" r="${isSel ? 18 : 13}" fill="${ringFill}" stroke="${ringStroke}" stroke-width="3"/>
+                <text x="${p.x}" y="${p.y + 6}" text-anchor="middle" font-size="16" font-weight="900" fill="${ringStroke}">${labels[idx]}</text>
+              </g>
+            `;
+          });
+
+          html += buildEkeSVG(state.eke.x, state.eke.y, state.eke.deg);
+          mainSvg.innerHTML = html;
+
+          mainSvg.querySelectorAll('.vertex-hit').forEach(el => {
+            el.addEventListener('click', (e) => {
+              e.stopPropagation();
+              const idx = parseInt(el.dataset.vidx, 10);
+              if (state.angleChalSelected.has(idx)) state.angleChalSelected.delete(idx);
+              else state.angleChalSelected.add(idx);
+              state.angleChalChecked = false;
+              renderAll();
+            });
+          });
+          setLamp(`Đang chọn ${state.angleChalSelected.size} đỉnh góc vuông`, 'blue');
+        } else {
+          // Khám phá & Thực hành: Vẽ góc đơn
+          const vx = state.angleVertex.x, vy = state.angleVertex.y;
+          const rayLen = 210;
+          const rad1 = state.angleBaseDeg * Math.PI / 180;
+          const rad2 = (state.angleBaseDeg - state.angleSpan) * Math.PI / 180;
+          const x1 = vx + rayLen * Math.cos(rad1);
+          const y1 = vy + rayLen * Math.sin(rad1);
+          const x2 = vx + rayLen * Math.cos(rad2);
+          const y2 = vy + rayLen * Math.sin(rad2);
+
+          // Cung đánh dấu góc mờ nhẹ
+          const arcR = 40;
+          const ax1 = vx + arcR * Math.cos(rad1), ay1 = vy + arcR * Math.sin(rad1);
+          const ax2 = vx + arcR * Math.cos(rad2), ay2 = vy + arcR * Math.sin(rad2);
+          html += `<path d="M ${ax1.toFixed(1)} ${ay1.toFixed(1)} A ${arcR} ${arcR} 0 0 0 ${ax2.toFixed(1)} ${ay2.toFixed(1)}" fill="none" stroke="#a78bfa" stroke-width="3.5"/>`;
+
+          html += `<line x1="${vx}" y1="${vy}" x2="${x1.toFixed(1)}" y2="${y1.toFixed(1)}" stroke="#6d28d9" stroke-width="5" stroke-linecap="round"/>`;
+          html += `<line x1="${vx}" y1="${vy}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#6d28d9" stroke-width="5" stroke-linecap="round"/>`;
+          html += `<circle cx="${vx}" cy="${vy}" r="7" fill="#6d28d9"/>`;
+          html += `<text x="${vx - 24}" y="${vy + 26}" font-size="22" font-weight="900" fill="#5b21b6">O</text>`;
+
+          html += buildEkeSVG(state.eke.x, state.eke.y, state.eke.deg);
+          mainSvg.innerHTML = html;
+          evaluateEkeOnSingleAngle();
+        }
+      }
+
+      function renderMidSVG() {
+        let html = buildGridDefsSVG();
+        const abPx = state.midAB * MID_PX_PER_CM;
+        const ax = (SVG_W - abPx) / 2;
+        const ay = 230;
+        const bx = ax + abPx;
+        const by = ay;
+        const mx = ax + state.midAM * MID_PX_PER_CM;
+        const my = ay + state.midOffY;
+
+        // Đoạn thẳng AB nét tím đậm
+        html += `<line x1="${ax}" y1="${ay}" x2="${bx}" y2="${by}" stroke="#6d28d9" stroke-width="5" stroke-linecap="round"/>`;
+        // Nếu M nằm lệch đường thẳng, vẽ nét đứt nối A-M và M-B cho dễ quan sát
+        if (state.midOffY !== 0) {
+          html += `<line x1="${ax}" y1="${ay}" x2="${mx}" y2="${my}" stroke="#c4b5fd" stroke-width="2.5" stroke-dasharray="6 4"/>`;
+          html += `<line x1="${mx}" y1="${my}" x2="${bx}" y2="${by}" stroke="#c4b5fd" stroke-width="2.5" stroke-dasharray="6 4"/>`;
+        }
+
+        // Điểm A và B
+        html += `<circle cx="${ax}" cy="${ay}" r="8" fill="#6d28d9"/><text x="${ax}" y="${ay - 20}" text-anchor="middle" font-size="24" font-weight="900" fill="#5b21b6">A</text>`;
+        html += `<circle cx="${bx}" cy="${by}" r="8" fill="#6d28d9"/><text x="${bx}" y="${by - 20}" text-anchor="middle" font-size="24" font-weight="900" fill="#5b21b6">B</text>`;
+
+        // Ở chế độ Thử thách sau khi kiểm tra: hiện chấm xanh lá chỉ vị trí trung điểm thật
+        if (state.mode === 'challenge' && state.midChalChecked) {
+          const trueMx = ax + (state.midAB / 2) * MID_PX_PER_CM;
+          html += `<circle cx="${trueMx}" cy="${ay}" r="11" fill="rgba(22,163,74,0.3)" stroke="#16a34a" stroke-width="3.5"/>`;
+          html += `<text x="${trueMx}" y="${ay + 36}" text-anchor="middle" font-size="16" font-weight="900" fill="#15803d">Trung điểm thật</text>`;
+        }
+
+        // Điểm M (có thể kéo trượt ngang ở chế độ Thử thách)
+        const mDraggable = state.mode === 'challenge';
+        html += `
+          <g id="midPointM" class="${mDraggable ? 'drag-point' : ''}">
+            <circle cx="${mx}" cy="${my}" r="${mDraggable ? 14 : 9}" fill="${mDraggable ? '#ea580c' : '#dc2626'}" stroke="#ffffff" stroke-width="3"/>
+            <text x="${mx}" y="${my - 20}" text-anchor="middle" font-size="24" font-weight="900" fill="${mDraggable ? '#c2410c' : '#dc2626'}">M</text>
+          </g>
+        `;
+
+        // Hiện nhãn số đo ở chế độ Khám phá
+        if (state.mode === 'explore' && state.midOffY === 0) {
+          html += `<text x="${(ax + mx) / 2}" y="${ay - 14}" text-anchor="middle" font-size="19" font-weight="900" fill="#2563eb">${state.midAM} cm</text>`;
+          html += `<text x="${(mx + bx) / 2}" y="${ay - 14}" text-anchor="middle" font-size="19" font-weight="900" fill="#0d9488">${(state.midAB - state.midAM)} cm</text>`;
+        }
+
+        // Thước thẳng cm (1 cm = 44px)
+        html += buildRulerSVG(state.midRuler.x, state.midRuler.y, 0, MID_PX_PER_CM, 14, false);
+        mainSvg.innerHTML = html;
+
+        if (state.mode === 'explore') {
+          if (state.midOffY !== 0) setLamp('M không thẳng hàng với A và B', 'orange');
+          else if (state.midAM === state.midAB / 2) setLamp(`ĐÚNG TRUNG ĐIỂM! AM = MB = ${state.midAM} cm`, 'green');
+          else setLamp(`Chỉ là điểm ở giữa (AM = ${state.midAM} cm ≠ MB = ${state.midAB - state.midAM} cm)`, 'orange');
+        } else if (state.mode === 'practice') {
+          setLamp('Hãy kéo thước đo AM và MB để kết luận', 'blue');
+        } else {
+          setLamp('Đo AB bằng thước, rồi kéo điểm M vào chính giữa!', 'blue');
+        }
+      }
+
+      function renderCircleSVG() {
+        let html = buildGridDefsSVG();
+        const cx = 400, cy = 245;
+        let rCm = state.cirR;
+        if (state.mode === 'practice') rCm = state.cirPracR;
+        else if (state.mode === 'challenge') {
+          const ch = CIRCLE_CHALLENGES[state.cirChalIdx];
+          if (ch.type !== 'buildD') rCm = ch.r;
+        }
+        const rPx = rCm * CIR_PX_PER_CM;
+
+        // Hình tròn nét tím đậm
+        html += `<circle cx="${cx}" cy="${cy}" r="${rPx}" fill="rgba(109, 40, 217, 0.05)" stroke="#6d28d9" stroke-width="4.5"/>`;
+
+        const showO = state.mode !== 'explore' || state.cirShowO;
+        const showOM = state.mode !== 'explore' || state.cirShowOM;
+        const showAB = state.mode !== 'explore' || state.cirShowAB;
+
+        // Chế độ Thực hành Dạng B (Bẫy dây cung CD không qua tâm O) hoặc Thử thách đếm đoạn thẳng
+        if (state.mode === 'practice' && state.cirPracType === 'trap') {
+          // Đường kính AB ngang
+          html += `<line x1="${cx - rPx}" y1="${cy}" x2="${cx + rPx}" y2="${cy}" stroke="#ea580c" stroke-width="4.5"/>`;
+          html += `<circle cx="${cx - rPx}" cy="${cy}" r="6" fill="#ea580c"/><text x="${cx - rPx - 20}" y="${cy + 7}" font-size="22" font-weight="900" fill="#c2410c">A</text>`;
+          html += `<circle cx="${cx + rPx}" cy="${cy}" r="6" fill="#ea580c"/><text x="${cx + rPx + 10}" y="${cy + 7}" font-size="22" font-weight="900" fill="#c2410c">B</text>`;
+          // Dây cung bẫy CD (không đi qua tâm O)
+          const cRad = -140 * Math.PI / 180, dRad = -40 * Math.PI / 180;
+          const cx1 = cx + rPx * Math.cos(cRad), cy1 = cy + rPx * Math.sin(cRad);
+          const dx1 = cx + rPx * Math.cos(dRad), dy1 = cy + rPx * Math.sin(dRad);
+          html += `<line x1="${cx1.toFixed(1)}" y1="${cy1.toFixed(1)}" x2="${dx1.toFixed(1)}" y2="${dy1.toFixed(1)}" stroke="#0d9488" stroke-width="4.5"/>`;
+          html += `<text x="${cx1 - 22}" y="${cy1 - 6}" font-size="22" font-weight="900" fill="#0f766e">C</text>`;
+          html += `<text x="${dx1 + 8}" y="${dy1 - 6}" font-size="22" font-weight="900" fill="#0f766e">D</text>`;
+          // Bán kính OM
+          const mRad = 55 * Math.PI / 180;
+          const mx = cx + rPx * Math.cos(mRad), my = cy + rPx * Math.sin(mRad);
+          html += `<line x1="${cx}" y1="${cy}" x2="${mx.toFixed(1)}" y2="${my.toFixed(1)}" stroke="#2563eb" stroke-width="4.5"/>`;
+          html += `<text x="${mx + 8}" y="${my + 18}" font-size="22" font-weight="900" fill="#1d4ed8">M</text>`;
+        } else if (state.mode === 'challenge' && CIRCLE_CHALLENGES[state.cirChalIdx].type === 'countSeg') {
+          // Vẽ 1 đường kính AB (= 2 bán kính OA, OB) + 1 bán kính OM + 1 dây cung bẫy CD
+          html += `<line x1="${cx - rPx}" y1="${cy}" x2="${cx + rPx}" y2="${cy}" stroke="#ea580c" stroke-width="4.5"/>`;
+          html += `<text x="${cx - rPx - 20}" y="${cy + 7}" font-size="21" font-weight="900" fill="#c2410c">A</text>`;
+          html += `<text x="${cx + rPx + 10}" y="${cy + 7}" font-size="21" font-weight="900" fill="#c2410c">B</text>`;
+          const mRad = -60 * Math.PI / 180;
+          html += `<line x1="${cx}" y1="${cy}" x2="${(cx + rPx * Math.cos(mRad)).toFixed(1)}" y2="${(cy + rPx * Math.sin(mRad)).toFixed(1)}" stroke="#2563eb" stroke-width="4.5"/>`;
+          html += `<text x="${(cx + rPx * Math.cos(mRad) + 8).toFixed(1)}" y="${(cy + rPx * Math.sin(mRad) - 6).toFixed(1)}" font-size="21" font-weight="900" fill="#1d4ed8">M</text>`;
+          const cRad = 135 * Math.PI / 180, dRad = 45 * Math.PI / 180;
+          html += `<line x1="${(cx + rPx * Math.cos(cRad)).toFixed(1)}" y1="${(cy + rPx * Math.sin(cRad)).toFixed(1)}" x2="${(cx + rPx * Math.cos(dRad)).toFixed(1)}" y2="${(cy + rPx * Math.sin(dRad)).toFixed(1)}" stroke="#0d9488" stroke-width="4"/>`;
+          html += `<text x="${(cx + rPx * Math.cos(cRad) - 20).toFixed(1)}" y="${(cy + rPx * Math.sin(cRad) + 18).toFixed(1)}" font-size="21" font-weight="900" fill="#0f766e">C</text>`;
+          html += `<text x="${(cx + rPx * Math.cos(dRad) + 8).toFixed(1)}" y="${(cy + rPx * Math.sin(dRad) + 18).toFixed(1)}" font-size="21" font-weight="900" fill="#0f766e">D</text>`;
+        } else {
+          // Chuẩn: Đường kính AB & Bán kính OM
+          if (showAB) {
+            const abRad = state.cirABDeg * Math.PI / 180;
+            const ax = cx - rPx * Math.cos(abRad), ay = cy - rPx * Math.sin(abRad);
+            const bx = cx + rPx * Math.cos(abRad), by = cy + rPx * Math.sin(abRad);
+            html += `<line x1="${ax.toFixed(1)}" y1="${ay.toFixed(1)}" x2="${bx.toFixed(1)}" y2="${by.toFixed(1)}" stroke="#ea580c" stroke-width="4.5"/>`;
+            html += `<circle cx="${ax.toFixed(1)}" cy="${ay.toFixed(1)}" r="6" fill="#ea580c"/><text x="${(ax - 22).toFixed(1)}" y="${(ay + 8).toFixed(1)}" font-size="22" font-weight="900" fill="#c2410c">A</text>`;
+            html += `<circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="6" fill="#ea580c"/><text x="${(bx + 10).toFixed(1)}" y="${(by + 8).toFixed(1)}" font-size="22" font-weight="900" fill="#c2410c">B</text>`;
+          }
+          if (showOM) {
+            const mRad = state.cirMDeg * Math.PI / 180;
+            const mx = cx + rPx * Math.cos(mRad), my = cy + rPx * Math.sin(mRad);
+            html += `<line id="circleLineOM" x1="${cx}" y1="${cy}" x2="${mx.toFixed(1)}" y2="${my.toFixed(1)}" stroke="#2563eb" stroke-width="4.5"/>`;
+          }
+        }
+
+        // Tâm O chấm đỏ lớn
+        if (showO) {
+          html += `<circle cx="${cx}" cy="${cy}" r="8" fill="#dc2626" stroke="#ffffff" stroke-width="2.5"/>`;
+          html += `<text x="${cx - 6}" y="${cy + 28}" text-anchor="middle" font-size="22" font-weight="900" fill="#dc2626">O</text>`;
+        }
+
+        // Thước thẳng cm (1 cm = 36px, có tay cầm xoay)
+        html += buildRulerSVG(state.cirRuler.x, state.cirRuler.y, state.cirRuler.deg, CIR_PX_PER_CM, 14, true);
+
+        // Đặt điểm M ở lớp trên cùng với vùng bắt chạm rộng r="28" để kéo xoay 360° mượt mà
+        if (showOM && !(state.mode === 'practice' && state.cirPracType === 'trap') && !(state.mode === 'challenge' && CIRCLE_CHALLENGES[state.cirChalIdx].type === 'countSeg')) {
+          const mRad = state.cirMDeg * Math.PI / 180;
+          const mx = cx + rPx * Math.cos(mRad), my = cy + rPx * Math.sin(mRad);
+          html += `<g id="circlePointM" class="drag-circle-pt">
+            <circle id="circleHitM" cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="28" fill="transparent"/>
+            <circle id="circleDotM" cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="11" fill="#2563eb" stroke="#ffffff" stroke-width="3"/>
+            <text id="circleLabelM" x="${(mx + 22 * Math.cos(mRad)).toFixed(1)}" y="${(my + 22 * Math.sin(mRad) + 7).toFixed(1)}" text-anchor="middle" font-size="22" font-weight="900" fill="#1d4ed8" pointer-events="none">M</text>
+          </g>`;
+        }
+
+        mainSvg.innerHTML = html;
+
+        if (state.mode === 'explore') {
+          setLamp(`Bán kính OM = ${state.cirR} cm — mọi bán kính đều bằng nhau! • Đường kính AB = ${state.cirR * 2} cm`, 'green');
+        } else {
+          setLamp('Kéo và xoay thước thẳng để đo trực tiếp!', 'blue');
+        }
+      }
+
+      // Cập nhật vị trí điểm M và bán kính OM trực tiếp trên DOM SVG (không vẽ lại innerHTML)
+      function updateCircleMPosition(deg) {
+        state.cirMDeg = deg;
+        const cx = 400, cy = 245;
+        let rCm = state.cirR;
+        if (state.mode === 'practice') rCm = state.cirPracR;
+        else if (state.mode === 'challenge') {
+          const ch = CIRCLE_CHALLENGES[state.cirChalIdx];
+          if (ch.type !== 'buildD') rCm = ch.r;
+        }
+        const rPx = rCm * CIR_PX_PER_CM;
+        const mRad = deg * Math.PI / 180;
+        const mx = cx + rPx * Math.cos(mRad);
+        const my = cy + rPx * Math.sin(mRad);
+        const tx = mx + 22 * Math.cos(mRad);
+        const ty = my + 22 * Math.sin(mRad) + 7;
+        const midX = (cx + mx) / 2;
+        const midY = (cy + my) / 2;
+
+        const line = document.getElementById('radiusOMLine');
+        if (line) {
+          line.setAttribute('x2', mx.toFixed(1));
+          line.setAttribute('y2', my.toFixed(1));
+        }
+        const lbl = document.getElementById('radiusOMLabel');
+        if (lbl) {
+          lbl.setAttribute('x', (midX - 14 * Math.sin(mRad)).toFixed(1));
+          lbl.setAttribute('y', (midY + 14 * Math.cos(mRad) + 5).toFixed(1));
+        }
+        ['circlePointMHit', 'circlePointMGlow', 'circlePointMDot'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) {
+            el.setAttribute('cx', mx.toFixed(1));
+            el.setAttribute('cy', my.toFixed(1));
+          }
+        });
+        const mText = document.getElementById('circlePointMText');
+        if (mText) {
+          mText.setAttribute('x', tx.toFixed(1));
+          mText.setAttribute('y', ty.toFixed(1));
+        }
+
+        if (state.mode === 'explore') {
+          setLamp(`OM = ${rCm} cm — mọi bán kính đều bằng nhau! • Đường kính AB = ${rCm * 2} cm`, 'green');
+        }
+      }
+
+      /* ======================================================================
+         7. VẼ BẢNG ĐIỀU KHIỂN BÊN PHẢI THEO THẺ & CHẾ ĐỘ
+         ====================================================================== */
+      function renderControlPanel() {
+        let html = '';
+        const tipBar = boardTipLeft.parentElement;
+
+        if (state.tab === 'angle') {
+          tipBar.classList.remove('circle-tips');
+          boardTipRight.classList.remove('hidden');
+          boardTitle.textContent = 'Thẻ 1: Góc vuông và Góc không vuông';
+          boardTipLeft.textContent = 'Kéo Ê-ke nhựa vàng đặt vào đỉnh góc • Kéo chấm xanh trên Ê-ke để xoay';
+          boardTipRight.textContent = '1 cm trên Ê-ke = 44 px';
+
+          // Điều khiển xoay Ê-ke chung cho cả 3 chế độ
+          const ekeCtrl = `
+            <div class="card-box">
+              <div class="card-title">
+                <span>Xoay Ê-ke (${Math.round(normDeg(state.eke.deg))}°)</span>
+                <button type="button" id="btnResetEke" class="btn btn-soft" style="font-size:15px; padding:4px 10px;">Đặt lại Ê-ke</button>
+              </div>
+              <div class="btn-grid-4">
+                <button type="button" class="btn btn-soft eke-rot" data-d="-15">−15°</button>
+                <button type="button" class="btn btn-soft eke-rot" data-d="-5">−5°</button>
+                <button type="button" class="btn btn-blue eke-rot" data-d="5">+5°</button>
+                <button type="button" class="btn btn-blue eke-rot" data-d="15">+15°</button>
+              </div>
+              <div class="slider-row">
+                <input type="range" id="ekeDegSlider" min="0" max="360" value="${Math.round(normDeg(state.eke.deg))}" />
+              </div>
+            </div>
+          `;
+
+          if (state.mode === 'explore') {
+            html = ekeCtrl + `
+              <div class="card-box">
+                <div class="card-title">Chọn nhanh 5 góc mẫu</div>
+                <div class="preset-list">
+                  ${ANGLE_PRESETS.map((p, i) => `<button type="button" class="preset-chip ${i === state.anglePresetIdx ? 'active' : ''}" data-ap="${i}">${p.name}</button>`).join('')}
+                </div>
+                <button type="button" id="btnSnapEke" class="btn btn-purple" style="width:100%;">Căn khít Ê-ke tự động (Làm mẫu)</button>
+              </div>
+              <button type="button" id="togAngleRule" class="toggle-pill ${state.angleShowRule ? 'is-on' : ''}">
+                <span>Hiện / Ẩn khung Quy tắc</span><span class="toggle-dot"></span>
+              </button>
+              <div class="rule-box ${state.angleShowRule ? '' : 'hidden'}">
+                <div class="rule-title">QUY TẮC CẦN NHỚ</div>
+                <div class="rule-content">
+                  Đặt đỉnh góc vuông của Ê-ke trùng với đỉnh O và một cạnh trùng với một cạnh của góc. Nếu cạnh còn lại trùng khít cạnh thứ hai của Ê-ke thì đó là <span class="rule-kw">góc vuông</span>; ngược lại là <span class="rule-kw">góc không vuông</span>.
+                </div>
+              </div>
+            `;
+          } else if (state.mode === 'practice') {
+            html = ekeCtrl + `
+              <div class="card-box">
+                <div class="card-title">
+                  <span>Thực hành đo góc</span>
+                  <span class="score-pill">Đúng: ${state.anglePracScore}</span>
+                </div>
+                <button type="button" id="btnNewAnglePrac" class="btn btn-teal" style="width:100%;">Tạo góc ngẫu nhiên</button>
+                <div class="btn-grid-2">
+                  <button type="button" id="btnAnsRight" class="btn btn-green">Đây là Góc vuông</button>
+                  <button type="button" id="btnAnsNonRight" class="btn btn-orange">Góc không vuông</button>
+                </div>
+                ${state.anglePracAnswered ? `<button type="button" id="btnShowEkeCompare" class="btn btn-purple" style="width:100%;">Xem đối chiếu bằng Ê-ke</button>` : ''}
+              </div>
+              <div class="feedback-box ${state.anglePracTone}">${state.anglePracFeedback || 'Hãy tự kéo xoay Ê-ke kiểm tra góc bên trái rồi chọn kết luận nhé!'}</div>
+            `;
+          } else {
+            const ch = ANGLE_CHALLENGES[state.angleChalIdx];
+            html = ekeCtrl + `
+              <div class="card-box" style="background:var(--purple-soft); border-color:var(--purple-border);">
+                <div class="card-title">
+                  <span>Hình ${state.angleChalIdx + 1}/${ANGLE_CHALLENGES.length}: ${ch.name}</span>
+                  <button type="button" id="btnNextAngleChal" class="btn btn-purple" style="font-size:15px; padding:5px 10px;">Hình tiếp →</button>
+                </div>
+                <p style="font-size:16px; font-weight:700; color:#4c1d95;">Dùng Ê-ke đo từng đỉnh rồi bấm chọn TẤT CẢ các đỉnh là góc vuông trên hình!</p>
+                <button type="button" id="btnCheckAngleChal" class="btn btn-green" style="width:100%;">Kiểm tra kết quả</button>
+              </div>
+              <div class="feedback-box ${state.angleChalTone}">${state.angleChalFeedback || ch.hint}</div>
+            `;
+          }
+        } else if (state.tab === 'mid') {
+          tipBar.classList.remove('circle-tips');
+          boardTipRight.classList.remove('hidden');
+          boardTitle.textContent = 'Thẻ 2: Điểm ở giữa và Trung điểm của đoạn thẳng';
+          boardTipLeft.textContent = state.mode === 'challenge'
+            ? 'Kéo thước đo AB → tính một nửa → kéo điểm M trượt dọc trên AB!'
+            : 'Kéo thước thẳng màu xanh đặt vạch số 0 trùng vào A hoặc M để đo';
+          boardTipRight.textContent = '1 cm trên thước = 44 px chuẩn';
+
+          if (state.mode === 'explore') {
+            html = `
+              <div class="card-box">
+                <div class="card-title">Chọn 4 trường hợp mẫu</div>
+                <div class="preset-list">
+                  ${MID_PRESETS.map((p, i) => `<button type="button" class="preset-chip ${i === state.midPresetIdx ? 'active' : ''}" data-mp="${i}">${p.name}</button>`).join('')}
+                </div>
+                <div class="btn-grid-2">
+                  <button type="button" id="btnSnapAM" class="btn btn-blue">Căn thước đo AM</button>
+                  <button type="button" id="btnSnapMB" class="btn btn-teal">Căn thước đo MB</button>
+                </div>
+              </div>
+              <button type="button" id="togMidRule" class="toggle-pill ${state.midShowRule ? 'is-on' : ''}">
+                <span>Hiện / Ẩn khung Quy tắc</span><span class="toggle-dot"></span>
+              </button>
+              <div class="rule-box ${state.midShowRule ? '' : 'hidden'}">
+                <div class="rule-title">QUY TẮC CẦN NHỚ</div>
+                <div class="rule-content">
+                  Điểm M là <span class="rule-kw">trung điểm</span> của đoạn thẳng AB khi thỏa mãn 2 điều kiện:<br/>
+                  1. M là <span class="rule-kw">điểm ở giữa</span> A và B (A, M, B thẳng hàng).<br/>
+                  2. Độ dài hai đoạn thẳng bằng nhau: <span class="rule-kw">AM = MB</span>.
+                </div>
+              </div>
+            `;
+          } else if (state.mode === 'practice') {
+            html = `
+              <div class="card-box">
+                <div class="card-title">
+                  <span>Thực hành đo &amp; kết luận</span>
+                  <span class="score-pill">Đúng: ${state.midPracScore}</span>
+                </div>
+                <button type="button" id="btnNewMidPrac" class="btn btn-teal" style="width:100%;">Tạo đoạn thẳng mới</button>
+                <div style="display:flex; flex-direction:column; gap:7px; margin-top:4px;">
+                  <button type="button" class="choice-btn-lg mid-ans" data-ans="mid">1. M là trung điểm của đoạn thẳng AB</button>
+                  <button type="button" class="choice-btn-lg mid-ans" data-ans="between">2. M chỉ là điểm ở giữa, không phải trung điểm</button>
+                  <button type="button" class="choice-btn-lg mid-ans" data-ans="not">3. M không phải là điểm ở giữa A và B</button>
+                </div>
+              </div>
+              <div class="feedback-box ${state.midPracTone}">${state.midPracFeedback || 'Hãy kéo thước đo AM và MB rồi chọn kết luận đúng nhất!'}</div>
+            `;
+          } else {
+            html = `
+              <div class="card-box" style="background:var(--purple-soft); border-color:var(--purple-border);">
+                <div class="card-title">Thử thách: Tự kéo điểm M về Trung điểm</div>
+                <p style="font-size:17px; font-weight:700; color:#4c1d95;">
+                  Bước 1: Kéo thước đo độ dài cả đoạn AB.<br/>
+                  Bước 2: Nhẩm một nửa độ dài AB rồi kéo điểm M (màu cam) đến đúng vị trí trung điểm.<br/>
+                  Bước 3: Bấm Kiểm tra sai số!
+                </p>
+                <div class="btn-grid-2">
+                  <button type="button" id="btnCheckMidChal" class="btn btn-green">Kiểm tra sai số</button>
+                  <button type="button" id="btnNewMidChal" class="btn btn-purple">Đoạn mới →</button>
+                </div>
+              </div>
+              <div class="feedback-box ${state.midChalTone}">${state.midChalFeedback || 'Điểm M có thể kéo mượt chính xác từng 1 mm (0,1 cm)!'}</div>
+            `;
+          }
+        } else {
+          // THẺ 3: HÌNH TRÒN
+          boardTitle.textContent = 'Thẻ 3: Hình tròn – Tâm, Bán kính, Đường kính';
+          boardTipLeft.innerHTML = `<div class="tip-lines">
+            <span>- Kéo thước thẳng &amp; kéo chấm xanh trên thước để xoay</span>
+            <span>- Kéo điểm M quanh đường tròn</span>
+            <span style="color:var(--purple-dark);">1cm trên thước = 36px chuẩn</span>
+          </div>`;
+          boardTipRight.textContent = '';
+
+          const rulerCtrl = `
+            <div class="card-box">
+              <div class="card-title">
+                <span>Xoay thước thẳng (${Math.round(normDeg(state.cirRuler.deg))}°)</span>
+                <button type="button" id="btnResetCirRuler" class="btn btn-soft" style="font-size:15px; padding:4px 10px;">Đặt ngang</button>
+              </div>
+              <div class="btn-grid-4">
+                <button type="button" class="btn btn-soft cir-rot" data-d="-15">−15°</button>
+                <button type="button" class="btn btn-soft cir-rot" data-d="-5">−5°</button>
+                <button type="button" class="btn btn-blue cir-rot" data-d="5">+5°</button>
+                <button type="button" class="btn btn-blue cir-rot" data-d="15">+15°</button>
+              </div>
+            </div>
+          `;
+
+          if (state.mode === 'explore') {
+            html = rulerCtrl + `
+              <div class="card-box">
+                <div class="card-title">
+                  <span>Bán kính hình tròn:</span>
+                  <span style="color:var(--blue-dark); font-size:21px;">${state.cirR} cm</span>
+                </div>
+                <div class="slider-row">
+                  <span>2 cm</span>
+                  <input type="range" id="cirRSlider" min="2" max="6" step="1" value="${state.cirR}" />
+                  <span>6 cm</span>
+                </div>
+                <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                  <button type="button" id="togCirO" class="preset-chip ${state.cirShowO ? 'active' : ''}">Tâm O</button>
+                  <button type="button" id="togCirOM" class="preset-chip ${state.cirShowOM ? 'active' : ''}">Bán kính OM</button>
+                  <button type="button" id="togCirAB" class="preset-chip ${state.cirShowAB ? 'active' : ''}">Đường kính AB</button>
+                </div>
+                <div class="btn-grid-2">
+                  <button type="button" id="btnSnapOM" class="btn btn-blue">Đo bán kính OM</button>
+                  <button type="button" id="btnSnapAB" class="btn btn-orange">Đo đường kính AB</button>
+                </div>
+              </div>
+              <button type="button" id="togCirRule" class="toggle-pill ${state.cirShowRule ? 'is-on' : ''}">
+                <span>Hiện / Ẩn khung Quy tắc</span><span class="toggle-dot"></span>
+              </button>
+              <div class="rule-box ${state.cirShowRule ? '' : 'hidden'}">
+                <div class="rule-title">QUY TẮC CẦN NHỚ</div>
+                <div class="rule-content">
+                  • Trong một hình tròn, tất cả các bán kính đều <span class="rule-kw">bằng nhau</span>.<br/>
+                  • Đường kính đi qua tâm O và dài <span class="rule-kw">gấp 2 lần bán kính</span> (<span class="rule-kw">AB = OM × 2</span>; <span class="rule-kw">OM = AB : 2</span>).
+                </div>
+              </div>
+            `;
+          } else if (state.mode === 'practice') {
+            if (state.cirPracType === 'measure') {
+              html = rulerCtrl + `
+                <div class="card-box">
+                  <div class="card-title">
+                    <span>Thực hành đo hình tròn</span>
+                    <span class="score-pill">Đúng: ${state.cirPracScore}</span>
+                  </div>
+                  <button type="button" id="btnNewCirPrac" class="btn btn-teal" style="width:100%;">Bài tập mới</button>
+                  <div style="display:flex; align-items:center; justify-content:space-between; font-weight:800;">
+                    <label for="inpCirR">Bán kính OM:</label>
+                    <div><input type="number" id="inpCirR" class="ans-input" placeholder="?"> cm</div>
+                  </div>
+                  <div style="display:flex; align-items:center; justify-content:space-between; font-weight:800;">
+                    <label for="inpCirD">Đường kính AB:</label>
+                    <div><input type="number" id="inpCirD" class="ans-input" placeholder="?"> cm</div>
+                  </div>
+                  <button type="button" id="btnCheckCirPrac" class="btn btn-green" style="width:100%;">Kiểm tra kết quả</button>
+                </div>
+                <div class="feedback-box ${state.cirPracTone}">${state.cirPracFeedback || 'Hãy kéo thước đo OM hoặc AB rồi điền đủ cả 2 ô nhé!'}</div>
+              `;
+            } else {
+              html = `
+                <div class="card-box">
+                  <div class="card-title">
+                    <span>Nhận diện đoạn thẳng bẫy</span>
+                    <span class="score-pill">Đúng: ${state.cirPracScore}</span>
+                  </div>
+                  <button type="button" id="btnNewCirPrac" class="btn btn-teal" style="width:100%;">Bài tập mới</button>
+                  <p style="font-size:17px; font-weight:800;">Quan sát hình tròn bên trái. Đoạn thẳng nào là ĐƯỜNG KÍNH của hình tròn?</p>
+                  <div style="display:flex; flex-direction:column; gap:7px;">
+                    <button type="button" class="choice-btn-lg cir-trap-ans" data-ans="AB">Đoạn thẳng AB (đi qua tâm O)</button>
+                    <button type="button" class="choice-btn-lg cir-trap-ans" data-ans="CD">Đoạn thẳng CD (nối 2 điểm trên hình tròn)</button>
+                    <button type="button" class="choice-btn-lg cir-trap-ans" data-ans="OM">Đoạn thẳng OM (nối tâm O với điểm M)</button>
+                  </div>
+                </div>
+                <div class="feedback-box ${state.cirPracTone}">${state.cirPracFeedback || 'Chú ý: Đường kính bắt buộc phải đi qua tâm O!'}</div>
+              `;
+            }
+          } else {
+            const ch = CIRCLE_CHALLENGES[state.cirChalIdx];
+            let extraUI = '';
+            if (ch.type === 'buildD') {
+              extraUI = `
+                <div class="slider-row">
+                  <span>Bán kính: <strong>${state.cirR} cm</strong></span>
+                  <input type="range" id="cirChalSlider" min="2" max="6" step="1" value="${state.cirR}" />
+                </div>
+                <button type="button" id="btnCheckCirChal" class="btn btn-green" style="width:100%;">Kiểm tra hình tròn</button>
+              `;
+            } else {
+              extraUI = `
+                <div style="display:flex; align-items:center; justify-content:space-between; font-weight:800;">
+                  <label for="inpCirChal">Đáp số của em:</label>
+                  <div><input type="number" id="inpCirChal" class="ans-input" placeholder="?"> ${ch.type === 'countSeg' ? 'đoạn' : 'cm'}</div>
+                </div>
+                <button type="button" id="btnCheckCirChal" class="btn btn-green" style="width:100%;">Kiểm tra kết quả</button>
+              `;
+            }
+            html = rulerCtrl + `
+              <div class="card-box" style="background:var(--purple-soft); border-color:var(--purple-border);">
+                <div class="card-title">
+                  <span>Thử thách ${state.cirChalIdx + 1}/${CIRCLE_CHALLENGES.length}</span>
+                  <button type="button" id="btnNextCirChal" class="btn btn-purple" style="font-size:15px; padding:5px 10px;">Câu tiếp →</button>
+                </div>
+                <p style="font-size:17px; font-weight:800; color:#4c1d95;">${ch.text}</p>
+                ${extraUI}
+              </div>
+              <div class="feedback-box ${state.cirChalTone}">${state.cirChalFeedback || 'Sử dụng thước thẳng hoặc suy luận quy luật gấp 2 lần để giải nhé!'}</div>
+            `;
+          }
+        }
+
+        controlPanel.innerHTML = html;
+        bindControlEvents();
+      }
+
+      /* ======================================================================
+         8. GẮN SỰ KIỆN CHO BẢNG ĐIỀU KHIỂN ĐỘNG
+         ====================================================================== */
+      function bindControlEvents() {
+        // --- THẺ 1 ---
+        document.querySelectorAll('.eke-rot').forEach(b => b.addEventListener('click', () => {
+          state.eke.deg = normDeg(state.eke.deg + parseInt(b.dataset.d, 10));
+          renderAll();
+        }));
+        const ekeSl = document.getElementById('ekeDegSlider');
+        if (ekeSl) ekeSl.addEventListener('input', e => { state.eke.deg = parseFloat(e.target.value); renderAll(); });
+        const btnResetEke = document.getElementById('btnResetEke');
+        if (btnResetEke) btnResetEke.addEventListener('click', () => { state.eke = { x: 110, y: 420, deg: 0 }; renderAll(); });
+
+        document.querySelectorAll('[data-ap]').forEach(b => b.addEventListener('click', () => {
+          state.anglePresetIdx = parseInt(b.dataset.ap, 10);
+          const p = ANGLE_PRESETS[state.anglePresetIdx];
+          state.angleBaseDeg = p.baseDeg;
+          state.angleSpan = p.span;
+          renderAll();
+        }));
+
+        const btnSnapEke = document.getElementById('btnSnapEke');
+        if (btnSnapEke) btnSnapEke.addEventListener('click', () => {
+          state.eke = { x: state.angleVertex.x, y: state.angleVertex.y, deg: state.angleBaseDeg };
+          renderAll();
+        });
+
+        const togAngleRule = document.getElementById('togAngleRule');
+        if (togAngleRule) togAngleRule.addEventListener('click', () => { state.angleShowRule = !state.angleShowRule; renderControlPanel(); });
+
+        const btnNewAnglePrac = document.getElementById('btnNewAnglePrac');
+        if (btnNewAnglePrac) btnNewAnglePrac.addEventListener('click', generateAnglePractice);
+
+        const btnAnsRight = document.getElementById('btnAnsRight');
+        const btnAnsNonRight = document.getElementById('btnAnsNonRight');
+        if (btnAnsRight) btnAnsRight.addEventListener('click', () => checkAnglePractice(true));
+        if (btnAnsNonRight) btnAnsNonRight.addEventListener('click', () => checkAnglePractice(false));
+        const btnShowEkeCompare = document.getElementById('btnShowEkeCompare');
+        if (btnShowEkeCompare) btnShowEkeCompare.addEventListener('click', () => {
+          state.eke = { x: state.angleVertex.x, y: state.angleVertex.y, deg: state.angleBaseDeg };
+          renderAll();
+        });
+
+        const btnNextAngleChal = document.getElementById('btnNextAngleChal');
+        if (btnNextAngleChal) btnNextAngleChal.addEventListener('click', () => {
+          state.angleChalIdx = (state.angleChalIdx + 1) % ANGLE_CHALLENGES.length;
+          state.angleChalSelected.clear();
+          state.angleChalChecked = false;
+          state.angleChalFeedback = '';
+          state.angleChalTone = '';
+          state.eke = { x: 90, y: 460, deg: 0 };
+          renderAll();
+        });
+        const btnCheckAngleChal = document.getElementById('btnCheckAngleChal');
+        if (btnCheckAngleChal) btnCheckAngleChal.addEventListener('click', () => {
+          const ch = ANGLE_CHALLENGES[state.angleChalIdx];
+          state.angleChalChecked = true;
+          const exact = state.angleChalSelected.size === ch.rightIndices.length &&
+            ch.rightIndices.every(i => state.angleChalSelected.has(i));
+          if (exact) {
+            state.angleChalTone = 'ok';
+            state.angleChalFeedback = `Xuất sắc! Con đã tìm ĐỦ và ĐÚNG tất cả ${ch.rightIndices.length} góc vuông của ${ch.name}!`;
+          } else {
+            state.angleChalTone = 'warn';
+            state.angleChalFeedback = `Chưa đủ hoặc có đỉnh bị nhầm! Hình này có đúng ${ch.rightIndices.length} góc vuông (đỉnh xanh = đúng, đỏ = chọn sai, cam = còn thiếu).`;
+          }
+          renderAll();
+        });
+
+        // --- THẺ 2 ---
+        document.querySelectorAll('[data-mp]').forEach(b => b.addEventListener('click', () => {
+          state.midPresetIdx = parseInt(b.dataset.mp, 10);
+          const p = MID_PRESETS[state.midPresetIdx];
+          state.midAB = p.abCm; state.midAM = p.amCm; state.midOffY = p.offY;
+          renderAll();
+        }));
+        const btnSnapAM = document.getElementById('btnSnapAM');
+        if (btnSnapAM) btnSnapAM.addEventListener('click', () => {
+          const ax = (SVG_W - state.midAB * MID_PX_PER_CM) / 2;
+          state.midRuler = { x: ax, y: 235 };
+          renderAll();
+        });
+        const btnSnapMB = document.getElementById('btnSnapMB');
+        if (btnSnapMB) btnSnapMB.addEventListener('click', () => {
+          const ax = (SVG_W - state.midAB * MID_PX_PER_CM) / 2;
+          state.midRuler = { x: ax + state.midAM * MID_PX_PER_CM, y: 235 };
+          renderAll();
+        });
+        const togMidRule = document.getElementById('togMidRule');
+        if (togMidRule) togMidRule.addEventListener('click', () => { state.midShowRule = !state.midShowRule; renderControlPanel(); });
+
+        const btnNewMidPrac = document.getElementById('btnNewMidPrac');
+        if (btnNewMidPrac) btnNewMidPrac.addEventListener('click', generateMidPractice);
+        document.querySelectorAll('.mid-ans').forEach(b => b.addEventListener('click', () => checkMidPractice(b.dataset.ans)));
+
+        const btnCheckMidChal = document.getElementById('btnCheckMidChal');
+        if (btnCheckMidChal) btnCheckMidChal.addEventListener('click', () => {
+          state.midChalChecked = true;
+          const trueMid = state.midAB / 2;
+          const diffMm = Math.round((state.midAM - trueMid) * 10);
+          const absMm = Math.abs(diffMm);
+          if (absMm <= 2) {
+            state.midChalTone = 'ok';
+            state.midChalFeedback = `Tuyệt vời! Chính xác hoàn hảo! (Đoạn AB = ${state.midAB} cm, trung điểm cách A đúng ${trueMid} cm, sai số chỉ ${absMm} mm).`;
+          } else {
+            state.midChalTone = 'warn';
+            const dir = diffMm > 0 ? 'bên phải' : 'bên trái';
+            state.midChalFeedback = `Điểm M đang lệch ${absMm} mm sang ${dir} so với trung điểm thật! Hãy kéo M chỉnh lại nhé.`;
+          }
+          renderAll();
+        });
+        const btnNewMidChal = document.getElementById('btnNewMidChal');
+        if (btnNewMidChal) btnNewMidChal.addEventListener('click', generateMidChallenge);
+
+        // --- THẺ 3 ---
+        document.querySelectorAll('.cir-rot').forEach(b => b.addEventListener('click', () => {
+          state.cirRuler.deg = normDeg(state.cirRuler.deg + parseInt(b.dataset.d, 10));
+          renderAll();
+        }));
+        const btnResetCirRuler = document.getElementById('btnResetCirRuler');
+        if (btnResetCirRuler) btnResetCirRuler.addEventListener('click', () => { state.cirRuler = { x: 120, y: 465, deg: 0 }; renderAll(); });
+
+        const cirRSl = document.getElementById('cirRSlider');
+        if (cirRSl) cirRSl.addEventListener('input', e => { state.cirR = parseInt(e.target.value, 10); renderAll(); });
+        const togCirO = document.getElementById('togCirO');
+        if (togCirO) togCirO.addEventListener('click', () => { state.cirShowO = !state.cirShowO; renderAll(); });
+        const togCirOM = document.getElementById('togCirOM');
+        if (togCirOM) togCirOM.addEventListener('click', () => { state.cirShowOM = !state.cirShowOM; renderAll(); });
+        const togCirAB = document.getElementById('togCirAB');
+        if (togCirAB) togCirAB.addEventListener('click', () => { state.cirShowAB = !state.cirShowAB; renderAll(); });
+
+        const btnSnapOM = document.getElementById('btnSnapOM');
+        if (btnSnapOM) btnSnapOM.addEventListener('click', () => {
+          state.cirShowOM = true;
+          state.cirRuler = { x: 400, y: 245, deg: state.cirMDeg };
+          renderAll();
+        });
+        const btnSnapAB = document.getElementById('btnSnapAB');
+        if (btnSnapAB) btnSnapAB.addEventListener('click', () => {
+          state.cirShowAB = true;
+          const rPx = state.cirR * CIR_PX_PER_CM;
+          const rad = state.cirABDeg * Math.PI / 180;
+          state.cirRuler = { x: 400 - rPx * Math.cos(rad), y: 245 - rPx * Math.sin(rad), deg: state.cirABDeg };
+          renderAll();
+        });
+        const togCirRule = document.getElementById('togCirRule');
+        if (togCirRule) togCirRule.addEventListener('click', () => { state.cirShowRule = !state.cirShowRule; renderControlPanel(); });
+
+        const btnNewCirPrac = document.getElementById('btnNewCirPrac');
+        if (btnNewCirPrac) btnNewCirPrac.addEventListener('click', generateCirclePractice);
+        const btnCheckCirPrac = document.getElementById('btnCheckCirPrac');
+        if (btnCheckCirPrac) btnCheckCirPrac.addEventListener('click', () => {
+          const rVal = parseInt(document.getElementById('inpCirR').value, 10);
+          const dVal = parseInt(document.getElementById('inpCirD').value, 10);
+          if (isNaN(rVal) || isNaN(dVal)) {
+            state.cirPracTone = 'warn';
+            state.cirPracFeedback = 'Con hãy nhập đầy đủ cả Bán kính và Đường kính nhé!';
+          } else if (rVal === state.cirPracR && dVal === state.cirPracR * 2) {
+            if (!state.cirPracAnswered) state.cirPracScore++;
+            state.cirPracAnswered = true;
+            state.cirPracTone = 'ok';
+            state.cirPracFeedback = `Chính xác! Bán kính = ${state.cirPracR} cm và Đường kính = ${state.cirPracR} × 2 = ${state.cirPracR * 2} cm!`;
+          } else {
+            state.cirPracTone = 'err';
+            state.cirPracFeedback = 'Chưa chính xác! Hãy kéo thước đặt vạch số 0 đúng tâm O (đo bán kính) hoặc đầu A (đo đường kính) nhé!';
+          }
+          renderControlPanel();
+        });
+        document.querySelectorAll('.cir-trap-ans').forEach(b => b.addEventListener('click', () => {
+          const picked = b.dataset.ans;
+          if (picked === 'AB') {
+            if (!state.cirPracAnswered) state.cirPracScore++;
+            state.cirPracAnswered = true;
+            state.cirPracTone = 'ok';
+            state.cirPracFeedback = 'Chính xác! AB là đường kính vì nối hai điểm trên đường tròn và ĐI QUA TÂM O (CD không qua tâm O nên không phải đường kính).';
+          } else {
+            state.cirPracTone = 'warn';
+            state.cirPracFeedback = picked === 'CD'
+              ? 'Cẩn thận bị bẫy nhé! Đoạn CD không đi qua tâm O nên KHÔNG phải là đường kính!'
+              : 'Đoạn OM chỉ nối từ tâm O ra đường tròn nên là BÁN KÍNH, không phải đường kính!';
+          }
+          renderControlPanel();
+        }));
+
+        const cirChalSl = document.getElementById('cirChalSlider');
+        if (cirChalSl) cirChalSl.addEventListener('input', e => { state.cirR = parseInt(e.target.value, 10); renderAll(); });
+        const btnNextCirChal = document.getElementById('btnNextCirChal');
+        if (btnNextCirChal) btnNextCirChal.addEventListener('click', () => {
+          state.cirChalIdx = (state.cirChalIdx + 1) % CIRCLE_CHALLENGES.length;
+          state.cirChalFeedback = ''; state.cirChalTone = '';
+          renderAll();
+        });
+        const btnCheckCirChal = document.getElementById('btnCheckCirChal');
+        if (btnCheckCirChal) btnCheckCirChal.addEventListener('click', () => {
+          const ch = CIRCLE_CHALLENGES[state.cirChalIdx];
+          if (ch.type === 'buildD') {
+            if (state.cirR * 2 === ch.targetD) {
+              state.cirChalTone = 'ok';
+              state.cirChalFeedback = `Xuất sắc! Hình tròn bán kính ${state.cirR} cm có đường kính đúng bằng ${state.cirR} × 2 = ${ch.targetD} cm!`;
+            } else {
+              state.cirChalTone = 'warn';
+              state.cirChalFeedback = `Hình tròn đang có bán kính ${state.cirR} cm → đường kính là ${state.cirR * 2} cm (chưa bằng ${ch.targetD} cm). Hãy kéo thanh trượt lại nhé!`;
+            }
+          } else {
+            const val = parseInt(document.getElementById('inpCirChal').value, 10);
+            const expected = ch.type === 'measureR' ? ch.r : (ch.type === 'measureD' ? ch.r * 2 : ch.ans);
+            if (isNaN(val)) {
+              state.cirChalTone = 'warn';
+              state.cirChalFeedback = 'Con hãy nhập đáp số trước khi bấm Kiểm tra nhé!';
+            } else if (val === expected) {
+              state.cirChalTone = 'ok';
+              state.cirChalFeedback = `Chính xác tuyệt đối! Đáp số là ${expected} ${ch.type === 'countSeg' ? 'đoạn thẳng' : 'cm'}!`;
+            } else {
+              state.cirChalTone = 'err';
+              state.cirChalFeedback = ch.type === 'countSeg'
+                ? 'Chưa đúng rồi! Chú ý: Đường kính AB cũng gồm 2 bán kính OA và OB, còn CD không đi qua tâm O!'
+                : 'Chưa chính xác! Hãy dùng thước đo thật kỹ và áp dụng quy luật Đường kính = Bán kính × 2 nhé!';
+            }
+          }
+          renderControlPanel();
+        });
+      }
+
+      /* ======================================================================
+         9. SINH BÀI TẬP THỰC HÀNH & THỬ THÁCH
+         ====================================================================== */
+      function generateAnglePractice() {
+        const isRight = Math.random() < 0.5;
+        state.angleSpan = isRight ? 90 : (Math.random() < 0.5 ? randInt(45, 70) : randInt(115, 145));
+        state.angleBaseDeg = randInt(0, 345);
+        state.eke = { x: 100, y: 450, deg: 0 };
+        state.anglePracAnswered = false;
+        state.anglePracFeedback = '';
+        state.anglePracTone = '';
+        renderAll();
+      }
+
+      function checkAnglePractice(userSaysRight) {
+        const isRight = state.angleSpan === 90;
+        if (userSaysRight === isRight) {
+          if (!state.anglePracAnswered) state.anglePracScore++;
+          state.anglePracTone = 'ok';
+          state.anglePracFeedback = isRight
+            ? 'Chính xác! Đây là GÓC VUÔNG (90°).'
+            : `Chính xác! Đây là GÓC KHÔNG VUÔNG (${state.angleSpan < 90 ? 'góc nhọn' : 'góc tù'}).`;
+        } else {
+          state.anglePracTone = 'err';
+          state.anglePracFeedback = 'Chưa đúng rồi! Hãy bấm "Xem đối chiếu bằng Ê-ke" để quan sát rõ hơn nhé!';
+        }
+        state.anglePracAnswered = true;
+        renderControlPanel();
+      }
+
+      function generateMidPractice() {
+        const ab = [6, 8, 10, 12][randInt(0, 3)];
+        const type = randInt(0, 2); // 0: midpoint, 1: between, 2: off-line
+        state.midAB = ab;
+        if (type === 0) {
+          state.midAM = ab / 2; state.midOffY = 0;
+        } else if (type === 1) {
+          let am = ab / 2 + (Math.random() < 0.5 ? -1 : 1) * randInt(1, Math.min(2, ab / 2 - 1));
+          state.midAM = am; state.midOffY = 0;
+        } else {
+          state.midAM = ab / 2; state.midOffY = Math.random() < 0.5 ? -58 : 58;
+        }
+        state.midRuler = { x: 90, y: 360 };
+        state.midPracAnswered = false;
+        state.midPracFeedback = '';
+        state.midPracTone = '';
+        renderAll();
+      }
+
+      function checkMidPractice(ans) {
+        const trueAns = state.midOffY !== 0 ? 'not' : (state.midAM === state.midAB / 2 ? 'mid' : 'between');
+        if (ans === trueAns) {
+          if (!state.midPracAnswered) state.midPracScore++;
+          state.midPracAnswered = true;
+          state.midPracTone = 'ok';
+          state.midPracFeedback = trueAns === 'mid'
+            ? `Chính xác! M ở giữa A, B và AM = MB = ${state.midAM} cm nên M là trung điểm.`
+            : (trueAns === 'between'
+              ? `Chính xác! AM = ${state.midAM} cm khác MB = ${state.midAB - state.midAM} cm nên M chỉ là điểm ở giữa.`
+              : 'Chính xác! Ba điểm A, M, B không thẳng hàng nên M không phải là điểm ở giữa.');
+        } else {
+          state.midPracTone = 'err';
+          state.midPracFeedback = 'Chưa đúng rồi! Con hãy dùng thước kiểm tra xem A, M, B có thẳng hàng và AM có bằng MB không nhé!';
+        }
+        renderControlPanel();
+      }
+
+      function generateMidChallenge() {
+        state.midAB = [6, 8, 10, 12][randInt(0, 3)];
+        state.midAM = Math.random() < 0.5 ? 1.5 : state.midAB - 1.5;
+        state.midOffY = 0;
+        state.midRuler = { x: 90, y: 360 };
+        state.midChalChecked = false;
+        state.midChalFeedback = '';
+        state.midChalTone = '';
+        renderAll();
+      }
+
+      function generateCirclePractice() {
+        state.cirPracR = randInt(2, 6);
+        state.cirPracType = state.cirPracType === 'measure' ? 'trap' : 'measure';
+        state.cirRuler = { x: 120, y: 465, deg: 0 };
+        state.cirPracAnswered = false;
+        state.cirPracFeedback = '';
+        state.cirPracTone = '';
+        renderAll();
+      }
+
+      /* ======================================================================
+         10. TƯƠNG TÁC KÉO THẢ & XOAY MƯỢT MÀ BẰNG POINTER EVENTS TRÊN SVG
+         ====================================================================== */
+      let dragCtx = null;
+
+      mainSvg.addEventListener('pointerdown', (e) => {
+        const pt = clientToSvg(e.clientX, e.clientY);
+
+        if (e.target.closest('#circlePointM') && state.tab === 'circle') {
+          e.stopPropagation();
+          e.preventDefault();
+          dragCtx = { kind: 'dragCirM', pointerId: e.pointerId };
+          return;
+        }
+        if (e.target.closest('#ekeRotHandle')) {
+          dragCtx = { kind: 'rotEke', pointerId: e.pointerId };
+          return;
+        }
+        if (e.target.closest('#ekeGroup')) {
+          dragCtx = { kind: 'dragEke', pointerId: e.pointerId, dx: state.eke.x - pt.x, dy: state.eke.y - pt.y };
+          return;
+        }
+        if (e.target.closest('#rulerRotHandle')) {
+          dragCtx = { kind: 'rotCirRuler', pointerId: e.pointerId };
+          return;
+        }
+        if (e.target.closest('#rulerGroup')) {
+          if (state.tab === 'mid') {
+            dragCtx = { kind: 'dragMidRuler', pointerId: e.pointerId, dx: state.midRuler.x - pt.x, dy: state.midRuler.y - pt.y };
+          } else {
+            dragCtx = { kind: 'dragCirRuler', pointerId: e.pointerId, dx: state.cirRuler.x - pt.x, dy: state.cirRuler.y - pt.y };
+          }
+          return;
+        }
+        if (e.target.closest('#midPointM') && state.tab === 'mid' && state.mode === 'challenge') {
+          dragCtx = { kind: 'dragMidM', pointerId: e.pointerId };
+          return;
+        }
+      });
+
+      window.addEventListener('pointermove', (e) => {
+        if (!dragCtx || e.pointerId !== dragCtx.pointerId) return;
+        e.preventDefault();
+        const pt = clientToSvg(e.clientX, e.clientY);
+
+        if (dragCtx.kind === 'dragEke') {
+          state.eke.x = Math.max(20, Math.min(SVG_W - 20, pt.x + dragCtx.dx));
+          state.eke.y = Math.max(40, Math.min(SVG_H - 20, pt.y + dragCtx.dy));
+          renderAngleSVG();
+        } else if (dragCtx.kind === 'rotEke') {
+          // Tay cầm nằm ở góc -45° trong hệ tọa độ Ê-ke
+          const rawDeg = Math.atan2(pt.y - state.eke.y, pt.x - state.eke.x) * 180 / Math.PI;
+          state.eke.deg = normDeg(rawDeg + 45);
+          renderAngleSVG();
+          const sl = document.getElementById('ekeDegSlider');
+          if (sl) sl.value = String(Math.round(state.eke.deg));
+        } else if (dragCtx.kind === 'dragMidRuler') {
+          state.midRuler.x = Math.max(10, Math.min(SVG_W - 100, pt.x + dragCtx.dx));
+          state.midRuler.y = Math.max(20, Math.min(SVG_H - 70, pt.y + dragCtx.dy));
+          renderMidSVG();
+        } else if (dragCtx.kind === 'dragMidM') {
+          const ax = (SVG_W - state.midAB * MID_PX_PER_CM) / 2;
+          const cm = Math.max(0.5, Math.min(state.midAB - 0.5, (pt.x - ax) / MID_PX_PER_CM));
+          state.midAM = Math.round(cm * 10) / 10; // mượt từng 1 mm (0.1 cm)
+          state.midChalChecked = false;
+          renderMidSVG();
+        } else if (dragCtx.kind === 'dragCirRuler') {
+          state.cirRuler.x = Math.max(10, Math.min(SVG_W - 60, pt.x + dragCtx.dx));
+          state.cirRuler.y = Math.max(20, Math.min(SVG_H - 60, pt.y + dragCtx.dy));
+          renderCircleSVG();
+        } else if (dragCtx.kind === 'rotCirRuler') {
+          const deg = Math.atan2(pt.y - state.cirRuler.y, pt.x - state.cirRuler.x) * 180 / Math.PI;
+          state.cirRuler.deg = normDeg(deg);
+          renderCircleSVG();
+        } else if (dragCtx.kind === 'dragCirM') {
+          const cx = 400, cy = 245;
+          const rPx = state.cirR * CIR_PX_PER_CM;
+          const mRad = Math.atan2(pt.y - cy, pt.x - cx);
+          state.cirMDeg = mRad * 180 / Math.PI;
+          const mx = cx + rPx * Math.cos(mRad);
+          const my = cy + rPx * Math.sin(mRad);
+
+          const lineOM = document.getElementById('circleLineOM');
+          const hitM = document.getElementById('circleHitM');
+          const dotM = document.getElementById('circleDotM');
+          const lblM = document.getElementById('circleLabelM');
+          if (lineOM) { lineOM.setAttribute('x2', mx.toFixed(1)); lineOM.setAttribute('y2', my.toFixed(1)); }
+          if (hitM) { hitM.setAttribute('cx', mx.toFixed(1)); hitM.setAttribute('cy', my.toFixed(1)); }
+          if (dotM) { dotM.setAttribute('cx', mx.toFixed(1)); dotM.setAttribute('cy', my.toFixed(1)); }
+          if (lblM) {
+            lblM.setAttribute('x', (mx + 22 * Math.cos(mRad)).toFixed(1));
+            lblM.setAttribute('y', (my + 22 * Math.sin(mRad) + 7).toFixed(1));
+          }
+        }
+      });
+
+      window.addEventListener('pointerup', (e) => {
+        if (!dragCtx) return;
+        try { mainSvg.releasePointerCapture(e.pointerId); } catch (_) {}
+        dragCtx = null;
+      });
+      window.addEventListener('pointercancel', () => { dragCtx = null; });
+
+      /* ======================================================================
+         11. ĐIỀU PHỐI CHUNG (RENDER ALL & CHUYỂN THẺ / CHẾ ĐỘ)
+         ====================================================================== */
+      function renderAll() {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === state.tab));
+        document.querySelectorAll('.mode-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === state.mode));
+
+        if (state.tab === 'angle') renderAngleSVG();
+        else if (state.tab === 'mid') renderMidSVG();
+        else renderCircleSVG();
+
+        renderControlPanel();
+      }
+
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.addEventListener('click', () => {
+        state.tab = btn.dataset.tab;
+        if (state.mode === 'practice') {
+          if (state.tab === 'angle') generateAnglePractice();
+          else if (state.tab === 'mid') generateMidPractice();
+          else generateCirclePractice();
+          return;
+        }
+        if (state.mode === 'challenge' && state.tab === 'mid') {
+          generateMidChallenge();
+          return;
+        }
+        renderAll();
+      }));
+
+      document.querySelectorAll('.mode-btn').forEach(btn => btn.addEventListener('click', () => {
+        state.mode = btn.dataset.mode;
+        if (state.mode === 'practice') {
+          if (state.tab === 'angle') generateAnglePractice();
+          else if (state.tab === 'mid') generateMidPractice();
+          else generateCirclePractice();
+          return;
+        }
+        if (state.mode === 'challenge' && state.tab === 'mid') {
+          generateMidChallenge();
+          return;
+        }
+        renderAll();
+      }));
+
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
